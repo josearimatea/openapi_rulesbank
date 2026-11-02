@@ -189,6 +189,113 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
   A FAZER: run completo PerfMnS com os juízes vendo regras inteiras (esta mudança afeta
       todos os julgamentos, medida só na sonda); run completo ProvMnS.
 
+  ADENDO 02/nov/2026 — O QUE FALTA, MEDIDO NO openapi_analysis (antes do novo run):
+  BASE. Avaliação do BANCO (determinística, recalculada em 02/nov; mesmos números do
+  relatório de 24/out). Sem juiz LLM: judge_rules_bank existe, mas não há veredito
+  salvo para banco. "diff" e "extra" abaixo são divergência do oficial, não erro provado.
+    ProvMnS 15/set, i20 x v18.2.0 : endereço 81/113 (71,7%) | valor 53 iguais, 19 diff,
+                                    9 n/c (73,6%) | 122 = 81 + 2 dup + 39 extras | 14 XX
+    PerfMnS 28/out, i20 x v18.1.0 : endereço 14/15 | valor 13 iguais, 0 diff, 1 n/c |
+                                    17 = 14 + 3 extras (4XX, 5XX, required) | 0 XX
+    ProvMnS 28/08, i00 x v17.5.0  : endereço 59/103 (57,3%) | valor 72,7% (só referência)
+  SUBSTITUI os números do QUADRO GERAL e do §3.19 (86%, 76%, 106 alvos, 15 ausentes):
+  são 113 alvos e 32 ausentes. §3.19b e §3.19c perdem o motivo: o instrumento já mede
+  valor e extras. §3.25 e §3.26 não aparecem no PerfMnS de 28/out.
+  O banco ProvMnS é anterior a quase todos os consertos: nada abaixo mede o código atual.
+
+  AS 32 AUSENTES DO BANCO ProvMnS (15/set):
+    5  query params do GET no nível errado (§3.22; são as extras 8-12). Consertado, A CONFIRMAR.
+    6  default: 5 de callback + 1 do PATCH. Convenção 4XX/5XX, não defeito.
+    5  items em CorrelatedNotification, MoiChange, NotifyMoiDeletion,
+       NotifyMoiAttributeValueChanges, NotifyMoiChanges: a informação ESTÁ no banco, no
+       valor de properties.<x> ("array of $ref…") ou em properties.<x>.items. Diferença de
+       forma, não falta. A DECIDIR: é ajuste do banco ou do instrumento.
+    5  NotifyMoiCreation: 4 propriedades + items. REGRESSÃO: existiam em 28/08 (seção 373).
+       Em 15/set a 190 saiu só com o allOf: o escopo listava as propriedades, o Extractor
+       devolveu 1 regra, e Reflector Fase 2 e Validator Stage 3 deram 0 faltantes (log
+       fullrun_i20_20260915_213537.log, L6290-6397). A irmã 191 saiu completa. A INVESTIGAR.
+    4  Resource: oneOf, anyOf, additionalProperties, items (§3.10; parte delegada).
+    2  NotifyEvent: allOf, required. PROVÁVEL CAUSA NA FONTE: L7199 "12.1.1.4.1a.10 Type
+       NotifyMoiEvent" não é título em markdown (sem #) e o nome difere do tipo; o último
+       título antes é o PatchItem (L7177), logo a definição não ganha seção própria. As
+       propriedades do banco vêm da 162, como XX. A CONFIRMAR no Reader. Ver R2 abaixo.
+    2  media types do PATCH: application/json-patch+json e 3gpp-json-patch+json. A spec
+       escreve vnd.3gpp.json-patch+json em L5192 e 3gpp-json-patch+json em L5829; o banco
+       traz a primeira (extra 18). Consertado CC.3+CC.4 (dedup), A CONFIRMAR.
+    2  200 e 204 do PATCH (§3.19). LACUNA DA FONTE: a tabela da cláusula do método só traz
+       ErrorResponse 4xx/5xx (L5833), e 12.1.1.1.4.2 só dá o exemplo do 400. A DECIDIR.
+    1  yang-data+json do callback notifyMOIChanges (§3.19, lacuna da fonte).
+
+  OS 19 VALORES DIFERENTES:
+    7  $ref externo sem o arquivo ou ausente (§3.23): GET default, DELETE default,
+       attributeListValueChanges, specificProblem, additionalInformation, MoiChange.path,
+       notificationIds (este tem o $ref em .items). Consertado, A CONFIRMAR.
+    5  chave de callback {notificationTarget} x {request.body#/notificationRecipientAddress}.
+       ABERTO; ver provmns_callbacks_20261028/LEIA-ME.md.
+    3  required copiado da coluna M: Resource, MoiChange, PatchItem. NOVO; Scope.required
+       (extra 75) é o mesmo caso. O juiz do YAML dá erro nos 4, e o required do PerfMnS,
+       de mesma lógica, saiu melhoria no judge-v13. A DECIDIR, medindo nas duas MnS.
+    1  PUT default com $ref para Resource (é o P9 do gerador, abaixo). ABERTO.
+    1  GET 200 "Resource or array(Resource)" (§3.4, N.3b). ABERTO.
+    1  DELETE 200 array(Uri): spec x YAML (N.3a). Não é defeito do banco.
+    1  CmNotificationTypes "noitifyMOIChanges": erro de grafia da própria spec (L7305).
+
+  AS 39 EXTRAS:
+    17 4XX/5XX: convenção, com a ausente abaixo.
+    6  query params: 5 do GET (§3.22) + filter do DELETE (spec x YAML).
+    6  NotifyMoiChanges na 162: 5 herdados + mOIChanges, XX. Provavelmente resolvido (Q1->Q3).
+    4  attributeListValueChanges.description (CC.6; 3 XX por duplicata). A CONFIRMAR.
+    1  /{notificationTarget} como path_parameter (LEIA-ME, item b). ABERTO.
+    1  400 do PATCH (§2.2). ABERTO.
+    1  204 do DELETE: spec x YAML.
+    1  vnd.3gpp.json-patch+json no PATCH (ver media types).
+    1  Scope.required (ver required).
+    1  properties.notificationIds.items (forma, ver items).
+  AUSENTE SEM ENTRADA PRÓPRIA: o 5XX do callback notifyMOIAttributeValueChanges (só 204 e
+    4XX). Como o oficial só tem default, o relatório não o acusa.
+  DUPLICATAS: callback notifyMOIChanges e MoiChange.op (§3.24, §3.27). As 14 XX são 9 da
+    162 (6 NotifyMoiChanges, 3 NotifyEvent) e 5 duplicatas.
+
+  RELATÓRIO DO YAML (openapi_analysis, 02/nov 18:58, judge-v23). Julga o YAML de 28/08 (banco
+  i00) x v17.5.0, NÃO o banco atual: 68,7% do oficial, 54,6% do gerado, 45 erros. Destes,
+  13 não aparecem no banco de 15/set; 20 são $ref externo/stub (§3.23, P7); 12 seguem no
+  banco (Resource.oneOf, 4 required, GET 200 3x, PATCH 2 media types e 200/204). Juiz ainda
+  varia: 7 de 121 vereditos mudaram entre v18 e v23 sem mudança feita para isso.
+
+  PROBLEMAS DO GERADOR (openapi_generator/docs/PROBLEMS.md, atualizado até 06/out; não
+  versionado lá, por isso o rastreio aqui. Estado copiado de lá, não reverificado):
+    Pedem conserto NESTE repo:
+    R1  query params no path = §3.22. Consertado, A CONFIRMAR.
+    P7  tipo importado ganha definição local (23 schemas x 16): vem do file vazio em
+        references (§3.23). Deve cair com o $ref externo; o gerador não pode inventar o arquivo.
+    P9  resposta de erro com $ref para o schema de sucesso. Candidato a checagem
+        determinística, sem conhecer a spec.
+    R2  NotifyEvent degradado: lá, suspeita de diluição no gerador, não verificada. O banco
+        já não tem allOf nem required (acima): parte pode começar aqui.
+    Só do gerador (acompanhar, não consertar aqui):
+    P3  propriedades sem tipo (consequência do P7) | P8  chave de callback x nome de schema |
+    P10 relatório do Patcher e schemas vazando para a operação (YAML 20/set inválido, 18
+        problemas) | operationId repetido ou errado e type/items ao lado de $ref (origem não
+        confirmada, vistos no judge-v23).
+    NOTA DE INSTRUMENTO que vale aqui: Qdrant fora do ar degrada a corrida em silêncio
+    ("RAG skipped"). Conferir antes de medir.
+
+    Registrado lá como NÃO defeito, e vale aqui: 4XX/5XX no lugar de default (a métrica de
+    contrato do gerador ainda não trata); regras que o banco não produziu não se supre no
+    gerador; anyOf de NRMs em Resource (§3.10).
+
+  TOTAL DOS 90 ITENS (32 ausentes + 19 diff + 39 extras): 26 abertos, 29 consertados a
+  confirmar, 35 que não são defeito do banco (convenção, spec x YAML, forma).
+  AINDA SEM MEDIÇÃO: o banco PerfMnS de 28/out não passou pelo juiz; o último relatório de
+  YAML da PerfMnS (judge-v13) julga o YAML de agosto, e nem ele usa o judge-v23.
+  ABERTO, do LEIA-ME dos callbacks: o Validator aprovou 5 respostas que o Reflector pontuou
+  0,0-0,2, sem nota explicando. Conferir se reaparece no run.
+  CORREÇÃO ao R.7: "a sonda roda o i00" está desatualizado; as sondas atuais usam a i20, e
+  a i00 nem está mais em data/inputs/3gpp/md/. O resto do R.7 segue valendo até o run.
+
+  A FAZER: run completo ProvMnS, comparar com a contagem acima item a item e fechar os "A
+  CONFIRMAR". Decidir: required da coluna M; 200/204 do PATCH; forma de items.
+
 Natureza distinta de todo o resto. As seções numeradas abaixo registram
 SINTOMAS medidos no banco gerado ("contei 30 $ref errados", "notifyMOIChanges
 saiu 2x"). Estes 6 são defeitos de CÓDIGO-FONTE: o contrato de um rule_type é
