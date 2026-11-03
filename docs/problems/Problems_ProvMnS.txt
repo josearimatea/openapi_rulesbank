@@ -8,7 +8,7 @@ referido como §3.6 é o §3.6 de lá, continuado.
 
 BANCOS DE REFERÊNCIA desta medição:
   ProvMnS : rules_bank_28532-i20_full_20261102_200011.json   (95 regras)
-            log data/outputs/diagnostic/full_provmns_20261102.log
+            log docs/run_provmns_20261102/run_completo.log
   PerfMnS : rules_bank_28532-i20_full_20261028_231738.json   (17 regras)
             log data/outputs/diagnostic/full_perfmns_heldreview_20261028.log
   spec    : 28532-i20 (V18.2.0)
@@ -61,16 +61,21 @@ RESOLVIDO, confirmado em run completo:
   §3.19b/c    substituídos pelo openapi_analysis (mede valor e extras).
 
 ABERTO:
-  N.6  [MAIOR] retidas descartadas na seção que as emite: 18 endereços perdidos.
+  N.6  [MAIOR] retidas reprovadas na seção que as emite: 18 endereços perdidos.
   N.7  ErrorResponseDefault/Patch nunca resolvidos: PATCH 400 sai com $ref local.
   N.8  required copiado da coluna M, com lixo: Resource [id, attributes, n/a], MoiChange,
        PatchItem, Scope.
   N.9  chave de callback {notificationTarget} x {request.body#/notificationRecipientAddress}: 5/5.
   N.10 NotifyEvent sem seção própria: 5 itens ausentes.
-  N.11 modificationsIn como query param no PATCH (extra, com oneOf).
-  N.12 forma de array: items x properties.<x>.items (6 ausentes + 6 extras + 5 diferentes).
+  N.11 modificationsIn como query param no PATCH (extra, com oneOf): provável spec x YAML.
+  N.12 forma de array: items x properties.<x>.items (8 ausentes + 6 extras + 5 diferentes).
   N.13 NotifyMoiDeletion.allOf: única XX; correção não convergiu em 3 tentativas.
-  N.14 160 e 161 usam 3 tentativas com 0% de erro. Não investigado. (§3.28)
+  N.14 160 e 161 usam 3 tentativas para corrigir references e rule_text (§3.28).
+  N.15 campo tratado como tipo: notificationRecipientAddress -> TS28622_ComDefs.yaml inventado.
+  N.16 o log não mostra o motivo inteiro do Validator nem o raciocínio do Reflector.
+  N.17 correção abaixo do limite de 10% some: defeito geral, não só de retida (parte do N.6).
+  N.18 PENDÊNCIAS DOS PLANOS ANTIGOS: _dedupe_rules; tipo definido em tabela; score-limite do
+       fallback; origem nunca declarada x anexo. Plano: docs/plano_final_problemas_20261102.md.
   §2.2 400 do PATCH. | §3.10 Resource.oneOf/anyOf (delegado). | §3.5 style/explode.
   N.3a array(Uri) do DELETE, spec x YAML. | N.5 headers de resposta. | §3.20 tempo.
   LACUNA DA FONTE, A DECIDIR: 200/204 do PATCH (§3.19), yang-data+json (§3.19).
@@ -83,46 +88,85 @@ NÃO É DEFEITO DO BANCO: 4XX/5XX x default (convenção); noitifyMOIChanges (gr
   spec, L7305); DELETE 204 e scope do DELETE (spec x YAML).
 
 PRÓXIMO: consertar N.6, testar em sonda, rerodar ProvMnS e PerfMnS. A PerfMnS ainda não
-  rodou com os juízes vendo regras inteiras (29/out), o que pode ter contribuído para N.6.
+  rodou com Reflector e Validator vendo regras inteiras (29/out), o que pode ter contribuído
+  para N.6. Material do run: docs/run_provmns_20261102/ (indice_secoes.txt localiza cada
+  seção no log; retidas_secao_184.txt lista as 40 retidas e os vereditos).
 
 NOVOS (02/nov/2026, run completo ProvMnS):
-  N.6  RETIDAS DESCARTADAS NA SEÇÃO QUE AS EMITE. A seção 184 (12.1.1.4.1 General) resolveu os
+  N.6  RETIDAS REPROVADAS NA SEÇÃO QUE AS EMITE. A seção 184 (12.1.1.4.1 General) resolveu os
        tipos e o código emitiu 40 retidas de uma vez. Reflector: 26 sugestões de descarte;
-       Validator: 13 válidas, 27 reprovadas. Resultado: 18 endereços sumiram: corpo do PUT e
-       do PATCH, 200 do PUT e do GET, scope/filter/dataNodeSelector do GET, filter do DELETE
-       e 10 respostas 4XX/5XX. As outras 9 eram cópias de endereço que sobreviveu.
-       CAUSAS (log L4611-5626 do run):
+       Validator: 13 válidas, 27 reprovadas (26 descartes + 1 correção). Resultado: 18 endereços
+       sumiram: corpo do PUT e do PATCH, 200 do PUT e do GET, scope/filter/dataNodeSelector do
+       GET, filter do DELETE e 10 respostas 4XX/5XX (PUT 4XX, 5XX; GET 5XX; PATCH 4XX, 5XX;
+       DELETE 4XX; callbacks: notifyMOIDeletion 4XX, notifyMOIAttributeValueChanges 4XX,
+       notifyMOIChanges 4XX, notifyEvent 5XX). As outras 9 eram cópias de endereço que sobreviveu.
+       CAUSAS (log do run, seção 184, L4611-5626):
          (a) a emissão não remove cópias: várias seções escreveram a mesma regra (148/172
              PUT; 149/173 GET; 152/156/174 PATCH). A revisão final já remove, a peça 4 não.
-         (b) a lista "written in section 172" levou os juízes a "Duplicate of rule already
-             validated in section 172". Essas regras nunca foram validadas lá.
-         (c) descarte não conta como erro: taxa 2,5% (1/40), sem nova tentativa, e nada vai
-             para held_rules_discarded, que só registra a revisão final.
+         (b) a lista "written in section 172" levou Reflector e Validator a "Duplicate of rule
+             already validated in section 172". Essas regras nunca foram validadas lá. Uma
+             cópia pode citar a outra, e as duas somem.
+         (c) descarte não conta como erro, e nada vai para held_rules_discarded, que só
+             registra a revisão final.
+         (d) correção abaixo do limite se perde (N.17): application/json-patch+json recebeu
+             correção, mas 1 erro em 40 (2,5%) fica abaixo do limite de 10%.
+         (e) descarte a partir de correção hipotética: vnd.3gpp.json-patch+json saiu porque,
+             SE corrigida para json-patch+json, duplicaria outra regra.
        CONTRARIA a decisão registrada: durante as seções ninguém descarta retida; só a
        revisão final. O conserto de 29/out cobriu a revisão e não protegeu a emissão.
-       A FAZER: remover cópias na emissão; juiz não descarta retida emitida (corrige, ou ela
-       segue para a revisão final); dizer no texto que "escrita em" não é validada.
+       A FAZER: remover cópias na emissão; Reflector e Validator não descartam retida emitida
+       (corrigem, ou ela segue para a revisão final); correção de retida não some abaixo do
+       limite; dizer no texto que "escrita em" não é validada.
   N.7  ErrorResponseDefault e ErrorResponsePatch não resolvem: a 152 os reteve, a revisão
-       final aprovou com $ref local (score 0,92). Oficial: TS28623_ComDefs.yaml.
+       final aprovou com $ref local (score 0,92). Oficial: TS28623_ComDefs.yaml. CAUSA: a busca
+       do arquivo só roda com a spec conhecida (extractor.py:232), e o corpo da spec nomeia
+       esses tipos sem dizer a origem; só o anexo os liga ao arquivo (L11710). É DE PROPÓSITO:
+       o 306bf6c decidiu que local ou importado se responde pelo texto da spec, não pelo
+       anexo. Isso substituiu a frase de 20/out "com anexo não há o que adiar". A DECIDIR: um
+       tipo cuja origem o corpo nunca declara pode usar o anexo só na revisão final?
   N.8  REQUIRED DA COLUNA M. Resource [id, attributes, n/a] (o n/a é lixo, e o relatório não o
        acusa), MoiChange + value, PatchItem + from/value, Scope [scopeType]. O juiz do YAML
        (judge-v23) dá erro em 4; o required do PerfMnS, mesma lógica, saiu melhoria no
        judge-v13. A DECIDIR, medindo nas duas MnS.
   N.9  CHAVE DE CALLBACK. As 5 usam {notificationTarget}; o oficial usa
-       {request.body#/notificationRecipientAddress}. Sem conserto.
+       {request.body#/notificationRecipientAddress}. A spec cita o campo em L5928; falta ver
+       onde a informação se perde. Sem conserto.
   N.10 NOTIFYEVENT. L7199 "12.1.1.4.1a.10 Type NotifyMoiEvent" não é título em markdown (sem
        #) e o nome difere do tipo. A definição cai na 194 (PatchItem), que só emitiu PatchItem.
        Ausentes: allOf, required, 3 propriedades (em 15/set vinham da 162 como XX). Corpo do
        callback existe, com $ref local para NotifyEvent, que ninguém define.
-  N.11 modificationsIn. Retida na 156 e emitida na 184. O YAML não tem esse parâmetro. Não
-       analisado.
+  N.11 modificationsIn. Retida na 156 e emitida na 184. O YAML não tem esse parâmetro, mas a
+       tabela da spec traz "modificationsIn | query" (L5311): provável spec x YAML, não defeito.
   N.12 FORMA DE ARRAY. O banco separa array em properties.<x> e properties.<x>.items; o
-       oficial, pelo instrumento, tem <x> e items. A informação está no banco. A DECIDIR:
-       ajuste do banco ou do instrumento.
+       oficial, pelo instrumento, tem <x> e items. A informação está no banco, inclusive em
+       Resource.additionalProperties. A DECIDIR: ajuste do banco ou do instrumento.
   N.13 NotifyMoiDeletion.allOf (191): o Validator pediu para pôr as propriedades dentro do
        allOf; force-include após 3 tentativas. As irmãs 190 e 192 passaram sem isso.
-  N.14 160 e 161: 3 tentativas com taxa 0% e 1 regra. 189 e 191 também esgotaram. Causa não
-       investigada.
+  N.14 160 e 161: as 3 tentativas foram correções normais de references e rule_text, e na 161
+       também 2 faltantes apontados pelo Validator. Os 0% são só da última tentativa. 189 e
+       191 também esgotaram; a 191 é N.13, a 189 não foi vista.
+  N.15 CAMPO TRATADO COMO TIPO. A 180 tratou o campo notificationRecipientAddress como tipo, e o
+       fallback por convenção inventou TS28622_ComDefs.yaml. Foi o único uso do fallback no run.
+       O fallback não deveria valer para campo.
+  N.16 O LOG NÃO BASTA PARA CONFERIR REPROVAÇÕES. O motivo do Validator é cortado em 80
+       caracteres (validator.py:647), o raciocínio do Reflector não vai para o log e as regras
+       reprovadas não ficam no banco. Por isso os vereditos da 184 só podem ser lidos pela metade.
+  N.17 CORREÇÃO ABAIXO DO LIMITE SOME. conditions.py só tenta de novo acima de 10% de erro, e o
+       Builder só faz force-include com as tentativas esgotadas (builder.py:199). Numa seção
+       grande, a regra com correção pendente não volta nem entra. Vale para qualquer regra.
+       Medido: 1 caso em 02/nov (184), nenhum em 15/set.
+  N.18 PENDÊNCIAS DOS PLANOS ANTIGOS (conferidas no código em 02/nov):
+       (a) _dedupe_rules fica com a PRIMEIRA regra; a Etapa 3 pedia a validada. R.4 foi resolvido
+           na causa, então não há caso medido, mas uma XX ainda pode tomar o lugar de uma OK.
+       (b) Etapa 2: o CHECK 1 cobre título e cláusula, não a tabela em que a seção define tipos
+           ("simple data types"). R.3 não voltou em 28/out, mas foi instável nas sondas.
+       (c) Fallback: o texto do score-limite (0,5) existe, mas não há caso válido medido; o
+           único uso real foi o erro de N.15.
+       (d) Etapa 1b: index_openapi_reference segue no código, só via scripts/. Sobra sem
+           efeito no run.
+       Já resolvidos ou substituídos, sem pendência: Etapas 0, 1, 4, 5, 6; peças 1 a 5; defeitos
+       4a, 4b, 4c da cascata; reducer _merge_pending (virou completed_in); "o AGENTE completa"
+       (o código completa, fd1450f).
 
 
 =============================================================================
@@ -275,7 +319,7 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
       estava só na definição de callback, e isso segue igual. Material em
       data/outputs/diagnostic/provmns_callbacks_20261028/LEIA-ME.md.
 
-  ADENDO 29/out/2026 — run completo PerfMnS (28/out 23:15), retidas, juízes:
+  ADENDO 29/out/2026 — run completo PerfMnS (28/out 23:15), retidas, Reflector e Validator:
   RESOLVIDO  campo herdado retido: properties.notificationType (XX no run de 20:06)
       não é mais escrito. Causa: o caso 3 das REFERENCE CASES mandava "toda regra" de
       tipo retido para deferred_rules, sem dizer que vem depois da pergunta "a regra
@@ -285,14 +329,14 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
       Validator; correção até a última tentativa; descarte registrado em
       metadata.held_rules_discarded. Não rodou no PerfMnS (nada sobrou). CONFIRMADA no
       ProvMnS de 02/nov (152, 156, 190). Não protege a emissão: N.6.
-  RESOLVIDO  faltante fantasma (242 com 3 tentativas sem efeito): os juízes viam as
+  RESOLVIDO  faltante fantasma (242 com 3 tentativas sem efeito): Reflector e Validator viam as
       outras regras resumidas (rule_text cortado, sem openapi_object) e cobravam como
       faltante a regra já validada. Toda lista de regras vai inteira. Sonda 242: 1/3 ->
       0/5 — log data/outputs/diagnostic/missing_rules_perfmns_fullrule_20261029.log.
   Resultado: 17 regras, 17 OK, US$ 0,24 — log
       data/outputs/diagnostic/full_perfmns_heldreview_20261028.log. Diferenças
       restantes contra o YAML: 4XX/5XX vs default; a regra required (spec x YAML).
-  FEITO: run completo ProvMnS (02/nov). A FAZER: run completo PerfMnS com os juízes vendo
+  FEITO: run completo ProvMnS (02/nov). A FAZER: run completo PerfMnS com Reflector e Validator vendo
       regras inteiras (esta mudança afeta todos os julgamentos; no ProvMnS já rodou).
 
   02/nov/2026 — LINHA DE BASE: O QUE FALTAVA NO BANCO DE 15/set, ANTES DO RUN. Fica para
@@ -784,17 +828,28 @@ do §3.27 pegaria boa parte disto.
 =============================================================================
 
 3.19 AS AUSENTES: 37 de 113 alvos em 02/nov (32 em 15/set, pelo instrumento)
-AS 37 DE 02/nov:
-  10 N.6, que têm endereço no oficial: scope, filter, dataNodeSelector (GET), GET 200, PUT
-     requestBody, PUT 200, 4 corpos do PATCH
-  9  default: 5 callback + PUT, GET, DELETE, PATCH. Convenção 4XX/5XX, não defeito (mas parte
-     dos 4XX/5XX correspondentes sumiu por N.6)
-  6  items: forma (N.12). CorrelatedNotification.properties.notificationIds: idem.
-  5  NotifyEvent (N.10)
-  2  Resource oneOf, anyOf (§3.10) + 1 Resource items
-  2  200 e 204 do PATCH
-  1  yang-data+json do callback notifyMOIChanges
-  (10+9+6+1+5+3+2+1 = 37)
+AS 37 DE 02/nov, UMA A UMA (lista original em docs/run_provmns_20261102/avaliacao_banco.txt):
+  10 GERADAS, RETIDAS E PERDIDAS NA 184 (N.6):
+     query GET: scope, filter, dataNodeSelector | GET responses 200 | PUT requestBody content |
+     PUT responses 200 | PATCH requestBody content x4
+  9  default: A CONVENÇÃO 4XX/5XX, NÃO DEFEITO, mas parte dos 4XX/5XX sumiu por N.6:
+     GET, PUT, DELETE, PATCH | callbacks notifyMOICreation, notifyMOIDeletion,
+     notifyMOIAttributeValueChanges, notifyEvent, notifyMOIChanges
+  8  A INFORMAÇÃO ESTÁ NO BANCO, EM OUTRA FORMA (N.12):
+     items de CorrelatedNotification, MoiChange, NotifyMoiCreation, NotifyMoiDeletion,
+     NotifyMoiAttributeValueChanges, NotifyMoiChanges | CorrelatedNotification.properties.
+     notificationIds | Resource.items
+  5  NUNCA GERADAS CORRETAMENTE (N.10): NotifyEvent allOf, required, properties.specificProblem,
+     additionalText, additionalInformation
+  2  SEM FONTE NA SPEC (§3.10): Resource oneOf, anyOf
+  2  SEM FONTE NOS TRECHOS CONFERIDOS, A DECIDIR: PATCH responses 200, 204
+  1  LACUNA DA FONTE: callback notifyMOIChanges requestBody yang-data+json
+  (10+9+8+5+2+2+1 = 37)
+  Ausentes reais depois de N.6, N.10 e N.12: as 5 sem fonte (PROJEÇÃO, a medir). Os 9 default
+  seguem na conta do instrumento enquanto ele não tratar a convenção.
+
+  Perdidas por N.6 sem aparecer nesta lista, porque o oficial só tem default: 10 respostas
+  4XX/5XX (listadas em N.6), e filter do DELETE, que o oficial não tem.
 
 ITENS DE 20/set, COM O ESTADO ATUAL:
   request_body 3 -> media types do PATCH. SEM MEDIÇÃO (N.6). A spec escreve o último como
