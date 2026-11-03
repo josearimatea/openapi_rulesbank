@@ -1,0 +1,2198 @@
+{
+  "metadata": {
+    "source_document": "/home/arimatea/Documents/Pessoal/Mestrado/0-Mestrado_Unicamp_2025/5-Projeto_mestrado_ericsson/openapi_multiagents/workspace/openapi_rulesbank/data/inputs/3gpp/md/28532-i20.md",
+    "generated_at": "2026-11-02T20:53:25.838035-03:00",
+    "model": "openai/gpt-5.6-luna",
+    "total_rules": 95,
+    "usage": {
+      "llm_calls": 554,
+      "prompt_tokens": 8547400,
+      "completion_tokens": 250680,
+      "total_tokens": 8798080,
+      "reasoning_tokens": 135573,
+      "cached_prompt_tokens": 2863208,
+      "cost_usd": 1.779045
+    },
+    "sections_total": 412,
+    "sections_for_planner": 408,
+    "sections_planned": 37,
+    "sections_with_rules": 28,
+    "excluded_by_reader_count": 4,
+    "excluded_by_planner_count": 371,
+    "excluded_by_reader": ["0", "400", "403", "406"],
+    "excluded_by_planner": ["3.1", "3.2", "11.1", "11.1.0", "11.1.1", "11.1.1.1", "11.1.1.1.1", "11.1.1.1.2", "11.1.1.1.3", "11.1.1.1.4", "11.1.1.2", "11.1.1.2.1", "11.1.1.2.2", "11.1.1.2.3", "11.1.1.2.4", "11.1.1.3", "11.1.1.3.1", "11.1.1.3.2", "11.1.1.3.3", "11.1.1.3.4", "11.1.1.4", "11.1.1.4.1", "11.1.1.4.2", "11.1.1.4.3", "11.1.1.4.4", "26", "27", "28", "11.1.1.5", "11.1.1.6", "11.1.1.7", "11.1.1.7.1", "11.1.1.7.2", "11.1.1.7.3", "11.1.1.7.3.1", "11.1.1.7.3.2", "11.1.1.8", "11.1.1.8.1", "11.1.1.8.2", "11.1.1.8.3", "11.1.1.8.3.1", "11.1.1.8.3.2", "11.1.1.9", "11.1.1.9.1", "11.1.1.9.2", "11.1.1.9.3", "11.1.1.9.3.1", "11.1.1.9.3.2", "11.1.1.10", "11.1.1.10.1", "11.1.1.10.2", "11.1.1.11", "11.1.1.11.1", "11.1.1.11.2", "11.1.2", "11.1.2.1", "11.1.2.1.1", "11.2", "11.3", "11.3.1", "11.3.1.1", "11.3.1.2", "11.3.1.3", "11.3.1.3.1", "11.3.1.3.2", "11.3.2", "11.3.2.1", "11.3.2.1.1", "11.3.2.1.2", "11.3.2.1.3", "11.3.2.1.3.1", "11.3.2.1.3.2", "11.3.2.1.4", "11.3.2.1.4", "11.4", "11.4.1", "11.4.1.1", "11.4.1.1.1", "11.4.1.1.2", "11.4.1.1.3", "11.4.1.1.3.1", "11.4.1.1.3.2", "11.5", "11.5.1", "11.5.1.1", "11.5.1.1.1", "11.5.1.1.2", "11.5.1.1.3", "11.5.1.1.4", "11.5.1.2", "11.5.1.2.1", "11.5.1.2.2", "11.5.1.2.3", "11.5.1.2.4", "11.5.1.3", "11.5.1.3.1", "11.5.1.3.2", "11.5.1.3.3", "11.5.1.3.4", "11.5.1.4", "11.5.1.4.1", "11.5.1.4.2", "11.5.1.4.3", "11.5.1.4.4", "11.5.1.5", "11.5.1.5.1", "11.5.1.5.2", "11.5.1.5.3", "11.5.1.5.4", "11.5.1.6", "11.5.1.6.1", "11.5.1.6.2", "11.5.1.6.3", "11.5.1.6.4", "11.5.1.7", "11.5.1.7.1", "11.5.1.7.2", "11.5.1.7.3", "11.5.1.7.4", "11.6", "11.6.1", "11.6.1.1", "11.6.1.1.1", "11.6.1.1.2", "11.6.1.2", "11.6.1.2.1", "11.6.1.2.2", "11.6.1.3", "11.6.1.3.1", "11.6.1.3.2", "11.6.1.3.3", "11.6.1.3.4", "11.6.1.4", "11.6.1.4.1", "11.6.1.4.2", "11.6.1.4.3", "11.6.1.4.4", "11.6.1.5", "11.6.1.5.1", "11.6.1.5.2", "11.6.1.5.3", "11.6.1.5.4", "11.6.2", "12.1", "12.1.1", "12.1.1.1", "12.1.1.1.4", "12.1.1.1.6", "12.1.1.1.7", "12.1.1.2", "12.1.1.3", "12.1.1.3.1", "12.1.1.3.2", "12.1.1.3.2.1", "12.1.1.3.2.1.1", "12.1.1.3.2.1.3", "12.1.1.3.2.2", "12.1.1.3.2.3", "12.1.1.3.2.4", "12.1.1.3.2.4.1", "12.1.1.3.2.4.3", "12.1.1.4", "185", "12.1.1.4.2", "12.1.1.4.3", "12.1.1.4.4", "12.1.1.4.4.1", "12.1.1.4.4.2", "12.1.2", "12.1.2.1", "12.1.2.2", "12.1.2.2.1", "12.1.2.2.1.1", "12.1.2.2.1.2", "12.1.2.2.2", "12.1.2.2.3", "12.1.2.2.4", "12.1.2.2.5", "12.1.2.2.6", "12.1.2.3", "12.1.2.3.1", "12.1.2.3.2", "12.1.2.4", "12.1.3", "12.1.3.1", "12.1.3.1.1", "12.1.3.1.2", "12.1.3.1.3", "12.1.3.1.4", "227", "12.1.3.1.5", "12.1.3.2", "12.1.3.2.1", "12.1.3.2.5", "12.1.3.3", "12.1.3.3.1", "12.1.3.3.2", "12.2", "12.3", "12.3.1", "12.3.1.1", "12.3.1.2", "12.3.1.2.1", "12.3.1.2.2", "12.3.1.2.2.1", "12.3.1.2.2.2", "12.3.1.2.3", "12.3.1.2.3.1", "12.3.1.2.3.2", "12.3.1.2.3.2.1", "12.3.1.2.3.2.1.1", "12.3.1.2.3.2.1.2", "12.3.1.2.3.2.1.3", "12.3.1.2.3.2.1.3.1", "12.3.1.2.4", "12.3.1.2.4.1", "12.3.1.2.4.2", "12.3.1.2.4.2.1", "12.3.1.2.4.3", "12.3.1.2.4.4", "12.3.1.2.4.5", "12.3.1.2.4.6", "12.3.1.2.4.6.1", "12.3.1.2.4.6.2", "12.3.1.2.4.6.3", "12.3.1.2.4.6.4", "12.3.2", "12.3.2.1", "12.3.2.2", "12.3.2.3", "12.3.2.3.1", "12.3.2.3.2", "12.3.2.4", "12.4", "12.4.1", "12.4.1.1", "12.4.1.2", "12.4.1.2.1", "12.4.1.2.2", "12.4.1.3", "12.4.1.4", "12.4.1.5", "12.4.1.5.1", "12.4.1.5.2", "12.4.1.5.3", "12.4.1.5.3.1", "12.4.1.5.3.2", "12.4.1.5.3.3", "12.4.2", "12.4.2.1", "12.4.2.2", "12.4.2.2.1", "12.4.2.2.1.1", "12.4.2.2.1.2", "12.4.2.2.2", "12.5", "12.5.1", "12.5.1.1", "12.5.1.1.1", "12.5.1.1.2", "12.5.1.1.3", "12.5.1.1.4", "12.5.1.1.5", "12.5.1.1.6", "12.5.1.1.7", "12.5.1.1.8", "12.5.1.2", "12.5.1.3", "12.5.1.3.1", "12.5.1.3.2", "12.5.1.3.2.1", "12.5.1.3.2.1.1", "12.5.1.3.2.1.2", "12.5.1.3.2.1.3", "12.5.1.3.2.1.3.1", "12.5.1.3.2.1.3.2", "12.5.1.3.2.2", "12.5.1.3.2.2.1", "12.5.1.3.2.2.2", "12.5.1.3.2.2.3", "12.5.1.3.2.2.3.1", "12.5.1.3.2.2.3.2", "12.5.1.3.2.3", "12.5.1.3.2.3.1", "12.5.1.3.2.3.2", "12.5.1.3.2.3.3", "12.5.1.3.2.3.3.1", "12.5.1.3.2.3.3.2", "12.5.1.3.2.3.3.3", "12.5.1.3.2.4", "12.5.1.3.2.4.1", "12.5.1.3.2.4.2", "12.5.1.3.2.4.3", "12.5.1.3.2.4.3.1", "12.5.1.4", "12.5.1.4.1", "12.5.1.4.2", "12.5.1.4.2.1", "12.5.1.4.2.2", "12.5.1.4.2.3", "12.5.1.4.2.4", "12.5.1.4.2.5", "12.5.1.4.2.6", "12.5.1.4.3", "12.5.1.4.3.1", "12.5.1.4.3.2", "12.6", "12.6.1", "12.6.1.1", "12.6.1.1.1", "12.6.1.1.2", "12.6.1.1.3", "12.6.1.1.4", "12.6.1.2", "12.6.1.2.1", "12.6.1.2.2", "12.6.1.2.3", "12.6.1.3", "12.6.1.3.1", "12.6.1.3.1.1", "12.6.1.3.1.2", "12.6.1.3.2", "12.6.1.3.2.1", "12.6.1.3.2.1.1", "12.6.1.3.2.1.2", "12.6.1.3.2.1.3", "12.6.1.3.2.1.3.1", "12.6.1.3.2.2", "12.6.1.3.2.2.1", "12.6.1.3.2.2.2", "12.6.1.3.2.2.3", "12.6.1.3.2.2.3.1", "12.6.1.3.2.2.3.2", "12.6.1.3.2.3", "12.6.1.3.2.3.1", "12.6.1.3.2.3.2", "12.6.1.3.2.3.3", "12.6.1.3.2.3.3.1", "12.6.1.3.2.4", "12.6.1.3.2.4.1", "12.6.1.3.2.4.2", "12.6.1.3.2.4.3", "12.6.1.3.2.4.3.1", "12.6.1.4", "12.6.1.4.1", "12.6.1.4.2", "12.6.1.4.2.1", "12.6.1.4.2.2", "12.6.1.4.2.3", "12.6.1.4.3", "12.6.1.4.4", "12.6.1.4.5", "12.6.1.4.6", "12.6.1.4.6.1", "12.6.1.4.6.2", "12.6.1.4.6.3", "12.6.1.4.6.4", "395", "396", "397", "398", "399", "400", "401", "402", "403", "404", "405", "406", "407", "408"],
+    "held_rules_discarded": [
+      {
+        "section_id": "156",
+        "rule_type": "response",
+        "source_name": "changeMOIs",
+        "openapi_object": "paths./{className}={id}.patch.responses",
+        "openapi_field": "400",
+        "reason": "Duplicate of rule already validated in section 152."
+      }
+    ]
+  },
+  "summary": {
+    "rules_validated_count": 94,
+    "rules_error_count": 1,
+    "rules_by_type": {
+      "schema_property": 57,
+      "response": 18,
+      "callback": 5,
+      "request_body": 5,
+      "path_operation": 4,
+      "query_parameter": 4,
+      "path_parameter": 2
+    },
+    "rules_by_section": {
+      "184": 13,
+      "189": 12,
+      "192": 7,
+      "186": 6,
+      "190": 6,
+      "191": 6,
+      "158": 5,
+      "182": 5,
+      "194": 5,
+      "147": 4,
+      "193": 4,
+      "187": 3,
+      "188": 3,
+      "149": 2,
+      "148": 1,
+      "156": 1,
+      "159": 1,
+      "160": 1,
+      "161": 1,
+      "162": 1,
+      "172": 1,
+      "175": 1,
+      "200": 1,
+      "201": 1,
+      "202": 1,
+      "204": 1,
+      "205": 1,
+      "152": 1
+    }
+  },
+  "rules": [
+    {
+      "section_id": "147",
+      "section_title": "12.1.1.1.1 Introduction",
+      "rule_type": "path_operation",
+      "source_name": "getMOIAttributes",
+      "rule_text": "The IS operation getMOIAttributes is mapped to the HTTP GET method on the resource URI {MnSRoot}/ProvMnS/{MnSVersion}/{URI-LDN-first-part}/{className}={id}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}",
+        "openapi_field": "get",
+        "openapi_value": "GET",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.1.1-1: getMOIAttributes is mapped to the HTTP GET method on the stated resource URI. Its OpenAPI mapping is correct: the common URI components ({MnSRoot}, {MnSVersion}, and {URI-LDN-first-part}) belong in the server/base URL, while the resource portion is the path key `/{className}={id}`. The HTTP operation is correctly represented by the `get` field with value `GET`, consistent with the other path_operation rules in this section. The OpenAPI Operation and Path Item references confirm that `get` is a valid operation on this path. This is a path_operation, not a schema property, so the section's `is_schema_home: False` does not disqualify it. It belongs to this introduction/mapping section and is not a duplicate of any already validated rule listed here. The rule is atomic: its field identifies only one HTTP method, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "147",
+      "section_title": "12.1.1.1.1 Introduction",
+      "rule_type": "path_operation",
+      "source_name": "deleteMOI",
+      "rule_text": "The IS operation deleteMOI is mapped to the HTTP DELETE method on the resource URI {MnSRoot}/ProvMnS/{MnSVersion}/{URI-LDN-first-part}/{className}={id}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}",
+        "openapi_field": "delete",
+        "openapi_value": "DELETE",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.1.1-1 of this section: deleteMOI maps to the HTTP DELETE method on the resource URI. The OpenAPI mapping is correct: the common URI components ({MnSRoot}, {MnSVersion}, and {URI-LDN-first-part}) belong to the server/base URL, while the resource portion is the path key `/{className}={id}`; the `delete` field is the Path Item Object's DELETE operation and its value should be `DELETE`. This is a path_operation, not a schema property, so the section's `is_schema_home: False` constraint does not disqualify it. The rule belongs to the ProvMnS service contract and is not a cross-section duplicate of any already validated rule in the supplied list. Although clause 12.1.1.1.5 and the resource HTTP DELETE subsection provide related detail, they have not been validated here as duplicate emitted rules; this section itself is the explicit owner of the IS-to-HTTP operation mapping. The rule has one HTTP method target and is already atomic, so no split is appropriate.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "147",
+      "section_title": "12.1.1.1.1 Introduction",
+      "rule_type": "path_parameter",
+      "source_name": "className",
+      "rule_text": "The resource URI contains the resource path variable className in {className}={id}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}",
+        "openapi_field": "parameters[in=path,name=className]",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly grounded in section 12.1.1.1.1 Table 12.1.1.1.1-1, where every RESTful operation uses the resource URI ending in `{className}={id}`. In the OpenAPI path `/{className}={id}`, `className` is a replaceable segment of the resource path, so `parameters[in=path,name=className]` is the correct mapping. The OpenAPI reference confirms that path parameters correspond to variables in a templated path and that path parameters are required; the value `string` is an appropriate schema type for this URI variable. The resource path itself is correctly represented as `paths./{className}={id}`, consistent with the 3GPP convention that the common API-root variables belong in the server URL while the resource portion belongs in the path. This is not a schema property and therefore is unaffected by the section's `is_schema_home: False` verdict. The rule belongs in this section, is complementary to the already validated `id` path parameter, and is not a duplicate or an inherited field.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "147",
+      "section_title": "12.1.1.1.1 Introduction",
+      "rule_type": "path_parameter",
+      "source_name": "id",
+      "rule_text": "The resource URI contains the resource path variable id in {className}={id}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}",
+        "openapi_field": "parameters[in=path,name=id]",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly grounded in the section's operation-mapping table, where the resource URI is `{MnSRoot}/ProvMnS/{MnSVersion}/{URI-LDN-first-part}/{className}={id}`. The `{id}` segment is part of the concrete resource path, so it correctly maps to a path parameter named `id` on `paths./{className}={id}`. The OpenAPI reference confirms that path-template variables are represented by parameters with `in: path`, and that their values are part of the operation URL. The parameter's schema type `string` is an appropriate mapping for the URI identifier; no different type is specified by the section. The common API-root variables belong in the server URL, not as path parameters, while `id` is in the resource portion. This is a path_parameter, not a schema_property, so the section's `is_schema_home: False` constraint does not disqualify it. It belongs in this section because the URI and its variables are explicitly used by the section's RESTful operation mappings, and it does not duplicate the already listed `className` parameter rule. The rule is atomic: its field names only the single target parameter `id`, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "148",
+      "section_title": "12.1.1.1.2 Operation createMOI",
+      "rule_type": "path_operation",
+      "source_name": "createMOI",
+      "rule_text": "The createMOI operation is mapped to HTTP PUT on the resource identified by className and id.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}",
+        "openapi_field": "put",
+        "openapi_value": "PUT",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly grounded in Section 12.1.1.1.2: the section states that createMOI creates a single resource, and Table 12.1.1.1.2-1 maps the managedObjectClass and managedObjectInstance parameters to the path `.../{className}={id}` under the HTTP PUT mapping. The OpenAPI mapping to `paths./{className}={id}.put` is correct: the Path Item Object defines `put` as the operation field for an HTTP PUT operation on that path, and the path key correctly contains the resource portion with `className` and `id` path variables. The openapi_value `PUT` correctly identifies the HTTP method. This is an operation/resource rule, so it belongs in this non-schema-home section. It is not inherited, duplicated, owned by another section, or related to the held `$ref` types `ErrorResponseDefault` and `Resource`; those held types do not appear in this rule. The rule has one path and one method, so it is atomic and requires no split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "149",
+      "section_title": "12.1.1.1.3 Operation getMOIAttributes",
+      "rule_type": "query_parameter",
+      "source_name": "attributes",
+      "rule_text": "The optional SS query parameter `attributes` is mapped from IS parameter `attributeListIn` and has type array(string), with form style and explode=false.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.get",
+        "openapi_field": "parameters[in=query,name=attributes]",
+        "openapi_value": "array",
+        "references": []
+      },
+      "reflector_score": 0.97,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.1.3-1: IS parameter attributeListIn maps to the optional query parameter named attributes, with type array(string), style form, and explode false. The section's clause maps getMOIAttributes to HTTP GET on /{className}={id}, and the OpenAPI object paths./{className}={id}.get is therefore correct. The query-parameter field parameters[in=query,name=attributes] and value array are valid; the optionality corresponds to required=false, while the array element type is string and the serialization details are stated in the rule text. OpenAPI's Parameter Object context confirms query parameters and form serialization for arrays. This is distinct from the sibling fields parameter, despite both originating from attributeListIn, because the specification defines both SS parameters separately. It is not a schema_property, does not use a held $ref, is not inherited, and is not owned by another section. The rule is atomic and should not be split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "149",
+      "section_title": "12.1.1.1.3 Operation getMOIAttributes",
+      "rule_type": "query_parameter",
+      "source_name": "fields",
+      "rule_text": "The optional SS query parameter `fields` is mapped from IS parameter `attributeListIn` and has type array(string), with form style and explode=false.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.get",
+        "openapi_field": "parameters[in=query,name=fields]",
+        "openapi_value": "array",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.1.3-1: IS parameter attributeListIn maps to the optional query parameter fields, with type array(string), form style, and explode=false. The pre-analysis verdict confirms that getMOIAttributes maps to GET /{className}={id}, so paths./{className}={id}.get is the correct OpenAPI operation. The query-parameter mapping is valid under OpenAPI: the parameter belongs in the operation's parameters list with in=query and name=fields; its schema is an array of strings, it is optional, style=form, and explode=false. The sibling attributes rule is not a duplicate because fields and attributes are two separately specified query parameters, although both originate from attributeListIn. The rule belongs to this mapping section, is not a schema property, does not reference a held type, and is within the ProvMnS service scope. The retrieved OpenAPI context confirms the query parameter, array schema, form style, and explode semantics. No correction is required.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "156",
+      "section_title": "12.1.1.1.8 Operation changeMOIs",
+      "rule_type": "path_operation",
+      "source_name": "changeMOIs",
+      "rule_text": "The changeMOIs operation is mapped to HTTP PATCH on the resource path /{className}={id}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}",
+        "openapi_field": "patch",
+        "openapi_value": "PATCH",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated by Section 12.1.1.1.8: the changeMOIs operation is mapped to HTTP PATCH, and the table identifies the resource path as /{className}={id}. The OpenAPI mapping is correct: paths./{className}={id} identifies the resource path, and the Path Item Object's patch field represents the PATCH operation. The OpenAPI reference confirms that a Path Item describes operations on a path and includes patch as the HTTP PATCH operation field. This is a path_operation rule owned by this stage-3 mapping section, not an inherited schema field or a schema-property rule. The path is concrete and belongs to the ProvMnS service contract. Although related request-body and response types are listed as held refs, this rule has no references and therefore is unaffected. The rule is atomic because its field contains a single target method, patch; no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "158",
+      "section_title": "12.1.1.2.1 Introduction",
+      "rule_type": "callback",
+      "source_name": "notifyMOICreation",
+      "rule_text": "The IS notification notifyMOICreation is mapped to an HTTP POST sent to {notificationTarget}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation",
+        "openapi_field": "post",
+        "openapi_value": "{notificationTarget}",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.2.1-1, which names the IS notification notifyMOICreation, maps it to HTTP POST, and gives {notificationTarget} as the resource URI. The notification name matches the canonical sibling heading \"Notification notifyMOICreation\" and is correctly expressed in lowerCamelCase for callbacks. The pre-analysis verdict requires callbacks for this section to hang from paths./{className}={id}.put, because that PUT operation is the operation through which the consumer supplies the callback address; the rule uses exactly that anchor and does not incorrectly anchor the callback on the delivered POST. OpenAPI confirms that callbacks belong under an operation's callbacks map and that the callback value is a Path Item Object with a post operation. The field post and value {notificationTarget} are therefore correct under the stated 3GPP YAML convention. The rule is mappable, is not inherited, is not owned by a schema section, and does not duplicate another validated rule. No held reference or missing request-body type is involved.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "158",
+      "section_title": "12.1.1.2.1 Introduction",
+      "rule_type": "callback",
+      "source_name": "notifyMOIDeletion",
+      "rule_text": "The IS notification notifyMOIDeletion is mapped to an HTTP POST sent to {notificationTarget}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion",
+        "openapi_field": "post",
+        "openapi_value": "{notificationTarget}",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.2.1-1: notifyMOIDeletion is mapped to HTTP POST with resource URI {notificationTarget}. The notification name is canonical and correctly uses the lowerCamelCase notification form, matching the sibling heading “Notification notifyMOIDeletion.” The pre-analysis verdict requires callbacks from this section to be anchored at paths./{className}={id}.put, and this rule uses exactly that anchor with callbacks.notifyMOIDeletion. The callback field post correctly represents the HTTP POST operation, while {notificationTarget} is the callback URI expression used by the 3GPP OpenAPI convention. The OpenAPI Callback Object supports a callback map containing a Path Item Object with a post operation, and the runtime-expression context supports a dynamically supplied callback address. This is an atomic callback rule, is not inherited, duplicated, or owned by another section, and is in scope for ProvMnS.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "158",
+      "section_title": "12.1.1.2.1 Introduction",
+      "rule_type": "callback",
+      "source_name": "notifyMOIAttributeValueChanges",
+      "rule_text": "The IS notification notifyMOIAttributeValueChanges is mapped to an HTTP POST sent to {notificationTarget}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges",
+        "openapi_field": "post",
+        "openapi_value": "{notificationTarget}",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.2.1-1: notifyMOIAttributeValueChanges maps to HTTP POST with resource URI {notificationTarget}. The notification name is canonical and correctly uses the notification form notifyMOIAttributeValueChanges, matching the sibling heading for clause 12.1.1.2.5's naming pattern and the table text. The pre-analysis verdict requires callbacks for this section to hang from paths./{className}={id}.put, because that PUT operation supplies the consumer's notification address; the rule uses exactly that anchor and does not incorrectly move the callback to a notification-delivery operation. OpenAPI confirms that callbacks belong on an Operation Object, that the callback map key is the notification name, and that the callback Path Item contains a post operation. The {notificationTarget} value is the URI specified by the source table. The rule is therefore mappable, belongs to this mapping section, and does not duplicate an already validated sibling rule. It is atomic: the field is the single HTTP method post, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "158",
+      "section_title": "12.1.1.2.1 Introduction",
+      "rule_type": "callback",
+      "source_name": "notifyMOIChanges",
+      "rule_text": "The IS notification notifyMOIChanges is mapped to an HTTP POST sent to {notificationTarget}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges",
+        "openapi_field": "post",
+        "openapi_value": "{notificationTarget}",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.2.1-1: IS notification notifyMOIChanges maps to HTTP POST at the resource URI {notificationTarget}. The notification name exactly matches the canonical sibling heading \"Notification notifyMOIChanges\" and uses the required lowerCamelCase notification form. The callback mapping is correctly anchored at paths./{className}={id}.put.callbacks.notifyMOIChanges, as required by the pre-analysis verdict: the PUT operation is where the consumer supplies the callback address, while the callback's post field correctly represents delivery of the notification. The callback value {notificationTarget} is consistent with the specification and the callback convention. The OpenAPI Callback Object context supports a callback map under an operation and a POST Path Item operation. The rule is therefore an explicit, mappable rule owned by this mapping section, with no inheritance, duplication, or cross-section ownership issue.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "158",
+      "section_title": "12.1.1.2.1 Introduction",
+      "rule_type": "callback",
+      "source_name": "notifyEvent",
+      "rule_text": "The IS notification notifyEvent is mapped to an HTTP POST sent to {notificationTarget}.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent",
+        "openapi_field": "post",
+        "openapi_value": "{notificationTarget}",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.2.1-1: IS notification notifyEvent is mapped to HTTP POST with resource URI {notificationTarget}. The notification name is correctly in notification form as notifyEvent, and the callback mapping uses the pre-analysis-resolved anchor paths./{className}={id}.put.callbacks.notifyEvent; it therefore does not incorrectly anchor the callback on the delivered POST operation. The post field is valid for an OpenAPI Path Item Object, and {notificationTarget} is the resource URI specified by the table. The OpenAPI Callback Object context supports a callback containing a POST operation, while the 3GPP convention permits the notification target placeholder as the callback URI. The rule belongs to this ProvMnS RESTful mapping section and is neither inherited, duplicated, schema-owned, nor unmappable. Its field contains one HTTP method and one target, so it is atomic and requires no split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "159",
+      "section_title": "12.1.1.2.2 Notification notifyMOICreation",
+      "rule_type": "request_body",
+      "source_name": "notifyMOICreation",
+      "rule_text": "The notifyMOICreation notification parameters are mapped to SS request-body equivalents according to Table 12.1.1.2.2-1 for HTTP POST; the request body carries the NotifyMoiCreation data type.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.requestBody",
+        "openapi_field": "content",
+        "openapi_value": "application/json",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "NotifyMoiCreation"
+          }
+        ]
+      },
+      "reflector_score": 0.96,
+      "reflection_reasoning": "The rule explicitly maps the notifyMOICreation notification parameters to an HTTP POST request body, and the section states that the body carries the NotifyMoiCreation data type. The request_body mapping is therefore appropriate. Per the pre-analysis verdict, the callback must be anchored on the consumer address-supplying operation paths./{className}={id}.put, with the notification delivery operation represented beneath it as callbacks.notifyMOICreation.post; this mapping follows that required convention. The callback name notifyMOICreation is the correct lowerCamelCase notification form from the section heading, while NotifyMoiCreation is the correct UpperCamelCase schema form from the sibling Type heading. The OpenAPI Request Body Object requires content, and application/json is the established 3GPP convention when the clause names a data type without another media type. The reference to #NotifyMoiCreation correctly supplies the body's schema. NotifyMoiCreation is not among the withheld held $ref types, so this rule need not be held. The rule is atomic: content contains one media type target and does not require splitting.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "160",
+      "section_title": "12.1.1.2.3 Notification notifyMOIDeletion",
+      "rule_type": "request_body",
+      "source_name": "notifyMOIDeletion",
+      "rule_text": "The IS notification parameters listed in Table 12.1.1.2.3-1 are mapped to SS equivalents in the HTTP POST request body; the request body carries the NotifyMoiDeletion data type.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.requestBody",
+        "openapi_field": "content",
+        "openapi_value": "application/json",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "NotifyMoiDeletion"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly grounded in Section 12.1.1.2.3: the table maps all notification parameters to the HTTP POST request body, and the rule correctly states that the body carries the NotifyMoiDeletion data type. The request_body mapping is valid: `content` with `application/json` follows the 3GPP convention for a body whose clause names a data type, and `references` correctly points to `#NotifyMoiDeletion`. The schema name uses the canonical Type heading spelling `NotifyMoiDeletion` (not the notification form `notifyMOIDeletion`). The pre-analysis verdict requires this notification's callback to hang from `paths./{className}={id}.put.callbacks.notifyMOIDeletion`; the supplied object follows that anchor and therefore must not be changed to the POST delivery operation. `NotifyMoiDeletion` is not among the withheld held `$ref` types, and this section itself states the type carried by the body, so the rule does not need to be held. It belongs in this mapping section, is not inherited, duplicated, or owned by another section, and is mappable to OpenAPI. The field contains one media type target, so no split is required.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "161",
+      "section_title": "12.1.1.2.4 Notification notifyMOIAttributeValueChanges",
+      "rule_type": "request_body",
+      "source_name": "notifyMOIAttributeValueChanges",
+      "rule_text": "The IS notification parameters are mapped to SS equivalents in the request body according to Table 12.1.1.2.4-1 for the HTTP POST mapping.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.requestBody",
+        "openapi_field": "content",
+        "openapi_value": "application/json",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "NotifyMoiAttributeValueChanges"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly grounded in Section 12.1.1.2.4 and Table 12.1.1.2.4-1: the notification parameters are mapped to the SS request body for HTTP POST. The request_body mapping is therefore appropriate. The media type value application/json is correct under the 3GPP convention for a request body whose clause names a data type, and it is consistent with the OpenAPI Request Body Object, whose required content map is keyed by media type. The callback path is also correct: pre-analysis fixes the anchor at paths./{className}={id}.put and requires the notification callback at callbacks.notifyMOIAttributeValueChanges.post; the rule follows that anchor rather than incorrectly attaching the body to the POST delivery resource itself. The reference NotifyMoiAttributeValueChanges is the correct TYPE form, matching the sibling heading “Type NotifyMoiAttributeValueChanges,” and it is not one of the held $ref types. Although this section is not the schema home, it is valid for the mapping section to emit the request-body usage of the schema; the schema definition itself belongs to Section 12.1.1.4.1a.7. The field content is atomic and contains only one media-type target, so no split is needed. The OpenAPI reference confirms requestBody content and schema semantics and does not contradict the rule.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "162",
+      "section_title": "12.1.1.2.5 Notification notifyMOIChanges",
+      "rule_type": "request_body",
+      "source_name": "notifyMOIChanges",
+      "rule_text": "The HTTP POST callback request body for notifyMOIChanges carries the mapped request-body parameters href, notificationId, notificationType, eventTime, systemDN, and mOIChanges.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.requestBody",
+        "openapi_field": "content",
+        "openapi_value": "application/json",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "NotifyMoiChanges"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly grounded in clause 12.1.1.2.5: the table maps href, notificationId, notificationType, eventTime, systemDN, and mOIChanges to the HTTP POST request body. The request_body mapping is valid: `content` is correctly set to `application/json` under the 3GPP convention for a clause naming the body data type, and the schema reference correctly points to `#/components/schemas/NotifyMoiChanges`. The type spelling matches the sibling heading `Type NotifyMoiChanges`; it is not a notification-name casing issue. The callback placement also follows the pre-analysis verdict: the notification callback is anchored at `paths./{className}={id}.put`, with callback name `notifyMOIChanges` and delivery method `post`. The referenced type is not among the deliberately held types, and this section is not incorrectly emitting a held reference. The rule belongs in this mapping section, is mappable to OpenAPI, is atomic, and does not duplicate the sibling `notifyEvent` request body.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "172",
+      "section_title": "12.1.1.3.2.1.3.1 HTTP PUT",
+      "rule_type": "response",
+      "source_name": "createMOI",
+      "rule_text": "The PUT operation returns a 204 No Content response when the replaced resource representation is identical to the representation in the request; the response has no message body.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.responses",
+        "openapi_field": "204",
+        "openapi_value": "No Content; no response body",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.3.2.1.3.1-3: the 204 No Content response may be returned only when the replaced resource representation is identical to the representation in the request, and the response has no message body. The mapping to `paths./{className}={id}.put.responses` is correct, and `204` is the correct OpenAPI response status-code field. The value `No Content; no response body` accurately captures the specified response semantics; no response schema or `$ref` should be added. This is a response rule owned by the HTTP PUT section, not an inherited schema field, a schema-home rule, or a rule owned by another section. The held `$ref` types `ErrorResponse` and `Resource` are irrelevant because this rule has no references. The OpenAPI Responses Object permits an explicit `204` response, and a response without content is valid. The rule is atomic because its field contains one status code only.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "175",
+      "section_title": "12.1.1.3.2.1.3.4 HTTP DELETE",
+      "rule_type": "response",
+      "source_name": "deleteMOI",
+      "rule_text": "The DELETE method returns 204 No Content with an empty response body when no query parameters are present in the request and only one resource is deleted.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.delete.responses",
+        "openapi_field": "204",
+        "openapi_value": "empty response body",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly supported by Table 12.1.1.3.2.1.3.4-3: status code 204 No Content applies when no query parameters are present and only one resource is deleted, and the message body is empty. The mapping to paths./{className}={id}.delete.responses with response field 204 is correct. In OpenAPI, a response with no content models the empty response body; the value 'empty response body' is therefore appropriate. This is a resource HTTP DELETE rule, so it belongs to this section. It is not a schema property, does not re-emit an inherited field, has no held $ref, and does not duplicate another validated rule. The conditional distinction from the 200 response is correctly expressed in the rule text, while the 204 response itself remains atomic.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "182",
+      "section_title": "12.1.1.3.2.4.3.1 POST",
+      "rule_type": "response",
+      "source_name": "notifyMOICreation",
+      "rule_text": "The POST notification delivery returns 204 No Content on success, with no message body.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses",
+        "openapi_field": "204",
+        "openapi_value": "no response body",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly stated in table 12.1.1.3.2.4.3.1-3: response code 204 No Content applies in case of success and no message body is returned. The response mapping is therefore correct: field `204` with no response content/body. The callback path is also correct for this section because the pre-analysis verdict fixes the callback anchor at `paths./{className}={id}.put`; the notification name `notifyMOICreation` matches the canonical heading in clause 12.1.1.2.2, and the delivery operation is `post`. The OpenAPI Response Object and Responses Object support a `204` response with no `content`, which accurately represents no response body. This is an atomic single-status response rule, not a packed field requiring a split. It is not inherited, a schema-property rule, a cross-section duplicate, or a held `$ref` rule, so it belongs in the final set for this section.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "182",
+      "section_title": "12.1.1.3.2.4.3.1 POST",
+      "rule_type": "response",
+      "source_name": "notifyMOIDeletion",
+      "rule_text": "The POST notification delivery returns 204 No Content on success, with no message body.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.responses",
+        "openapi_field": "204",
+        "openapi_value": "no response body",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly grounded in table 12.1.1.3.2.4.3.1-3, which specifies response code 204 No Content and states that, in case of success, no message body is returned. The response mapping is valid: `204` is an allowed OpenAPI response field, and `no response body` correctly represents the absence of response content for a 204 response. The callback path follows the pre-analysis decision: the notification delivery is represented under `paths./{className}={id}.put.callbacks.notifyMOIDeletion.post`, even though this section describes the delivered POST method, because the callback is anchored to the PUT operation through which the consumer supplied its address. `notifyMOIDeletion` exactly matches the canonical notification heading in clause 12.1.1.2.3. This rule belongs in this resource/HTTP-method section and is not a schema property, inherited field, cross-section duplicate, held reference, or unmappable absence rule. The rule is atomic because its response field contains one status code only; it should not be split. The OpenAPI reference confirms that responses are mapped by HTTP status code and that a response may have no content.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "182",
+      "section_title": "12.1.1.3.2.4.3.1 POST",
+      "rule_type": "response",
+      "source_name": "notifyMOIAttributeValueChanges",
+      "rule_text": "The POST notification delivery returns 204 No Content on success, with no message body.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses",
+        "openapi_field": "204",
+        "openapi_value": "no response body",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly supported by table 12.1.1.3.2.4.3.1-3: the POST response specifies status 204 No Content and states that, on success, no message body is returned. The OpenAPI mapping is valid: the response is attached to the callback POST operation at paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses, with field 204 and value no response body. This correctly uses the pre-analysis callback anchor on the PUT operation through which the consumer supplied its notification address; it does not incorrectly anchor the callback on the section's described delivery method. The notification name matches the canonical sibling heading, notifyMOIAttributeValueChanges. The rule is not inherited, not a schema_property, not owned by another section, and does not duplicate any listed sibling response rule. The OpenAPI Responses Object supports a 204 response, and a response with no content is valid. No $ref is present, so the held-reference constraint does not apply.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "182",
+      "section_title": "12.1.1.3.2.4.3.1 POST",
+      "rule_type": "response",
+      "source_name": "notifyMOIChanges",
+      "rule_text": "The POST notification delivery returns 204 No Content on success, with no message body.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses",
+        "openapi_field": "204",
+        "openapi_value": "no response body",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly grounded in table 12.1.1.3.2.4.3.1-3, which specifies response code 204 No Content and states that, in case of success, no message body is returned. The response mapping is therefore correct: field `204` with value `no response body`. The callback path is also correct under the pre-analysis decision: callbacks for this section use the consumer-supplied-address anchor `paths./{className}={id}.put`, and the notification callback is attached as `callbacks.notifyMOIChanges`; the POST is the callback delivery operation, not the anchor operation. `notifyMOIChanges` exactly matches the canonical notification heading in clause 12.1.1.2.5. The OpenAPI Responses Object supports a `204` response, and a response without content is valid, so the retrieved context confirms rather than contradicts the rule. This is an atomic single-status response rule, not a packed field requiring a split. It is neither inherited, schema-owned by another section, a duplicate of the listed sibling rules, nor unmappable.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "182",
+      "section_title": "12.1.1.3.2.4.3.1 POST",
+      "rule_type": "response",
+      "source_name": "notifyEvent",
+      "rule_text": "The POST notification delivery returns 204 No Content on success, with no message body.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.responses",
+        "openapi_field": "204",
+        "openapi_value": "no response body",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly supported by table 12.1.1.3.2.4.3.1-3: response code 204 No Content is mandatory for success, and no message body is returned. The POST response is correctly represented as the 204 response under the notifyEvent callback's POST operation. The callback anchor paths./{className}={id}.put is mandated by the pre-analysis verdict because it is the operation through which the consumer supplied the notification address; the delivery method remains POST, so the mapping should not be moved to the resource's direct POST operation. The canonical sibling heading names the notification notifyEvent, matching the callback key. OpenAPI Responses Objects support an explicit 204 response, and a response without content represents the stated absence of a body. This is a distinct rule for the notifyEvent callback, not a duplicate of the analogous responses for other notification callbacks. It is atomic because field 204 identifies a single status code; no split is needed. No held $ref is present, and the rule is not a schema property or inherited field.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "createMOI",
+      "rule_text": "The PUT operation returns a 201 Created response with a Resource representation when the resource is created; the created resource representation is returned in the response body.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.responses",
+        "openapi_field": "201",
+        "openapi_value": "$ref: '#/components/schemas/Resource'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "Resource"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is a valid response rule for the PUT operation at paths./{className}={id}.put.responses. The source operation semantics state that successful creation returns a 201 Created response containing the created resource representation, and the data-type table in this section defines Resource as the type used for resource representations. The OpenAPI mapping is therefore correct: response field 201, with the response body schema as a $ref to '#/components/schemas/Resource'. The 201 status is explicitly specified, and Resource is the correct local schema name. Although the operation behavior was originally extracted in section 172, the pre-analysis verdict explicitly lists this response rule as a held rule completed and emitted in this section once Resource was settled as local. It therefore belongs here and must not be discarded as a duplicate. The rule has one atomic status-code target and needs no split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "query_parameter",
+      "source_name": "scope",
+      "rule_text": "The DELETE method supports the optional URI query parameter scope, whose data type is Scope; it uses form style with explode set to true.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.delete",
+        "openapi_field": "parameters[in=query,name=scope]",
+        "openapi_value": "$ref: '#/components/schemas/Scope'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "Scope"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is an explicitly mappable OpenAPI query parameter for the DELETE operation at paths./{className}={id}.delete. The section's data-type table defines Scope locally and specifically states that Scope is used in the query part of HTTP GET and HTTP DELETE to extend the targeted resources, supporting this DELETE parameter. The mapping field parameters[in=query,name=scope] is correct, and the $ref value '#/components/schemas/Scope' correctly represents the named local type. The optionality is consistent with the rule and with OpenAPI query-parameter semantics. Form style with explode=true is a valid OpenAPI serialization mapping for this structured query parameter. Although the parameter rule was originally written in section 175, the pre-analysis verdict explicitly lists it as a held rule completed and emitted here because this section settles Scope as a local type; therefore it belongs in the final set and must not be discarded. The field contains one parameter target, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "query_parameter",
+      "source_name": "modificationsIn",
+      "rule_text": "The modificationsIn input parameter is mapped to a query parameter; its type is Resource or an array of PatchItem.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.patch",
+        "openapi_field": "parameters[in=query,name=modificationsIn]",
+        "openapi_value": "oneOf [$ref: '#/components/schemas/Resource', array items $ref: '#/components/schemas/PatchItem']",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "Resource"
+          },
+          {
+            "file": "",
+            "schema_name": "PatchItem"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly grounded in the RESTful mapping: `modificationsIn` is a query parameter of the PATCH operation at `/​{className}={id}`. Its value is correctly represented as a schema `oneOf` containing `#/components/schemas/Resource` and an array whose items reference `#/components/schemas/PatchItem`; both types are defined locally in this section's data-type table. OpenAPI permits a Parameter Object schema to use `oneOf`, and the retrieved Parameter Object context confirms the `in=query` parameter mapping. Although this section is not a schema-property home, this is a query_parameter rule, not a schema_property rule. It is also listed as a held rule completed and emitted in this section, so its presence here is correct rather than an ownership error. The rule is atomic at the OpenAPI-field level: the alternatives in the schema do not require splitting into separate rules.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "deleteMOI",
+      "rule_text": "The DELETE method returns 200 OK with an array of Uri values when query parameters are present and one or multiple resources are deleted; the URIs of the deleted resources are returned in the response body.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.delete.responses",
+        "openapi_field": "200",
+        "openapi_value": "array items $ref: 'TS28623_ComDefs.yaml#/components/schemas/Uri'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "Uri"
+          }
+        ]
+      },
+      "reflector_score": 0.0,
+      "reflection_reasoning": "The rule is not owned by this section. Section 184 (12.1.1.4.1 General) defines and imports data types; it does not define the HTTP DELETE operation or its response mapping. The relevant DELETE response belongs to section 175 (12.1.1.3.2.1.3.4 HTTP DELETE), and the pre-analysis verdict explicitly lists response 'deleteMOI' for `paths./{className}={id}.delete.responses` field `200` as already written there, with `Uri` settled as an external type from `TS28623_ComDefs.yaml`. Thus this rule is a cross-section duplicate and must not be emitted again from section 184. Its mapping is otherwise substantively consistent with the stated rule: HTTP status `200` and an array whose items reference `TS28623_ComDefs.yaml#/components/schemas/Uri`; the array form should remain explicit in the final OpenAPI response schema. The rule is atomic because field `200` contains a single status code, so no split is suggested.",
+      "reflection_flagged": true,
+      "split_suggestion": "",
+      "discard_suggestion": true,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "getMOIAttributes",
+      "rule_text": "The HTTP GET method returns a 4XX response with an `ErrorResponse` body when an error occurs.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.get.responses",
+        "openapi_field": "4XX",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "ErrorResponse"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is valid and belongs in the final set. Its mapping is atomic and correct: the HTTP GET operation is at `paths./{className}={id}.get`, the response field is the supported OpenAPI wildcard `4XX`, and the response body references the imported `ErrorResponse` schema at `TS28623_ComDefs.yaml#/components/schemas/ErrorResponse`. The section explicitly identifies `ErrorResponse` as an imported data type from TS 28.623 used in HTTP response bodies for errors. More importantly, the pre-analysis verdict lists this exact GET `4XX` response as a held rule written in section 173 and completed/emitted in this section after `ErrorResponse` was settled as external; therefore it must be retained here despite not being restated verbatim in the section text. The OpenAPI Responses Object permits `4XX` wildcard response keys and response content schemas via `$ref`. The rule is not inherited, unmappable, duplicated, or owned elsewhere after the held-rule completion. A lone `4XX` target is atomic and should not be split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "deleteMOI",
+      "rule_text": "The DELETE method may return 5XX with an ErrorResponse body in case of an error.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.delete.responses",
+        "openapi_field": "5XX",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "ErrorResponse"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is a valid atomic response rule: the DELETE operation is mapped to `paths./{className}={id}.delete`, and `5XX` is an allowed Responses Object wildcard for server-error responses. The response payload is correctly represented by a `$ref` to `TS28623_ComDefs.yaml#/components/schemas/ErrorResponse`; the section's imported-data-type table explicitly identifies `ErrorResponse` as being used in response bodies of HTTP methods in case of error. The pre-analysis verdict lists the DELETE `5XX` response as a held rule written in section 175 and completed/emitted here once the external `ErrorResponse` type was settled, so it belongs in this section's final emitted rule set and must not be discarded as a cross-section duplicate. The mapping is confirmed by the OpenAPI Responses and Response Object definitions. The `5XX` field contains only one target and does not require splitting.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "notifyMOICreation",
+      "rule_text": "For a 4XX response to the POST notification delivery, the ErrorResponse error object is returned.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses",
+        "openapi_field": "4XX",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "ErrorResponse"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly supported by the imported-data-type table, which defines ErrorResponse as used in response bodies of HTTP methods in case of error. The callback path is valid: notifyMOICreation is the canonical lowerCamelCase notification name, and the callback POST is correctly anchored under the PUT operation that supplies the notification target. OpenAPI permits the 4XX wildcard response code, and the ErrorResponse reference to TS28623_ComDefs.yaml#/components/schemas/ErrorResponse is consistent with the imported TS 28.623 type. Although this rule is not a schema definition owned by this section, the pre-analysis verdict explicitly lists this exact response as a held rule completed and emitted in section 182; such a held rule is valid and must not be discarded as externally owned or duplicated. The rule is atomic because its response field contains only 4XX, not a combined 4XX/5XX target.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "notifyMOICreation",
+      "rule_text": "For a 5XX response to the POST notification delivery, the ErrorResponse error object is returned.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses",
+        "openapi_field": "5XX",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "ErrorResponse"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly grounded by the imported-data-type table, which identifies ErrorResponse as the type used in HTTP error response bodies, and by the notification POST mapping. The OpenAPI mapping is valid: the callback POST operation is at paths./{className}={id}.put.callbacks.notifyMOICreation.post, its responses object may use the wildcard status code 5XX, and the response body correctly references TS28623_ComDefs.yaml#/components/schemas/ErrorResponse. The notification identifier notifyMOICreation matches the canonical Notification heading and is correctly lowerCamelCase. Although the rule originated from section 182, the pre-analysis verdict explicitly lists this response as a held rule completed and emitted in this section after ErrorResponse was settled as external; therefore it is not a duplicate to discard. The 5XX field is a single atomic status-code range and does not require splitting.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "notifyMOIDeletion",
+      "rule_text": "For a 5XX response to the POST notification delivery, the ErrorResponse error object is returned.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.responses",
+        "openapi_field": "5XX",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "ErrorResponse"
+          }
+        ]
+      },
+      "reflector_score": 0.1,
+      "reflection_reasoning": "The rule is correctly grounded in the service's HTTP mapping: a POST notification-delivery operation may document a 5XX response, and the OpenAPI Responses Object permits the uppercase wildcard `5XX`. The referenced `ErrorResponse` schema and external file `TS28623_ComDefs.yaml#/components/schemas/ErrorResponse` are also correct: the section's imported-data-types table explicitly identifies ErrorResponse as a TS 28.623 type used in HTTP error responses. The notification name `notifyMOIDeletion` is in the canonical lowerCamelCase form given by the sibling notification heading. However, this rule does not belong in the final output for Section 184. The pre-analysis verdict states that the identical `notifyMOIDeletion` 5XX response was written in Section 182 and completed there, and the other-rules list confirms that same rule is already present and validated. Section 184 is a general data-type-definition section, not the owner of this callback POST response. Therefore this is a cross-section duplicate/owned-by-Section-182 rule and should be discarded here. The `5XX` field is a single status-range target, so it is atomic and requires no split.",
+      "reflection_flagged": true,
+      "split_suggestion": "",
+      "discard_suggestion": true,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "notifyMOIAttributeValueChanges",
+      "rule_text": "For a 5XX response to the POST notification delivery, the ErrorResponse error object is returned.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses",
+        "openapi_field": "5XX",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "ErrorResponse"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly supported by the stage-3 HTTP mapping: the notifyMOIAttributeValueChanges notification is delivered by POST, and a 5XX response returns the imported ErrorResponse type. The OpenAPI mapping is valid: the callback is anchored on the PUT operation, the notification name matches the canonical heading `notifyMOIAttributeValueChanges`, and `5XX` is an atomic valid Responses Object range. The `$ref` to `TS28623_ComDefs.yaml#/components/schemas/ErrorResponse` is correct because Table 12.1.1.4.1-2 identifies ErrorResponse as imported from TS 28.623. Although the section is not a schema home, this is a response rule rather than a schema-property rule. The pre-analysis verdict specifically lists this response as completed and emitted in this section after its external type was settled, so it belongs here and must not be discarded as a duplicate or as an improperly held rule. The Callback Object reference confirms that the callback contains a POST operation with responses.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "notifyMOIChanges",
+      "rule_text": "For a 5XX response to the POST notification delivery, the ErrorResponse error object is returned.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses",
+        "openapi_field": "5XX",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "ErrorResponse"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule belongs in the final set. Its response mapping is valid: the callback POST operation has a Responses Object, and `5XX` is an allowed OpenAPI wildcard response code. The response payload is correctly represented by a schema reference to `TS28623_ComDefs.yaml#/components/schemas/ErrorResponse`; the section explicitly imports `ErrorResponse` from TS 28.623 and states that it is used in HTTP response bodies in case of error. The callback and notification identifier are also correctly formed: the canonical sibling heading is `Notification notifyMOIChanges`, matching `callbacks.notifyMOIChanges`, and the callback is anchored on the PUT operation as shown in the mapping. The pre-analysis verdict explicitly lists this held response as completed and emitted in this section, with `ErrorResponse` settled as external, so it must be retained rather than rejected for originating from the earlier notification-mapping section. The rule is atomic because its response field contains a single target, `5XX`; no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "response",
+      "source_name": "notifyEvent",
+      "rule_text": "For a 4XX response to the POST notification delivery, the ErrorResponse error object is returned.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.responses",
+        "openapi_field": "4XX",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "ErrorResponse"
+          }
+        ]
+      },
+      "reflector_score": 0.0,
+      "reflection_reasoning": "The mapping itself is valid: the rule targets the POST callback operation for the notifyEvent notification, uses the atomic 4XX response range supported by OpenAPI, and references the imported ErrorResponse schema from TS28623_ComDefs.yaml. The notification identifier notifyEvent is also in the correct lowerCamelCase form. However, this rule must not be emitted again. The pre-analysis verdict already lists response 'notifyEvent' at the identical object and field—paths./{className}={id}.put.callbacks.notifyEvent.post.responses, field 4XX—with ErrorResponse settled as external and written in section 182. The rule therefore duplicates a held rule that was completed and emitted for this section. It should be discarded from this extraction to avoid duplicate final rules.",
+      "reflection_flagged": true,
+      "split_suggestion": "",
+      "discard_suggestion": true,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "184",
+      "section_title": "12.1.1.4.1 General",
+      "rule_type": "request_body",
+      "source_name": "notifyEvent",
+      "rule_text": "The POST request body supports the NotifyEvent data structure for a notifyEvent notification.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.requestBody",
+        "openapi_field": "content",
+        "openapi_value": "application/json",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "NotifyEvent"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly supported by the section's data-type table: NotifyEvent is defined in this document and is used in the request body of an HTTP POST for the notifyEvent notification. The pre-analysis verdict specifically lists this request_body as a held rule completed and emitted in this section, with NotifyEvent settled as a local type; therefore it belongs in the final set and must not be rejected merely because its originating statement was in the earlier section. The callback operation path is consistent with the RESTful notification mapping, and the notification identifier `notifyEvent` is in the required lowerCamelCase notification form. Mapping the body content to `application/json` follows the stated 3GPP convention for a clause naming only a data type, and `references: (this document)#NotifyEvent` correctly represents the body's schema as a reference to `#/components/schemas/NotifyEvent`. The Callback Object and Request Body Object references confirm that a callback POST may contain a requestBody with media-type content and a referenced schema. The rule has one media type and one schema target, so it is atomic and requires no split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "186",
+      "section_title": "12.1.1.4.1a.1 Type Resource",
+      "rule_type": "schema_property",
+      "source_name": "id",
+      "rule_text": "The Resource type has a mandatory id attribute of data type string, identifying the resource object.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Resource",
+        "openapi_field": "properties.id",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.1, which defines type Resource: the id attribute has data type string and multiplicity M (mandatory), and identifies the resource object. This section is a schema home, so the rule belongs in components/schemas/Resource rather than being owned by another section or inherited from a base type. The mapping to properties.id with value string is correct and complete; the mandatory aspect is appropriately represented separately by the section's required rule. The OpenAPI reference confirms that reusable type attributes are represented as schema properties and that string is a valid primitive type. The property name id is already in the correct lowerCamelCase form. The rule is atomic because its field targets one property only, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "186",
+      "section_title": "12.1.1.4.1a.1 Type Resource",
+      "rule_type": "schema_property",
+      "source_name": "objectClass",
+      "rule_text": "The Resource type has an optional objectClass attribute of data type string, identifying the object class of the resource object.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Resource",
+        "openapi_field": "properties.objectClass",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.1, which defines Resource.objectClass as an optional attribute with data type string. This section is the schema home for Resource, so the property belongs in components/schemas/Resource and is not inherited or owned by another section. The property name objectClass uses the correct lowerCamelCase form for a schema property, and the OpenAPI value string correctly represents the specified data type. Because the attribute is optional, it must not be added to the required list; the existing required rule correctly excludes it. The OpenAPI context confirms that named object attributes are represented as schema properties and that string is a valid primitive type. The rule is atomic and has no packed targets requiring a split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "186",
+      "section_title": "12.1.1.4.1a.1 Type Resource",
+      "rule_type": "schema_property",
+      "source_name": "objectInstance",
+      "rule_text": "The Resource type has an optional objectInstance attribute of data type Dn, representing the object instance of the resource object.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Resource",
+        "openapi_field": "properties.objectInstance",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "Dn"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.1, which defines the optional `objectInstance` attribute of `Resource` with data type `Dn` and describes it as the object instance of the resource object. The section is a schema-home (`Type Resource`), so this property belongs in `components/schemas/Resource` and is not owned by another section or inherited through `allOf`. The property name `objectInstance` is the correct lowerCamelCase form for a schema property. Mapping it as `properties.objectInstance` is valid OpenAPI. Because `Dn` is a named type, the 3GPP convention requires a schema reference rather than an inline schema; the supplied value `TS28623_ComDefs.yaml#/components/schemas/Dn` is the appropriate reference. The related context also confirms that object instances are represented by DNs. Since the attribute is optional, it correctly does not appear in the `required` list. The rule is atomic: its field contains one property target, so no split is needed. The separate `References` shorthand (`TS28623_ComDefs.yaml#Dn`) does not change the correctness of the complete OpenAPI value, but validation should preserve the full `#/components/schemas/Dn` fragment.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "186",
+      "section_title": "12.1.1.4.1a.1 Type Resource",
+      "rule_type": "schema_property",
+      "source_name": "attributes",
+      "rule_text": "The Resource type has a mandatory attributes object whose members are the IOC attributes, except for id, objectClass, and objectInstance.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Resource",
+        "openapi_field": "properties.attributes",
+        "openapi_value": "object",
+        "references": []
+      },
+      "reflector_score": 0.96,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.1, which defines the Resource attribute `attributes` as data type `object`, marks it mandatory, and states that its members are IOC attributes except `id`, `objectClass`, and `objectInstance`. The mapping to `components/schemas/Resource` → `properties.attributes` with value `object` is correct. The mandatory constraint is represented separately by the section's `required` rule containing `attributes`; it does not require splitting this atomic property rule. The OpenAPI Schema Object supports an object-valued property, although the generic Resource definition does not enumerate the IOC-specific member properties or fully express the stated exclusions. This section is explicitly a schema home, and `Resource` is the type defined here, so the rule belongs in the final rule set. It is not inherited, duplicated, owned by another section, or unmappable. The property name `attributes` is already the correct lowerCamelCase form.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "186",
+      "section_title": "12.1.1.4.1a.1 Type Resource",
+      "rule_type": "schema_property",
+      "source_name": "required",
+      "rule_text": "The Resource definition marks id, attributes, and n/a as mandatory attributes.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Resource",
+        "openapi_field": "required",
+        "openapi_value": "[id, attributes, n/a]",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The section is a schema home for components/schemas/Resource, so a required-field rule belongs here. The source table explicitly marks id, attributes, and n/a with status M (mandatory), while objectClass and objectInstance are optional. Therefore the OpenAPI required value is correctly [\"id\", \"attributes\", \"n/a\"]. The required names correspond to the Resource properties, including the explicitly specified property name \"n/a\". This complements, rather than duplicates, the sibling properties.id, properties.attributes, and properties.n/a rules by expressing requiredness. No inheritance, cross-section ownership, or unmappable construct is indicated. The OpenAPI Parameter and Schema references do not contradict this mapping; required is the standard schema mechanism for mandatory object properties.",
+      "reflection_flagged": true,
+      "split_suggestion": "Split into three schema_property rules on components/schemas/Resource: required=id; required=attributes; required=n/a. The current required value packs three property targets into one field.",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "186",
+      "section_title": "12.1.1.4.1a.1 Type Resource",
+      "rule_type": "schema_property",
+      "source_name": "n/a",
+      "rule_text": "The Resource type has a mandatory map of arrays of objects for name-contained objects.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Resource",
+        "openapi_field": "additionalProperties",
+        "openapi_value": "{\"type\":\"array\",\"items\":{\"type\":\"object\"}}",
+        "references": []
+      },
+      "reflector_score": 0.9,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.1: the Resource type has an M (mandatory) attribute with data type `map(array(object))` for name-contained objects. This section is a schema home, so `components/schemas/Resource` is the correct owner and the rule belongs here. Mapping the map to `additionalProperties` is consistent with the OpenAPI map/dictionary model: the value schema is an array whose items are objects, represented by `{\"type\":\"array\",\"items\":{\"type\":\"object\"}}`. The section does not define a fixed property name for the name-contained objects, so `additionalProperties` is more appropriate than a named `properties.<name>` entry. The mapping does not itself encode that the map is mandatory; that constraint would require a corresponding required/schema treatment, but this does not invalidate the map-shape rule. No reference or inherited-field issue is present, and the rule is not a duplicate of the already validated fixed Resource properties. The rule is atomic because `additionalProperties` contains one map target, not multiple OpenAPI fields. Priority validation is warranted to confirm that the mandatory status is represented consistently with the separate required rule, particularly its `n/a` entry.",
+      "reflection_flagged": true,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "187",
+      "section_title": "12.1.1.4.1a.2 Type Scope",
+      "rule_type": "schema_property",
+      "source_name": "scopeType",
+      "rule_text": "The Scope type defines a mandatory scopeType property of data type ScopeType.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Scope",
+        "openapi_field": "properties.scopeType",
+        "openapi_value": "$ref: '#/components/schemas/ScopeType'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "ScopeType"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.2-1, which defines the Scope type and marks the scopeType attribute as mandatory (M). The section is a schema home for Scope, so components/schemas/Scope is the correct owner and properties.scopeType is the correct OpenAPI field. The attribute's stated data type is ScopeType, a named type defined by this document; under the 3GPP convention, the property should therefore use the exact reference '#/components/schemas/ScopeType', which matches the rule. The OpenAPI Schema Object supports reusable named schemas and $ref-based properties. The related Stage 2 material describes scopeType as optional in operation parameters, but that does not contradict the Stage 3 Scope type table: the Scope structure's attribute is mandatory when that structure is used, while the overall scope parameter may be optional. This is an atomic single-property rule, has no inherited-field issue, and is not owned by another section or duplicated as a property rule. It belongs in the final rule set.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "187",
+      "section_title": "12.1.1.4.1a.2 Type Scope",
+      "rule_type": "schema_property",
+      "source_name": "scopeLevel",
+      "rule_text": "The Scope type defines a mandatory scopeLevel property of integer data type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Scope",
+        "openapi_field": "properties.scopeLevel",
+        "openapi_value": "integer",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.2-1 for the Type Scope definition: the scopeLevel attribute has data type integer and status M, which establishes that it is mandatory. The mapping to components/schemas/Scope.properties.scopeLevel is therefore correct, and the OpenAPI value integer is the valid primitive Schema Object type. The related stage-2 material describes scopeLevel as optional in an abstract operation context, but the stage-3 type-definition table is the governing source for this section and explicitly marks the Scope attribute as mandatory. The section is a schema home, and scopeLevel is not listed as inherited, so the rule belongs in the final rule set. The field contains one property target and is atomic.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "187",
+      "section_title": "12.1.1.4.1a.2 Type Scope",
+      "rule_type": "schema_property",
+      "source_name": "scopeType",
+      "rule_text": "The scopeType attribute is mandatory in the Scope type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Scope",
+        "openapi_field": "required",
+        "openapi_value": "[scopeType]",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly stated by Table 12.1.1.4.1a.2-1, where the Scope attribute scopeType has status M (mandatory). The section is a type-definition schema home, so components/schemas/Scope is the correct owner. Mapping the requirement to the OpenAPI required field with value [scopeType] is correct; the corresponding properties.scopeType rule already maps its data type to $ref '#/components/schemas/ScopeType'. The OpenAPI reference confirms that Schema Objects support a required array for mandatory properties. This is not an inherited field, does not duplicate a rule from another section, and is mappable to OpenAPI. The stage-2 context describes scopeType as optional in an abstract operation, but the stage-3 Scope type table explicitly marks the attribute mandatory; the stage-3 type definition therefore controls this rule. The field contains one property only, so it is atomic and should not be split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "188",
+      "section_title": "12.1.1.4.1a.3 Type CorrelatedNotification",
+      "rule_type": "schema_property",
+      "source_name": "source",
+      "rule_text": "The CorrelatedNotification type has a mandatory source attribute of data type Dn.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/CorrelatedNotification",
+        "openapi_field": "properties.source",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "Dn"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.3, which defines the CorrelatedNotification attribute source with data type Dn and cardinality M (mandatory). The section is a schema home, so this schema_property belongs in components/schemas/CorrelatedNotification rather than being discarded as a mapping-section or inherited rule. The property name source is the correct lowerCamelCase property form. Because Dn is a named data type, the 3GPP OpenAPI convention supports a $ref rather than an inline schema; the mapping to $ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn' is therefore valid and complete. The mandatory aspect is represented separately by the section's required rule, so it does not require duplication in this property rule. The retrieved OpenAPI context confirms that reusable named types are appropriately represented as schema references and does not contradict this mapping. No held-reference verdict or filename-convention exception is stated, so neither applies.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "188",
+      "section_title": "12.1.1.4.1a.3 Type CorrelatedNotification",
+      "rule_type": "schema_property",
+      "source_name": "notificationIds",
+      "rule_text": "The CorrelatedNotification type has a mandatory notificationIds attribute of data type array(NotificationId).",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/CorrelatedNotification",
+        "openapi_field": "properties.notificationIds.items",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationId'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "NotificationId"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The section is a schema home for the explicitly defined type CorrelatedNotification, so this schema_property belongs in the final rule set. The source table explicitly defines notificationIds as mandatory and of type array(NotificationId). The mapping to components/schemas/CorrelatedNotification, field properties.notificationIds.items, correctly represents the element type of the array. The referenced schema NotificationId is appropriate, and the property name notificationIds is the required lowerCamelCase form. The sibling required rule separately captures that notificationIds is mandatory; it does not duplicate this element-type rule. The OpenAPI Schema Object supports array items and referenced schemas, and the provided reference context confirms that named 3GPP types should be represented with $ref. No inherited-field, cross-section ownership, held-reference, or filename-convention issue is indicated.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "188",
+      "section_title": "12.1.1.4.1a.3 Type CorrelatedNotification",
+      "rule_type": "schema_property",
+      "source_name": "required",
+      "rule_text": "The source and notificationIds attributes of CorrelatedNotification are mandatory.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/CorrelatedNotification",
+        "openapi_field": "required",
+        "openapi_value": "[source, notificationIds]",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The section is explicitly a type-definition section and is marked as the schema home, so a required-field rule for components/schemas/CorrelatedNotification belongs here. Table 12.1.1.4.1a.3-1 defines both source and notificationIds with cardinality M (mandatory), directly supporting required: [source, notificationIds]. The schema name CorrelatedNotification matches the section heading and uses the correct Type form. The OpenAPI mapping is valid: the required keyword lists mandatory property names, and both names are consistent with the sibling properties.source and properties.notificationIds rules. The OpenAPI reference confirms that reusable schemas are represented under components/schemas and that schema properties may be required; it does not contradict this mapping. No inherited-field, cross-section ownership, duplicate, held-reference, or filename-convention issue is present.",
+      "reflection_flagged": true,
+      "split_suggestion": "Split into two atomic schema_property rules: required: [source] and required: [notificationIds].",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "notificationId",
+      "rule_text": "The MoiChange type shall contain the mandatory notificationId attribute of data type NotificationId.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.notificationId",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationId'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "NotificationId"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The section is explicitly a schema home for the MoiChange type, so this schema_property belongs in the final rule set. The source table states that MoiChange contains a mandatory notificationId attribute whose data type is NotificationId. The mapping to components/schemas/MoiChange.properties.notificationId is therefore correct, and the mandatory status is also represented by the separately extracted required rule. Because notificationId is a named type defined in TS28623_ComDefs.yaml, using a $ref to TS28623_ComDefs.yaml#/components/schemas/NotificationId is the correct OpenAPI representation; the retrieved OpenAPI context supports reusable schema references. The property name notificationId is correctly lowerCamelCase. This is an atomic single-property rule and does not require splitting. It is not inherited, cross-section duplicated, owned by another section, absent from the source, or unmappable.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "correlatedNotifications",
+      "rule_text": "The MoiChange type may contain correlatedNotifications, an array of CorrelatedNotification values.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.correlatedNotifications",
+        "openapi_value": "array",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly supported by Table 12.1.1.4.1a.4, which defines the optional `correlatedNotifications` attribute as `array(CorrelatedNotification)`. The section is a schema-home/type-definition section for `MoiChange`, so the property belongs under `components/schemas/MoiChange/properties/correlatedNotifications`; it is not inherited and is not owned by another section. Mapping the property value to `array` is correct. The item type is appropriately represented by the separate sibling rule mapping `properties.correlatedNotifications.items` to `#/components/schemas/CorrelatedNotification`, so this rule does not need to repeat that detail. Because the table marks the attribute optional, it correctly does not add `correlatedNotifications` to `required`. The OpenAPI context confirms that reusable schemas belong under `components/schemas` and that arrays are valid schema types. The field names and type name are also in the correct property/type forms. The rule is atomic: its field targets one property, so no split is warranted.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "correlatedNotifications",
+      "rule_text": "Each correlatedNotifications array item shall use the CorrelatedNotification type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.correlatedNotifications.items",
+        "openapi_value": "$ref: '#/components/schemas/CorrelatedNotification'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "CorrelatedNotification"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The section is a type-definition section and is explicitly the schema home for components/schemas/MoiChange, so this schema_property belongs here. The source table states that correlatedNotifications is an optional array whose items are of type CorrelatedNotification. The mapping correctly complements the sibling rule defining properties.correlatedNotifications as an array: properties.correlatedNotifications.items must be a reference to the named schema, specifically $ref '#/components/schemas/CorrelatedNotification'. This is valid OpenAPI Schema Object structure, and the Components Object reference context confirms that reusable types belong under components/schemas and are referenced with $ref. The CorrelatedNotification type is defined in sibling section 12.1.1.4.1a.3, so the reference is grounded and is not an inherited MoiChange field, cross-section duplicate, or rule owned by another section. No filename convention or held-reference issue applies.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "additionalText",
+      "rule_text": "The MoiChange type may contain additionalText as a string.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.additionalText",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.4, which defines the MoiChange type and lists optional additionalText with data type string. This section is a schema home, so components/schemas/MoiChange is the correct owner. The property name additionalText is the required lowerCamelCase property form, and properties.additionalText with value string is the correct OpenAPI mapping. The OpenAPI Schema Object supports string-typed schema properties; the retrieved reference does not contradict this mapping. The rule is not inherited, duplicated by another listed rule, owned by another section, or an absence statement. Its field contains one property target, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "sourceIndicator",
+      "rule_text": "The MoiChange type may contain sourceIndicator of data type SourceIndicator.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.sourceIndicator",
+        "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "SourceIndicator"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.4: MoiChange may contain the optional sourceIndicator attribute, whose data type is SourceIndicator. The section is a schema home for MoiChange, so components/schemas/MoiChange is the correct owner and this is not an inherited or cross-section property. Because SourceIndicator is a named enumeration defined in this document (sibling section 12.1.1.4.4.4), the property should use a schema reference; the mapping `properties.sourceIndicator` with value `$ref: '#/components/schemas/SourceIndicator'` is correct. Since the table marks the attribute optional, it must not be added to the required list. The OpenAPI Schema Object context supports reusable schemas and `$ref`-based named types. The rule is atomic: it names one property and one target.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "op",
+      "rule_text": "The MoiChange type shall contain the mandatory op attribute of data type Operation; its values are add, remove, and replace.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.op",
+        "openapi_value": "$ref: '#/components/schemas/Operation'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "Operation"
+          }
+        ]
+      },
+      "reflector_score": 0.97,
+      "reflection_reasoning": "The section is a schema home for Type MoiChange, so the rule belongs in this section and is not inherited or owned elsewhere. The source table explicitly defines the mandatory `op` attribute with data type `Operation` and specifies the allowed values `add`, `remove`, and `replace`. Mapping `components/schemas/MoiChange.properties.op` to `$ref: '#/components/schemas/Operation'` is correct under the convention that attributes typed by named types use a schema reference. The allowed values are correctly represented by the sibling `enum` rule for `op`; the property rule itself need not duplicate that constraint. The `Operation` enumeration is explicitly defined in sibling clause 12.1.1.4.4.6, confirming the reference target. This is one atomic property target, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "path",
+      "rule_text": "The MoiChange type shall contain the mandatory path attribute as a string containing URI path component segments.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.path",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The section is explicitly a type-definition section and is the schema home for components/schemas/MoiChange, so this schema_property belongs here. The source table explicitly defines the mandatory path attribute, with data type string and a description of URI path component segments. Therefore properties.path is the correct OpenAPI field and string is the correct value. The separate required rule already captures that path is mandatory; this rule appropriately captures the property's type and description rather than duplicating the required constraint. The OpenAPI context supports representing the attribute as a Schema Object property; no inherited-field, cross-section ownership, duplicate, held-reference, or filename-convention issue is indicated. The rule is atomic because its field targets one property only.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "insert",
+      "rule_text": "The MoiChange type may conditionally contain insert of data type Insert. It is valid for ordered attributes, may take the values before and after, and defaults to before when absent.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.insert",
+        "openapi_value": "$ref: '#/components/schemas/Insert'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "Insert"
+          }
+        ]
+      },
+      "reflector_score": 0.88,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.4: `insert` has data type `Insert`, is conditionally supported for ordered attributes, accepts `before` and `after`, and defaults to `before` when absent. This section is a schema home for `MoiChange`, so `components/schemas/MoiChange/properties.insert` belongs here and is not inherited or owned by another section. The mapping to `$ref: '#/components/schemas/Insert'` is correct: `Insert` is the named enumeration/type defined in the sibling enumeration section, and the OpenAPI context supports representing named data types as reusable schemas and using `$ref` for typed properties. The rule is optional and therefore must not add `insert` to `required`. The sibling enum rule separately captures the values `[before, after]`. However, the current property mapping does not itself encode the conditional applicability to ordered attributes or the specified default value `before`; validation should check whether the published model represents that default as `default: before` in the appropriate schema location. The mapping is otherwise valid and the rule clearly belongs in the final set.",
+      "reflection_flagged": true,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "required",
+      "rule_text": "The MoiChange type requires notificationId, op, path, and value.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "required",
+        "openapi_value": "[notificationId, op, path, value]",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.4: notificationId, op, path, and value are each marked M (mandatory). Section 189 is the schema-home type definition for MoiChange, so components/schemas/MoiChange is the correct owner and the required field is mappable to the OpenAPI Schema Object. The mapping value [notificationId, op, path, value] is correct and agrees with the separately extracted property rules. No inherited-field, cross-section ownership, duplication, or service-scope issue is present. The field itself packs four required property targets, so it should be decomposed into four schema_property rules while retaining the same rule type.",
+      "reflection_flagged": true,
+      "split_suggestion": "Split into four schema_property rules: required=notificationId; required=op; required=path; required=value.",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "op",
+      "rule_text": "The Operation enumeration allows the values add, remove, and replace.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Operation",
+        "openapi_field": "enum",
+        "openapi_value": "[add, remove, replace]",
+        "references": []
+      },
+      "reflector_score": 0.2,
+      "reflection_reasoning": "The rule is grounded in the section's table: the `op` attribute is typed as `Operation` and the table explicitly lists `add`, `remove`, and `replace` as its values. The mapping to `components/schemas/Operation.enum` is therefore structurally valid, and the values are correct for this stage-3 RESTful solution; the stage-2 `setToDefault` value does not belong in this stage-3 enumeration. However, this section defines `MoiChange`, not the `Operation` enumeration itself. The sibling clause 12.1.1.4.4.6, titled `Enumeration Operation`, is the canonical owner of `components/schemas/Operation`; this rule is consequently owned by another section and should not be emitted from the `MoiChange` section. It should be retained or extracted under section 203 instead. The rule is atomic because `enum` contains one property target and does not need splitting.",
+      "reflection_flagged": true,
+      "split_suggestion": "",
+      "discard_suggestion": true,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "value",
+      "rule_text": "The MoiChange type shall contain the mandatory value attribute, which may have any type and carries the new value of the created or updated resource or secondary resource.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.value",
+        "openapi_value": "{}",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly stated in the section's definition table: the MoiChange type has a mandatory `value` attribute of `any type`, carrying the new value of a created or updated resource or secondary resource. The schema-property mapping is correct: `components/schemas/MoiChange` is the schema defined by this type-definition section, and `properties.value` is the appropriate OpenAPI location. An empty schema value `{}` correctly represents an unconstrained value that may have any JSON type; the retrieved OpenAPI Schema Object context permits schemas for objects, primitives, and arrays, and does not require a narrower type when the specification says `any type`. The mandatory status is also represented by the separately validated `required` rule containing `value`; it need not be duplicated in this property rule. The section is the schema home, and `value` is not an inherited field or a cross-section duplicate. The field contains one property target and is atomic, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "189",
+      "section_title": "12.1.1.4.1a.4 Type MoiChange",
+      "rule_type": "schema_property",
+      "source_name": "oldValue",
+      "rule_text": "The MoiChange type may contain oldValue of any type, carrying the old value of an updated secondary resource.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/MoiChange",
+        "openapi_field": "properties.oldValue",
+        "openapi_value": "{}",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly stated in the section's MoiChange table: oldValue has data type “any type,” describes the old value of an updated secondary resource, and has status O, so it is optional. The subsequent text further defines oldValue as an optional extension used to report the value before replacement. The section is a schema home for Type MoiChange, so this own property belongs in components/schemas/MoiChange and is not inherited or owned by another section. The property name oldValue is the correct lowerCamelCase property form. OpenAPI's Schema Object can represent an unconstrained value with an empty schema {}, so the mapping components/schemas/MoiChange.properties.oldValue = {} is correct and requires no $ref. The retrieved OpenAPI context confirms that reusable schema properties belong under components/schemas and that Schema Objects can represent varied types; it does not contradict this mapping. The rule is atomic: oldValue is one property and should not be split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "190",
+      "section_title": "12.1.1.4.1a.5 Type NotifyMoiCreation",
+      "rule_type": "schema_property",
+      "source_name": "NotifyMoiCreation",
+      "rule_text": "Define NotifyMoiCreation as an allOf composition with the imported NotificationHeader base type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiCreation",
+        "openapi_field": "allOf",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "NotificationHeader"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly grounded in Section 12.1.1.4.1a.5, which defines the NotifyMoiCreation data type, and the pre-analysis marks this section as the schema home. The OpenAPI mapping is valid: components/schemas/NotifyMoiCreation may use allOf to compose the imported base schema, and the referenced type is correctly written as $ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'. This is consistent with the OpenAPI composition model, where allOf combines a referenced schema with the subtype's own properties. The inherited fields href, notificationId, notificationType, eventTime, and systemDN are therefore not re-emitted here, while the subtype-specific properties are handled by separate rules. The type name NotifyMoiCreation matches the defining Type heading and is in the required UpperCamelCase form. NotificationHeader is not among the held types, so this rule does not need to be held. The rule is atomic and does not pack multiple targets into its field.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "190",
+      "section_title": "12.1.1.4.1a.5 Type NotifyMoiCreation",
+      "rule_type": "schema_property",
+      "source_name": "correlatedNotifications",
+      "rule_text": "The correlatedNotifications attribute is an array of CorrelatedNotification values.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiCreation",
+        "openapi_field": "properties.correlatedNotifications",
+        "openapi_value": "array",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The section is the schema home for components/schemas/NotifyMoiCreation, so this own property belongs in the final rule set. The source table explicitly defines correlatedNotifications as array(CorrelatedNotification), and the mapping to properties.correlatedNotifications with value array is correct. The corresponding item schema reference to CorrelatedNotification is represented separately by the sibling rule at properties.correlatedNotifications.items, which is the appropriate OpenAPI decomposition rather than a reason to split this rule. correlatedNotifications is not one of the inherited NotificationHeader fields, and it does not reference the held type AdditionalText. The OpenAPI Schema Object supports array properties, with the items schema supplied by the complementary sibling rule. No naming, ownership, duplication, or service-scope issue is present.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "190",
+      "section_title": "12.1.1.4.1a.5 Type NotifyMoiCreation",
+      "rule_type": "schema_property",
+      "source_name": "correlatedNotifications",
+      "rule_text": "Each correlatedNotifications array element is a CorrelatedNotification.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiCreation",
+        "openapi_field": "properties.correlatedNotifications.items",
+        "openapi_value": "$ref: '#/components/schemas/CorrelatedNotification'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "CorrelatedNotification"
+          }
+        ]
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The section explicitly defines correlatedNotifications as an optional array whose element data type is CorrelatedNotification. The rule correctly maps the own property to components/schemas/NotifyMoiCreation.properties.correlatedNotifications.items and uses a $ref to #/components/schemas/CorrelatedNotification, consistent with the named-type convention and the OpenAPI Schema Object's items field. This is not one of the inherited NotificationHeader fields, and NotifyMoiCreation is the schema home for the rule. CorrelatedNotification is separately defined in this service block, so the reference is grounded and does not assert an unresolved held type. The rule is atomic: its field contains one target type and requires no split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "190",
+      "section_title": "12.1.1.4.1a.5 Type NotifyMoiCreation",
+      "rule_type": "schema_property",
+      "source_name": "sourceIndicator",
+      "rule_text": "The sourceIndicator attribute has type SourceIndicator.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiCreation",
+        "openapi_field": "properties.sourceIndicator",
+        "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "SourceIndicator"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.5: the sourceIndicator attribute has data type SourceIndicator. This section is the schema home for NotifyMoiCreation, and sourceIndicator is not one of the inherited fields supplied by NotificationHeader, so it correctly belongs as an own property. The property name is correctly expressed in lowerCamelCase as sourceIndicator. Because SourceIndicator is a named enumeration/schema defined in this document, the mapping to `#/components/schemas/SourceIndicator` is the correct OpenAPI representation; the OpenAPI Schema and Components context supports reusable schemas and `$ref` references. The reference is not to the held type AdditionalText. The rule is atomic and its field contains only one target, so no split is needed. The source specification marks the attribute optional, but this property rule does not incorrectly add it to `required`.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "190",
+      "section_title": "12.1.1.4.1a.5 Type NotifyMoiCreation",
+      "rule_type": "schema_property",
+      "source_name": "attributeList",
+      "rule_text": "The attributeList attribute has type AttributeNameValuePairSet.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiCreation",
+        "openapi_field": "properties.attributeList",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "AttributeNameValuePairSet"
+          }
+        ]
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "1. The rule is explicitly stated in Table 12.1.1.4.1a.5: the attributeList attribute has data type AttributeNameValuePairSet. The example payload also confirms that attributeList is an object containing name/value pairs. 2. The section is a schema home for components/schemas/NotifyMoiCreation, so this property belongs in this section. attributeList is not listed among the inherited fields from NotificationHeader; it is an own property and must not be omitted or re-emitted as inherited. 3. The mapping to properties.attributeList is correct, and the attribute name uses the required lowerCamelCase property form. 4. The data type is a named type defined externally, so the 3GPP OpenAPI convention supports a $ref rather than an inline schema. The reference to TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet is therefore appropriate. This is not the held AdditionalText type, so the held-$ref restriction does not apply. 5. The field contains one property target and is atomic; no split is needed. The rule belongs in the final rule set.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "191",
+      "section_title": "12.1.1.4.1a.6 Type NotifyMoiDeletion",
+      "rule_type": "schema_property",
+      "source_name": "additionalText",
+      "rule_text": "The NotifyMoiDeletion type defines an optional additionalText attribute of data type string.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiDeletion",
+        "openapi_field": "properties.additionalText",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.6-1, which defines type NotifyMoiDeletion and lists additionalText with data type string and status O (optional). The section is a schema home, so components/schemas/NotifyMoiDeletion is the correct owning object. The mapping properties.additionalText with value string is valid OpenAPI Schema Object syntax for an optional primitive property; because the attribute is optional, it should not be added to the schema's required list. The inherited fields href, notificationId, notificationType, eventTime, and systemDN are unrelated and are correctly not re-emitted by this rule. The OpenAPI reference confirms that properties define Schema Objects and that string is a valid primitive type. This is an atomic single-property rule and clearly belongs in the final rule set.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "191",
+      "section_title": "12.1.1.4.1a.6 Type NotifyMoiDeletion",
+      "rule_type": "schema_property",
+      "source_name": "sourceIndicator",
+      "rule_text": "The NotifyMoiDeletion type defines an optional sourceIndicator attribute of data type SourceIndicator.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiDeletion",
+        "openapi_field": "properties.sourceIndicator",
+        "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "SourceIndicator"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.6: NotifyMoiDeletion has an optional sourceIndicator attribute whose data type is SourceIndicator. This is an own field of the NotifyMoiDeletion schema, not one of the inherited fields (href, notificationId, notificationType, eventTime, or systemDN) supplied by NotificationHeader. The schema_property mapping is correct: the property name is lowerCamelCase sourceIndicator, and because its type is the named SourceIndicator enumeration, its value should be the reference '#/components/schemas/SourceIndicator'. The sibling clause identifies the canonical type as 'Enumeration SourceIndicator', confirming the referenced schema name. The OpenAPI context supports reusable schemas and $ref-based typing. The rule belongs in this section because the pre-analysis marks it as a schema home. It is optional, so it must not be added to the schema's required list. The field contains only one property target and is already atomic.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "191",
+      "section_title": "12.1.1.4.1a.6 Type NotifyMoiDeletion",
+      "rule_type": "schema_property",
+      "source_name": "correlatedNotifications",
+      "rule_text": "The NotifyMoiDeletion type defines correlatedNotifications as an array of CorrelatedNotification values.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiDeletion",
+        "openapi_field": "properties.correlatedNotifications",
+        "openapi_value": "array",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The section is the schema home for components/schemas/NotifyMoiDeletion, so this own property belongs here. The source table explicitly defines correlatedNotifications as array(CorrelatedNotification), and the property name correctly uses the required lowerCamelCase form. Mapping properties.correlatedNotifications with value array is correct; the complementary item schema reference to CorrelatedNotification is already represented by the sibling rule for properties.correlatedNotifications.items, so this rule does not need to repeat it. The inherited-field exclusion does not apply because correlatedNotifications is not inherited from NotificationHeader. The OpenAPI Schema Object supports array properties, and the sibling item rule confirms the array element type. The property is optional in the source, but this rule does not incorrectly add it to required.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "191",
+      "section_title": "12.1.1.4.1a.6 Type NotifyMoiDeletion",
+      "rule_type": "schema_property",
+      "source_name": "correlatedNotifications",
+      "rule_text": "The correlatedNotifications array contains CorrelatedNotification items.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiDeletion",
+        "openapi_field": "properties.correlatedNotifications.items",
+        "openapi_value": "$ref: '#/components/schemas/CorrelatedNotification'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "CorrelatedNotification"
+          }
+        ]
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The section explicitly defines `correlatedNotifications` as an optional array whose data type is `array(CorrelatedNotification)`, so the rule is grounded in the source text. The mapping to `components/schemas/NotifyMoiDeletion.properties.correlatedNotifications.items` is correct: OpenAPI represents the array element schema under `items`, and the element is correctly a `$ref` to `#/components/schemas/CorrelatedNotification`. `NotifyMoiDeletion` is the canonical Type heading spelling, and `correlatedNotifications` is the appropriate lowerCamelCase property name. This section is the schema home for `NotifyMoiDeletion`, and `correlatedNotifications` is not among the inherited fields supplied by `NotificationHeader`; therefore the rule belongs here and is not a duplicate or an inherited-property re-emission. The OpenAPI reference confirms that reusable schemas belong under `components/schemas` and that array items may use a referenced schema. The rule is atomic: it targets one property’s item type and does not pack multiple targets.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "191",
+      "section_title": "12.1.1.4.1a.6 Type NotifyMoiDeletion",
+      "rule_type": "schema_property",
+      "source_name": "attributeList",
+      "rule_text": "The NotifyMoiDeletion type defines attributeList with data type AttributeNameValuePairSet.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiDeletion",
+        "openapi_field": "properties.attributeList",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "AttributeNameValuePairSet"
+          }
+        ]
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The section explicitly defines NotifyMoiDeletion and lists attributeList as an optional attribute of data type AttributeNameValuePairSet. The section is the schema home for NotifyMoiDeletion, so this own property belongs in the final rule set. attributeList is not one of the inherited fields supplied by NotificationHeader, and it does not duplicate any already validated sibling property. The property name is correctly lowerCamelCase. Because AttributeNameValuePairSet is a named type defined in TS28623_ComDefs.yaml, the OpenAPI mapping correctly uses a schema reference: $ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'. This is consistent with the convention that attributes typed by named types use a $ref rather than an inline schema. The rule is atomic: properties.attributeList contains one property target and does not require splitting.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "191",
+      "section_title": "12.1.1.4.1a.6 Type NotifyMoiDeletion",
+      "rule_type": "schema_property",
+      "source_name": "NotifyMoiDeletion",
+      "rule_text": "Define NotifyMoiDeletion with an allOf composition referencing the NotificationHeader type, with the type's own properties alongside the inherited base reference.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiDeletion",
+        "openapi_field": "allOf",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "NotificationHeader"
+          }
+        ]
+      },
+      "reflector_score": 0.88,
+      "reflection_reasoning": "The rule explicitly belongs to section 12.1.1.4.1a.6, which is the schema home and defines Type NotifyMoiDeletion. The type is correctly named in UpperCamelCase, and the section's table defines the type as extending the common NotificationHeader structure. The referenced type NotificationHeader is therefore correctly used as the inherited base. The pre-analysis verdict confirms that href, notificationId, notificationType, eventTime, and systemDN are inherited and must not be re-emitted as own properties; the rule does not incorrectly emit them. The own properties are represented by the separately validated property rules, so this composition belongs in the final set. The OpenAPI mapping is conceptually correct, but structurally the allOf value should be an array containing the base reference and an inline object for the subtype's own properties, rather than a scalar '$ref' value alone: for example, allOf: [{\"$ref\":\"TS28623_ComDefs.yaml#/components/schemas/NotificationHeader\"}, {\"type\":\"object\", \"properties\": { ... }}]. This is a mapping-completeness issue, not a reason to discard the rule. The filename is not identified as convention-built in the verdict. The rule is atomic and does not pack multiple targets into its field.",
+      "reflection_flagged": true,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "Force-included at max attempts. Failed: Set openapi_value for allOf to the array [{$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'}, {type: object, properties: {correlatedNotifications: {type: array, items: {$ref: '#/components/schemas/CorrelatedNotification'}}, additionalText: {type: string}, sourceIndicator: {$ref: '#/components/schemas/SourceIndicator'}, attributeList: {$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'}}}]. The current scalar $ref is not a valid allOf value; retain the inherited base reference and represent the subtype's own properties in the inline schema object.",
+      "validation_passed": false
+    },
+    {
+      "section_id": "192",
+      "section_title": "12.1.1.4.1a.7 Type NotifyMoiAttributeValueChanges",
+      "rule_type": "schema_property",
+      "source_name": "NotifyMoiAttributeValueChanges",
+      "rule_text": "NotifyMoiAttributeValueChanges is defined using the imported NotificationHeader base type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+        "openapi_field": "allOf",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "NotificationHeader"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly supported by the section: the type NotifyMoiAttributeValueChanges is defined using the imported NotificationHeader base type. The section is a schema home, so this type-level allOf composition belongs in this section. The mapping to components/schemas/NotifyMoiAttributeValueChanges with field allOf and value $ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader' is correct. OpenAPI supports schema composition through allOf, and the referenced NotificationHeader supplies the inherited fields href, notificationId, notificationType, eventTime, and systemDN; those fields therefore must not be re-emitted as own properties or required entries. The type name matches the canonical Type heading. This rule is not a duplicate, absence rule, or rule owned by another section, and it does not use a filename identified as convention-built. The rule is atomic and requires no split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "192",
+      "section_title": "12.1.1.4.1a.7 Type NotifyMoiAttributeValueChanges",
+      "rule_type": "schema_property",
+      "source_name": "correlatedNotifications",
+      "rule_text": "The correlatedNotifications attribute is an optional array of CorrelatedNotification values.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+        "openapi_field": "properties.correlatedNotifications",
+        "openapi_value": "array",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly stated in the type-definition table: correlatedNotifications has data type array(CorrelatedNotification) and status O (optional). This section is the schema home for NotifyMoiAttributeValueChanges, so the property belongs in components/schemas/NotifyMoiAttributeValueChanges and is not inherited from NotificationHeader. The property name correlatedNotifications is the correct lowerCamelCase property form. Mapping the property itself to value array is correct; the element type is represented separately by the sibling properties.correlatedNotifications.items rule with a $ref to CorrelatedNotification, so this rule is not incomplete or duplicative. The OpenAPI reference confirms that Schema Objects support arrays and reusable component schemas. The related abstract-stage context describes the same correlated-notifications concept, while the stage-3 table here explicitly establishes its optional status; no required entry should be added for this property. The rule is atomic because its field targets one property only.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "192",
+      "section_title": "12.1.1.4.1a.7 Type NotifyMoiAttributeValueChanges",
+      "rule_type": "schema_property",
+      "source_name": "correlatedNotifications",
+      "rule_text": "Each correlatedNotifications array element has the CorrelatedNotification type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+        "openapi_field": "properties.correlatedNotifications.items",
+        "openapi_value": "$ref: '#/components/schemas/CorrelatedNotification'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "CorrelatedNotification"
+          }
+        ]
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly supported by Table 12.1.1.4.1a.7, which declares correlatedNotifications as array(CorrelatedNotification). This section is the schema home for NotifyMoiAttributeValueChanges, and correlatedNotifications is not one of the inherited NotificationHeader fields, so the property belongs here. The mapping to components/schemas/NotifyMoiAttributeValueChanges.properties.correlatedNotifications.items is valid OpenAPI modeling for an array whose elements use a named schema, and the $ref correctly targets the Type CorrelatedNotification definition. The OpenAPI reference confirms that array items may be defined by a schema or reference and that reusable schemas belong under components/schemas. The rule is atomic: the items field specifies one target type, so no split is needed. It does not duplicate the sibling rule defining correlatedNotifications as an array; that rule covers the property container, while this rule covers its item schema.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "192",
+      "section_title": "12.1.1.4.1a.7 Type NotifyMoiAttributeValueChanges",
+      "rule_type": "schema_property",
+      "source_name": "additionalText",
+      "rule_text": "The optional additionalText attribute is a string allowing a free-form text description.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+        "openapi_field": "properties.additionalText",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.7: the own attribute `additionalText` has data type `string`, description allowing free-form text, and cardinality O (optional). The section is a schema home, and `additionalText` is not among the inherited fields from `NotificationHeader`, so it correctly belongs as an own property of `components/schemas/NotifyMoiAttributeValueChanges`. The mapping `properties.additionalText` with OpenAPI value `string` is correct; the optionality means it should not be added to the schema's `required` list. The OpenAPI Schema Object context supports string-typed schema properties. There are no references, held-type concerns, naming-form issues, or cross-section duplication indicated. The field contains one property target and is therefore atomic; no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "192",
+      "section_title": "12.1.1.4.1a.7 Type NotifyMoiAttributeValueChanges",
+      "rule_type": "schema_property",
+      "source_name": "sourceIndicator",
+      "rule_text": "The optional sourceIndicator attribute has the SourceIndicator type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+        "openapi_field": "properties.sourceIndicator",
+        "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "SourceIndicator"
+          }
+        ]
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The section is a type definition and is explicitly the schema home for components/schemas/NotifyMoiAttributeValueChanges, so this schema_property belongs in the final rule set. The source table explicitly declares the optional sourceIndicator attribute with data type SourceIndicator. The property name sourceIndicator is the correct lowerCamelCase property form, and the OpenAPI mapping to properties.sourceIndicator is valid. Because SourceIndicator is a named type defined elsewhere in this document (the sibling enumeration section 12.1.1.4.4.4), the value should be a schema reference, and \"$ref: '#/components/schemas/SourceIndicator'\" is correct. The OpenAPI Schema Object context supports representing the named data type as a reusable schema reference. sourceIndicator is not among the inherited fields supplied by NotificationHeader, so it must be emitted as an own property. The rule is neither a duplicate nor owned by another section, and it is atomic: it targets one property and one type reference. No held-reference verdict applies here.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "192",
+      "section_title": "12.1.1.4.1a.7 Type NotifyMoiAttributeValueChanges",
+      "rule_type": "schema_property",
+      "source_name": "attributeListValueChanges",
+      "rule_text": "The mandatory attributeListValueChanges attribute has the imported AttributeValueChangeSet type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+        "openapi_field": "properties.attributeListValueChanges",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeValueChangeSet'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "AttributeValueChangeSet"
+          }
+        ]
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.7: the attributeListValueChanges row specifies data type AttributeValueChangeSet and cardinality M (mandatory). This section is the schema home for components/schemas/NotifyMoiAttributeValueChanges, so the property belongs here and is not one of the inherited NotificationHeader fields. The property name uses the correct lowerCamelCase form, attributeListValueChanges. Mapping the named imported type as a $ref to 'TS28623_ComDefs.yaml#/components/schemas/AttributeValueChangeSet' is correct under the 3GPP convention that attributes typed by named external types use references rather than inline schemas. The sibling required rule separately captures mandatory status, so this property rule is complementary rather than duplicative. The retrieved OpenAPI context confirms that reusable schemas are represented under components/schemas and that schema properties may reference named schemas. The rule is atomic: its field targets one property and should not be split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "192",
+      "section_title": "12.1.1.4.1a.7 Type NotifyMoiAttributeValueChanges",
+      "rule_type": "schema_property",
+      "source_name": "attributeListValueChanges",
+      "rule_text": "The attributeListValueChanges attribute is mandatory.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+        "openapi_field": "required",
+        "openapi_value": "[attributeListValueChanges]",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The section explicitly marks attributeListValueChanges with cardinality M (mandatory) in the type definition table, so this rule is grounded in the section. The mapping to components/schemas/NotifyMoiAttributeValueChanges.required with value [attributeListValueChanges] is correct: OpenAPI represents mandatory schema properties in the required array. The property name uses the correct lowerCamelCase form. This is an own property, not one of the inherited NotificationHeader fields (href, notificationId, notificationType, eventTime, or systemDN), and it complements rather than duplicates the separately validated properties.attributeListValueChanges rule. The OpenAPI Schema Object context supports this use of required for schema properties. The rule is atomic because its required value contains one property only.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "193",
+      "section_title": "12.1.1.4.1a.8 Type NotifyMoiChanges",
+      "rule_type": "schema_property",
+      "source_name": "NotifyMoiChanges",
+      "rule_text": "NotifyMoiChanges is defined using the imported NotificationHeader base type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiChanges",
+        "openapi_field": "allOf",
+        "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+        "references": [
+          {
+            "file": "TS28623_ComDefs.yaml",
+            "schema_name": "NotificationHeader"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly supported by the type-definition section: NotifyMoiChanges is a schema whose common notification-header fields are supplied by the imported NotificationHeader base type. The pre-analysis verdict confirms this section is a schema home and identifies the embedded base as `$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'`. Therefore mapping `components/schemas/NotifyMoiChanges` → `allOf` with that external `$ref` is correct. The listed fields href, notificationId, notificationType, eventTime, and systemDN are inherited through this reference and must not be emitted again as own properties or required fields; this rule correctly emits only the allOf relationship. The OpenAPI polymorphism/allOf reference context supports this modelling pattern. The type name `NotifyMoiChanges` also matches the section heading's UpperCamelCase schema form. The rule is specific to this ProvMnS type and is not a duplicate or an absence assertion. No field contains multiple targets, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "193",
+      "section_title": "12.1.1.4.1a.8 Type NotifyMoiChanges",
+      "rule_type": "schema_property",
+      "source_name": "moiChanges",
+      "rule_text": "The moiChanges attribute is an array of MoiChange values and is mandatory (S=M).",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiChanges",
+        "openapi_field": "properties.moiChanges",
+        "openapi_value": "array",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The section is explicitly the schema home for Type NotifyMoiChanges, so a schema_property rule for components/schemas/NotifyMoiChanges belongs here. The source table explicitly states that moiChanges has data type array(MoiChange) and status S=M, which supports an array-valued property that is mandatory. The mapping properties.moiChanges = array is correct for this rule; the element type is appropriately represented by the separate sibling rule mapping properties.moiChanges.items to $ref #/components/schemas/MoiChange, and requiredness by the separate required rule. moiChanges is not one of the inherited NotificationHeader fields, so it must be emitted as an own property. The type name NotifyMoiChanges matches the defining Type heading. The retrieved OpenAPI context confirms that Schema Objects represent arrays and reusable data types, and does not contradict this mapping. The rule is atomic: its field specifies one property and should not be split.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "193",
+      "section_title": "12.1.1.4.1a.8 Type NotifyMoiChanges",
+      "rule_type": "schema_property",
+      "source_name": "moiChanges",
+      "rule_text": "Each element of the moiChanges array has the MoiChange data type.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiChanges",
+        "openapi_field": "properties.moiChanges.items",
+        "openapi_value": "$ref: '#/components/schemas/MoiChange'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "MoiChange"
+          }
+        ]
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The section is explicitly a type-definition section and is the schema home for NotifyMoiChanges, so a schema_property rule belongs here. The source table states that the moiChanges attribute has data type array(MoiChange), which directly supports an array-items schema reference to MoiChange. The mapping is correct and complete: components/schemas/NotifyMoiChanges → properties.moiChanges.items → $ref '#/components/schemas/MoiChange'. MoiChange is a named type defined in sibling section 12.1.1.4.1a.4, so using a $ref rather than an inline schema follows the 3GPP/OpenAPI convention. The rule concerns the array item's type and does not duplicate the sibling rules defining moiChanges as an array or requiring the moiChanges property. It is atomic because the field identifies one item schema target, so no split is needed. The OpenAPI Schema Object context confirms that arrays use an items schema and that reusable named types belong in components/schemas.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "193",
+      "section_title": "12.1.1.4.1a.8 Type NotifyMoiChanges",
+      "rule_type": "schema_property",
+      "source_name": "moiChanges",
+      "rule_text": "The mandatory moiChanges attribute is required for NotifyMoiChanges.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiChanges",
+        "openapi_field": "required",
+        "openapi_value": "[moiChanges]",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.8, where the own attribute `moiChanges` has S=M, meaning it is mandatory. Section 193 is the schema-home type definition for `NotifyMoiChanges`, so emitting `required: [moiChanges]` belongs in `components/schemas/NotifyMoiChanges`. The attribute is not one of the inherited `NotificationHeader` fields (`href`, `notificationId`, `notificationType`, `eventTime`, or `systemDN`), and it does not duplicate a rule owned by another section. The OpenAPI mapping is valid: `required` is the schema-level array of required property names, and the correct literal value is `[moiChanges]`. The sibling rules correctly define `moiChanges` as an array whose items reference `MoiChange`; this required rule complements those rules rather than duplicating them. The field contains one property name only, so no split is appropriate.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "194",
+      "section_title": "12.1.1.4.1a.9 Type PatchItem",
+      "rule_type": "schema_property",
+      "source_name": "op",
+      "rule_text": "PatchItem shall contain the mandatory op property of data type PatchOperation.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/PatchItem",
+        "openapi_field": "properties.op",
+        "openapi_value": "$ref: '#/components/schemas/PatchOperation'",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "PatchOperation"
+          }
+        ]
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.9: PatchItem has an `op` attribute of data type PatchOperation, and its status is M (mandatory). This section is a schema home for Type PatchItem, so `components/schemas/PatchItem` is the correct owner. The mapping to `properties.op` is correct, and because `op` is a named type, the value should be a schema reference to `#/components/schemas/PatchOperation`, as supplied. The schema-property convention confirms that named attribute types are represented with `$ref` rather than an inline schema. The separate `required` rule covers mandatoryness; it complements rather than duplicates this property's type rule. The rule is atomic: its field targets one property only.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "194",
+      "section_title": "12.1.1.4.1a.9 Type PatchItem",
+      "rule_type": "schema_property",
+      "source_name": "from",
+      "rule_text": "PatchItem shall contain the mandatory from property of type string; it is present only for copy and move operations and identifies the value copied or moved to the location specified by path.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/PatchItem",
+        "openapi_field": "properties.from",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 0.97,
+      "reflection_reasoning": "The section is explicitly a schema-home type definition for PatchItem, so this own property belongs in the final rule set and is not inherited or owned by another section. The source table defines the `from` attribute with data type `string`, and marks it mandatory. Therefore `components/schemas/PatchItem`, `properties.from`, and the OpenAPI value `string` are correct. The table also states that `from` is relevant only for `copy` and `move` operations; that conditional applicability is not represented by the supplied property mapping, but it does not invalidate the property rule. The separate `required` rule correctly captures mandatory presence. The canonical type name `PatchItem` is already in the section heading and is correctly used. The OpenAPI Schema Object context supports a string-valued schema property, and no context indicates inheritance or duplication.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "194",
+      "section_title": "12.1.1.4.1a.9 Type PatchItem",
+      "rule_type": "schema_property",
+      "source_name": "path",
+      "rule_text": "PatchItem shall contain the mandatory path property of type string specifying the patched value.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/PatchItem",
+        "openapi_field": "properties.path",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 0.99,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.9: the PatchItem attribute named `path` has data type `string`, is mandatory, and specifies the patched value. This section is the schema-home type definition for PatchItem, so the rule belongs here and is not inherited, cross-section-owned, duplicated, or unmappable. The mapping `components/schemas/PatchItem` → `properties.path` with value `string` is correct. The mandatory aspect is also represented by the section's sibling `required` rule, which includes `path`; that is complementary rather than a reason to discard this property rule. The OpenAPI context confirms that reusable object attributes belong under Schema Object properties, although it does not independently specify this particular PatchItem field. The type name `PatchItem` is already the canonical Type heading spelling. The field is atomic and has only one property target, so no split is needed.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "194",
+      "section_title": "12.1.1.4.1a.9 Type PatchItem",
+      "rule_type": "schema_property",
+      "source_name": "value",
+      "rule_text": "PatchItem shall contain the mandatory value property, which may have any type and carries the new value for the resource identified by path.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/PatchItem",
+        "openapi_field": "properties.value",
+        "openapi_value": "{}",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The rule is explicitly stated in Table 12.1.1.4.1a.9: PatchItem has a mandatory `value` attribute, with data type `any type`, carrying the new value identified by `path`. This section is the schema home for PatchItem, so the rule belongs here and is not inherited or owned by another section. The mapping to `components/schemas/PatchItem.properties.value` is correct. Since the specification permits any type and does not name a concrete schema, an empty schema `{}` is the appropriate OpenAPI representation of an unrestricted value. The mandatory status is also represented by the sibling `required` rule, so this property rule does not need to duplicate that requirement. The retrieved OpenAPI context confirms that Schema Objects can represent arbitrary data types and does not contradict this mapping.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "194",
+      "section_title": "12.1.1.4.1a.9 Type PatchItem",
+      "rule_type": "schema_property",
+      "source_name": "required",
+      "rule_text": "The op, from, path, and value attributes of PatchItem are mandatory.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/PatchItem",
+        "openapi_field": "required",
+        "openapi_value": "[op, from, path, value]",
+        "references": []
+      },
+      "reflector_score": 0.98,
+      "reflection_reasoning": "The section is a schema home for components/schemas/PatchItem, so this schema_property belongs here. Table 12.1.1.4.1a.9 explicitly marks op, from, path, and value as mandatory (S=M), and the sibling extracted rules define those same four properties. The mapping to components/schemas/PatchItem.required with value [op, from, path, value] is valid OpenAPI and uses the correct lowerCamelCase property names. The fact that from is semantically used for copy and move operations does not change the table's explicit mandatory status. The rule is not inherited, duplicated, absent, or unmappable. Because the required field contains four distinct property targets, it should be split into four schema_property rules while preserving rule_type.",
+      "reflection_flagged": true,
+      "split_suggestion": "Split into four schema_property rules: required=[op]; required=[from]; required=[path]; required=[value].",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "200",
+      "section_title": "12.1.1.4.4.3 Enumeration CmNotificationTypes",
+      "rule_type": "schema_property",
+      "source_name": "CmNotificationTypes",
+      "rule_text": "The CmNotificationTypes enumeration shall contain the values notifyMOICreation, notifyMOIDeletion, notifyMOIAttributeValueChanges, notifyMOIChanges, and notifyEvent.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/CmNotificationTypes",
+        "openapi_field": "enum",
+        "openapi_value": "[notifyMOICreation, notifyMOIDeletion, notifyMOIAttributeValueChanges, notifyMOIChanges, notifyEvent]",
+        "references": []
+      },
+      "reflector_score": 0.95,
+      "reflection_reasoning": "The rule explicitly belongs to this section: the section is an enumeration definition and the pre-analysis verdict confirms it is a schema home. Mapping the enumeration to components/schemas/CmNotificationTypes with the enum field is valid OpenAPI Schema Object usage, and the OpenAPI reference explicitly supports enum as a schema property. The listed values are grounded in Table 12.1.1.4.4.3-1 and the sibling notification headings, which canonically use notifyMOICreation, notifyMOIDeletion, notifyMOIAttributeValueChanges, and notifyMOIChanges; notifyEvent is also present in the table and the service contract. The source table contains the apparent typo \"noitifyMOIChanges\", but the correct openapi_value should be \"notifyMOIChanges\" because the defining notification heading and the service capability list use that spelling. The related abstract-stage material has a separate typo, \"notifyMOIAttributeValueChange\", but stage 2 is out of scope and does not override the canonical stage-3 heading. The rule is atomic: its enum field represents one enumeration with a list of values, not multiple rule targets requiring a split. It is not inherited, owned by another section, duplicated, absent, or unmappable.",
+      "reflection_flagged": true,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "201",
+      "section_title": "12.1.1.4.4.4 Enumeration SourceIndicator",
+      "rule_type": "schema_property",
+      "source_name": "SourceIndicator",
+      "rule_text": "The SourceIndicator enumeration permits RESOURCE_OPERATION (the notification was generated in response to an internal operation of the resource), MANAGEMENT_OPERATION (the notification was generated in response to a management operation applied across the managed object boundary external to the managed object), SON_OPERATION (the notification was generated as a result of a SON process), and UNKNOWN (the source of the operation cannot be determined).",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/SourceIndicator",
+        "openapi_field": "enum",
+        "openapi_value": "[RESOURCE_OPERATION, MANAGEMENT_OPERATION, SON_OPERATION, UNKNOWN]",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly stated by Table 12.1.1.4.4.4-1, which defines the SourceIndicator enumeration and lists exactly four values: RESOURCE_OPERATION, MANAGEMENT_OPERATION, SON_OPERATION, and UNKNOWN. The section is an enumeration and is the schema home, so components/schemas/SourceIndicator with the enum field is the correct OpenAPI mapping. The canonical heading spelling is SourceIndicator, matching the schema name. The OpenAPI Schema Object supports enumerated values, and the related clauses corroborate the same four source-indicator values. This is a ProvMnS concept, not an out-of-scope service concept, and there is no indication of inheritance, cross-section duplication, or ownership by another section. The enum contains multiple permitted values, but enum members are alternatives within one atomic enum property; this is not a split case under the splitting rules.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "202",
+      "section_title": "12.1.1.4.4.5 Enumeration ScopeType",
+      "rule_type": "schema_property",
+      "source_name": "ScopeType",
+      "rule_text": "The ScopeType enumeration permits BASE_ONLY, which selects only the base resource and ignores scopeLevel; BASE_ALL, which selects the base resource and all subordinate resources and ignores scopeLevel; BASE_NTH_LEVEL, which selects resources at the scopeLevel below the base resource; and BASE_SUBTREE, which selects the base resource and subordinate resources down to and including the scopeLevel.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/ScopeType",
+        "openapi_field": "enum",
+        "openapi_value": "[BASE_ONLY, BASE_ALL, BASE_NTH_LEVEL, BASE_SUBTREE]",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly supported by Table 12.1.1.4.4.4.1, which defines the ScopeType enumeration and lists exactly BASE_ONLY, BASE_ALL, BASE_NTH_LEVEL, and BASE_SUBTREE. The mapping to components/schemas/ScopeType and the enum field is correct. The OpenAPI Schema Object supports enum values for a schema, and the supplied values are literal strings matching the specification. This section is an enumeration schema home, so the rule belongs here and is not inherited, cross-section-owned, duplicated, absent-only, or unmappable. The descriptions in the rule accurately summarize the source table, including the scopeLevel behavior. The enum array is a single atomic property definition; it should not be split into separate rules.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "204",
+      "section_title": "12.1.1.4.4.7 Enumeration PatchOperation",
+      "rule_type": "schema_property",
+      "source_name": "PatchOperation",
+      "rule_text": "The PatchOperation enumeration permits the values add, replace, remove, copy, move, and test.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/PatchOperation",
+        "openapi_field": "enum",
+        "openapi_value": "[add, replace, remove, copy, move, test]",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The section is explicitly an enumeration definition and is marked as the schema home, so a schema_property rule for components/schemas/PatchOperation belongs in the final rule set. The source table explicitly lists the six permitted enumeration values: add, replace, remove, copy, move, and test. The mapping to the schema field enum is valid, and the values are carried exactly as stated. OpenAPI supports enumeration constraints on schemas, so the retrieved OpenAPI context does not contradict this mapping. The rule is already atomic: the enum's multiple permitted values are alternatives within one enum constraint, not separate OpenAPI targets, so no split is suggested.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "205",
+      "section_title": "12.1.1.4.4.8 Enumeration Insert",
+      "rule_type": "schema_property",
+      "source_name": "Insert",
+      "rule_text": "The Insert enumeration permits the values \"before\" and \"after\". \"before\" specifies that the new attribute element is inserted before the attribute element identified by the path attribute of MoiChange; \"after\" specifies insertion after that element.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/Insert",
+        "openapi_field": "enum",
+        "openapi_value": "[before, after]",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The section is an enumeration schema home, so a schema_property rule for components/schemas/Insert belongs in this section. The source table explicitly defines the two enumeration values as \"before\" and \"after\", and the mapping to the OpenAPI enum field is correct. The OpenAPI Schema Object supports enum values for a reusable schema; the retrieved context does not contradict this mapping. The schema name \"Insert\" is already in the correct UpperCamelCase type form. The field contains one target only (enum), so no split is needed. This is not an inherited property, cross-section duplicate, absence rule, or unmappable construct.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "152",
+      "section_title": "12.1.1.1.4.2 Mapping to HTTP PATCH",
+      "rule_type": "response",
+      "source_name": "modifyMOIAttributes",
+      "rule_text": "If the PATCH request cannot be honoured, including because of a malformed request or unsupported patch operation, a 400 Bad Request error response shall be returned. ErrorResponseDefault is used for JSON Merge Patch formats and ErrorResponsePatch is used for JSON Patch formats.",
+      "openapi_mapping": {
+        "openapi_object": "paths./{className}={id}.patch.responses",
+        "openapi_field": "400",
+        "openapi_value": "oneOf [$ref: '#/components/schemas/ErrorResponseDefault', $ref: '#/components/schemas/ErrorResponsePatch']",
+        "references": [
+          {
+            "file": "",
+            "schema_name": "ErrorResponseDefault"
+          },
+          {
+            "file": "",
+            "schema_name": "ErrorResponsePatch"
+          }
+        ]
+      },
+      "reflector_score": 0.92,
+      "reflection_reasoning": "1. The rule is explicitly grounded in this PATCH mapping section: an unhonourable, malformed, or unsupported PATCH request requires an error response with an appropriate code such as 400 Bad Request. The output-parameter table identifies ErrorResponseDefault and ErrorResponsePatch as the possible error response body types, and the following text assigns ErrorResponseDefault to JSON Merge Patch formats and ErrorResponsePatch to JSON Patch formats.\n2. The mapping to paths./{className}={id}.patch.responses with field 400 is valid and is confirmed by the section's mapping of modifyMOIAttributes to PATCH /{className}={id}. OpenAPI Responses Objects support a quoted numeric status-code key such as 400, and a response schema may use oneOf to represent the two possible error body schemas. The referenced type names are correctly formed schema names: ErrorResponseDefault and ErrorResponsePatch.\n3. The rule belongs in this section. It is a response rule for the PATCH operation, is not a schema_property, and the pre-analysis verdict explicitly says that these held rules were completed and emitted in this section. The types' origins remain unstated, but that does not invalidate the references or require discarding the rule.\n4. The source says an appropriate error code such as 400, rather than unequivocally requiring 400 for every failure. Thus the response mapping is appropriate, although the wording 'shall be returned' is slightly stronger than the source. Priority validation is warranted to confirm whether the generated API intentionally documents 400 as the selected known error response. No split is needed: field 400 is a single atomic response status, and the two schemas are alternatives within that response, not separate response targets.",
+      "reflection_flagged": true,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    },
+    {
+      "section_id": "190",
+      "section_title": "12.1.1.4.1a.5 Type NotifyMoiCreation",
+      "rule_type": "schema_property",
+      "source_name": "additionalText",
+      "rule_text": "The additionalText attribute has data type string.",
+      "openapi_mapping": {
+        "openapi_object": "components/schemas/NotifyMoiCreation",
+        "openapi_field": "properties.additionalText",
+        "openapi_value": "string",
+        "references": []
+      },
+      "reflector_score": 1.0,
+      "reflection_reasoning": "The rule is explicitly grounded in Table 12.1.1.4.1a.5, which defines the own attribute `additionalText` of `NotifyMoiCreation` with data type `string`; the related stage-2 context also describes it as text information. The section is a schema home, and `additionalText` is not among the inherited fields supplied by `NotificationHeader`, so it correctly belongs as an own property rather than being discarded. The mapping to `components/schemas/NotifyMoiCreation.properties.additionalText` is valid, and the OpenAPI value `string` is the correct Schema Object type. The attribute is optional (`O`), but this rule does not incorrectly mark it as required. The rule is already atomic: it targets one property and one type, so no split is needed. The held-type review for `AdditionalText` is irrelevant because this rule uses the primitive `string` and has no `$ref`.",
+      "reflection_flagged": false,
+      "split_suggestion": "",
+      "discard_suggestion": false,
+      "validation_notes": "",
+      "validation_passed": true
+    }
+  ]
+}

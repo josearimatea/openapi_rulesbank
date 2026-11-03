@@ -1,0 +1,1 @@
+5cd84a556bd3b208d2cd4a26af4d25bfac30ac85 [DOCS] Record what is missing per the analysis of the rules bank and the generator's problems

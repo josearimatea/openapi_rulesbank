@@ -1,0 +1,128 @@
+Seção 184: as 40 regras retidas emitidas de uma vez (ver N.6 no Problems).
+A ordem da emissão e a ordem de julgamento podem diferir; por isso são duas listas.
+"no banco" diz se o ENDEREÇO existe no banco final.
+O motivo do Validator está cortado em 80 caracteres no próprio log.
+
+== EMITIDAS
+PERDIDO   seção origem  148 | Resource           request_body     createMOI                        | paths./{className}={id}.put.requestBody | content | local
+PERDIDO   seção origem  151 | Resource           request_body     modifyMOIAttributes              | paths./{className}={id}.put.requestBody | content | local
+PERDIDO   seção origem  152 | Resource           request_body     modifyMOIAttributes              | paths./{className}={id}.patch.requestBody | content | local
+no banco  seção origem  156 | Resource           query_parameter  modificationsIn                  | paths./{className}={id}.patch | parameters[in=query,name=modificationsIn] | local
+PERDIDO   seção origem  156 | Resource           request_body     changeMOIs                       | paths./{className}={id}.patch.requestBody | content | local
+PERDIDO   seção origem  172 | Resource           request_body     createMOI                        | paths./{className}={id}.put.requestBody | content | local
+PERDIDO   seção origem  172 | Resource           response         createMOI                        | paths./{className}={id}.put.responses | 200 | local
+no banco  seção origem  172 | Resource           response         createMOI                        | paths./{className}={id}.put.responses | 201 | local
+PERDIDO   seção origem  173 | Resource           response         getMOIAttributes                 | paths./{className}={id}.get.responses | 200 | local
+PERDIDO   seção origem  174 | Resource           request_body     modifyMOIAttributes              | paths./{className}={id}.patch.requestBody | content | local
+PERDIDO   seção origem  149 | Scope              query_parameter  scope                            | paths./{className}={id}.get | parameters[in=query,name=scope] | local
+PERDIDO   seção origem  173 | Scope              query_parameter  scope                            | paths./{className}={id}.get | parameters[in=query,name=scope] | local
+no banco  seção origem  175 | Scope              query_parameter  scope                            | paths./{className}={id}.delete | parameters[in=query,name=scope] | local
+PERDIDO   seção origem  149 | Filter             query_parameter  filter                           | paths./{className}={id}.get | parameters[in=query,name=filter] | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  149 | Filter             query_parameter  dataNodeSelector                 | paths./{className}={id}.get | parameters[in=query,name=dataNodeSelector] | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  173 | Filter             query_parameter  filter                           | paths./{className}={id}.get | parameters[in=query,name=filter] | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  175 | Filter             query_parameter  filter                           | paths./{className}={id}.delete | parameters[in=query,name=filter] | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  152 | PatchItem          request_body     modifyMOIAttributes              | paths./{className}={id}.patch.requestBody | content | local
+no banco  seção origem  156 | PatchItem          query_parameter  modificationsIn                  | paths./{className}={id}.patch | parameters[in=query,name=modificationsIn] | local
+PERDIDO   seção origem  156 | PatchItem          request_body     changeMOIs                       | paths./{className}={id}.patch.requestBody | content | local
+no banco  seção origem  175 | Uri                response         deleteMOI                        | paths./{className}={id}.delete.responses | 200 | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  172 | ErrorResponse      response         createMOI                        | paths./{className}={id}.put.responses | 4XX | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  172 | ErrorResponse      response         createMOI                        | paths./{className}={id}.put.responses | 5XX | external (TS28623_ComDefs.yaml)
+no banco  seção origem  173 | ErrorResponse      response         getMOIAttributes                 | paths./{className}={id}.get.responses | 4XX | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  173 | ErrorResponse      response         getMOIAttributes                 | paths./{className}={id}.get.responses | 5XX | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  174 | ErrorResponse      response         modifyMOIAttributes              | paths./{className}={id}.patch.responses | 4XX | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  174 | ErrorResponse      response         modifyMOIAttributes              | paths./{className}={id}.patch.responses | 5XX | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  175 | ErrorResponse      response         deleteMOI                        | paths./{className}={id}.delete.responses | 4XX | external (TS28623_ComDefs.yaml)
+no banco  seção origem  175 | ErrorResponse      response         deleteMOI                        | paths./{className}={id}.delete.responses | 5XX | external (TS28623_ComDefs.yaml)
+no banco  seção origem  182 | ErrorResponse      response         notifyMOICreation                | paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses | 4XX | external (TS28623_ComDefs.yaml)
+no banco  seção origem  182 | ErrorResponse      response         notifyMOICreation                | paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses | 5XX | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  182 | ErrorResponse      response         notifyMOIDeletion                | paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.responses | 4XX | external (TS28623_ComDefs.yaml)
+no banco  seção origem  182 | ErrorResponse      response         notifyMOIDeletion                | paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.responses | 5XX | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  182 | ErrorResponse      response         notifyMOIAttributeValueChanges   | paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses | 4XX | external (TS28623_ComDefs.yaml)
+no banco  seção origem  182 | ErrorResponse      response         notifyMOIAttributeValueChanges   | paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses | 5XX | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  182 | ErrorResponse      response         notifyMOIChanges                 | paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses | 4XX | external (TS28623_ComDefs.yaml)
+no banco  seção origem  182 | ErrorResponse      response         notifyMOIChanges                 | paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses | 5XX | external (TS28623_ComDefs.yaml)
+no banco  seção origem  182 | ErrorResponse      response         notifyEvent                      | paths./{className}={id}.put.callbacks.notifyEvent.post.responses | 4XX | external (TS28623_ComDefs.yaml)
+PERDIDO   seção origem  182 | ErrorResponse      response         notifyEvent                      | paths./{className}={id}.put.callbacks.notifyEvent.post.responses | 5XX | external (TS28623_ComDefs.yaml)
+no banco  seção origem  182 | NotifyEvent        request_body     notifyEvent                      | paths./{className}={id}.put.callbacks.notifyEvent.post.requestBody | content | local
+
+== VEREDITOS DO VALIDATOR
+ 1. The mandatory attributeListIn input parameter is carried in 
+    FAIL (discard) [flagged]: Duplicate of the validated createMOI PUT request-body rule for paths./{className
+ 2. The modificationList IS input parameter is mapped to the HTT
+    FAIL (discard) [flagged]: Duplicate of the existing PUT request-body rule for paths./{className}={id}.put.
+ 3. The HTTP PATCH request body supports application/merge-patch
+    FAIL (discard) [flagged]: Duplicate of rule already present in section 174 (paths./{className}={id}.patch.
+ 4. The modificationsIn input parameter is mapped to a query par
+    FAIL (discard): Duplicate of the query_parameter rule for paths./{className}={id}.patch, paramet
+ 5. The HTTP PATCH request body may use application/vnd.3gpp.mer
+    FAIL (discard) [flagged]: Duplicate of the existing modifyMOIAttributes PATCH request-body rule for paths.
+ 6. The PUT request body carries a Resource representation of th
+    FAIL (discard) [flagged]: Duplicate of the existing createMOI request_body rule for paths./{className}={id
+ 7. The PUT operation returns a 200 OK response with a Resource 
+    FAIL (discard) [flagged]: Duplicate of rule already validated in section 172: response createMOI at paths.
+ 8. The PUT operation returns a 201 Created response with a Reso
+    PASS (score=1.00)
+ 9. The HTTP GET method returns a 200 OK response containing the
+    FAIL (discard) [flagged]: Duplicate of already-validated response rule for paths./{className}={id}.get.res
+10. The PATCH request body supports the Resource data structure 
+    FAIL (discard): Duplicate of the existing request_body rule for paths./{className}={id}.patch.re
+11. The optional SS query parameter `scope` is mapped from IS pa
+    FAIL (discard) [flagged]: Duplicate of rule already validated in section 149 (also present in section 173 
+12. The HTTP GET method supports the optional `scope` query para
+    FAIL (discard) [flagged]: Duplicate of already-validated rule in section 149 (and again in section 173): q
+13. The DELETE method supports the optional URI query parameter 
+    PASS (score=0.98)
+14. The optional SS query parameter `filter` is mapped from IS p
+    FAIL (discard) [flagged]: Duplicate of the already-validated query_parameter rule for filter on paths./{cl
+15. The optional SS query parameter `dataNodeSelector` is mapped
+    FAIL (discard) [flagged]: Discard — duplicate of the dataNodeSelector query-parameter rule already validat
+16. The HTTP GET method supports the optional `filter` query par
+    FAIL (discard) [flagged]: Duplicate of rule already validated in sections 149 and 173.
+17. The DELETE method supports the optional URI query parameter 
+    FAIL (discard) [flagged]: Duplicate of already-validated rule in section 175: query_parameter paths./{clas
+18. The HTTP PATCH request body supports application/json-patch+
+    FAIL (correction) [flagged]: Set references to array items $ref: '#/components/schemas/PatchItem' so the requ
+19. The modificationsIn input parameter is mapped to a query par
+    PASS (score=0.98)
+20. The HTTP PATCH request body may use application/vnd.3gpp.jso
+    FAIL (discard) [flagged]: Discard — correcting openapi_value to application/json-patch+json would duplicat
+21. The DELETE method returns 200 OK with an array of Uri values
+    PASS (score=0.00)
+22. The PUT operation returns a 4XX response carrying an ErrorRe
+    FAIL (discard) [flagged]: Duplicate of the already-validated response rule for createMOI at paths./{classN
+23. The PUT operation returns a 5XX response carrying an ErrorRe
+    FAIL (discard) [flagged]: Duplicate of already-validated rule in section 172: response paths./{className}=
+24. The HTTP GET method returns a 4XX response with an `ErrorRes
+    PASS (score=1.00)
+25. The HTTP GET method returns a 5XX response with an `ErrorRes
+    FAIL (discard) [flagged]: Duplicate of already-validated rule in section 173.
+26. The PATCH operation returns an ErrorResponse body for 4xx er
+    FAIL (discard) [flagged]: Duplicate of rule already validated in section 174.
+27. The PATCH operation returns an ErrorResponse body for 5xx er
+    FAIL (discard) [flagged]: Duplicate of already-validated rule from section 174: response paths./{className
+28. The DELETE method may return 4XX with an ErrorResponse body 
+    FAIL (discard) [flagged]: Duplicate of rule already validated in section 175.
+29. The DELETE method may return 5XX with an ErrorResponse body 
+    PASS (score=1.00)
+30. For a 4XX response to the POST notification delivery, the Er
+    PASS (score=1.00)
+31. For a 5XX response to the POST notification delivery, the Er
+    PASS (score=1.00)
+32. For a 4XX response to the POST notification delivery, the Er
+    FAIL (discard) [flagged]: Duplicate of rule already validated in section 182.
+33. For a 5XX response to the POST notification delivery, the Er
+    PASS (score=0.10)
+34. For a 4XX response to the POST notification delivery, the Er
+    FAIL (discard) [flagged]: Duplicate of already-validated rule in section 182.
+35. For a 5XX response to the POST notification delivery, the Er
+    PASS (score=1.00)
+36. For a 4XX response to the POST notification delivery, the Er
+    FAIL (discard): Duplicate of the existing notifyMOIChanges 4XX response rule at paths./{classNam
+37. For a 5XX response to the POST notification delivery, the Er
+    PASS (score=1.00)
+38. For a 4XX response to the POST notification delivery, the Er
+    PASS (score=0.00)
+39. For a 5XX response to the POST notification delivery, the Er
+    FAIL (discard) [flagged]: Duplicate of already-validated rule in section 182: response paths./{className}=
+40. The POST request body supports the NotifyEvent data structur
+    PASS (score=1.00)

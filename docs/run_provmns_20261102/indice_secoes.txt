@@ -1,0 +1,44 @@
+Índice de run_completo.log por seção. L = linhas no log. tent = tentativas do Extractor; ok, corr, desc = vereditos do Validator; ret = regras retidas.
+Antes da 1ª seção: Reader, ContractBuilder e Planner, L1-47.
+
+ordem  seção L início  L fim tent   ok corr desc  ret  título
+    1    147       48    284    1    4    0    4    0  12.1.1.1.1 Introduction
+    2    148      285    435    1    1    0    0    1  12.1.1.1.2 Operation createMOI
+    3    149      436    648    1    2    0    0    3  12.1.1.1.3 Operation getMOIAttributes
+    4    151      649    767    1    0    0    0    1  12.1.1.1.4.1 Mapping to HTTP PUT
+    5    152      768    993    1    0    0    2    6  12.1.1.1.4.2 Mapping to HTTP PATCH
+    6    153      994   1169    1    0    0    2    0  12.1.1.1.5 Operation deleteMOI
+    7    156     1170   1342    1    1    0    0    6  12.1.1.1.8 Operation changeMOIs
+    8    158     1343   1515    1    5    0    0    0  12.1.1.2.1 Introduction
+    9    159     1516   1953    2    1    1    0    0  12.1.1.2.2 Notification notifyMOICreation
+   10    160     1954   2601    3    1    2    1    0  12.1.1.2.3 Notification notifyMOIDeletion
+   11    161     2602   3243    3    1    1    1    0  12.1.1.2.4 Notification notifyMOIAttributeValueChanges
+   12    162     3244   3434    1    1    0    1    0  12.1.1.2.5 Notification notifyMOIChanges
+   13    165     3435   3498    1    0    0    0    0  12.1.1.3.1.1 Resource structure on the MnS producer {#resource-structure-on-the-mns-producer .H6}
+   14    166     3499   3564    1    0    0    0    0  12.1.1.3.1.2 Resource structure on the MnS consumer
+   15    170     3565   3631    1    0    0    0    0  12.1.1.3.2.1.2 URI
+   16    172     3632   3792    1    1    0    1    5  12.1.1.3.2.1.3.1 HTTP PUT  {#http-put .H6}
+   17    173     3793   3957    1    0    0    2    5  12.1.1.3.2.1.3.2 HTTP GET  {#http-get .H6}
+   18    174     3958   4063    1    0    0    0    6  12.1.1.3.2.1.3.3 HTTP PATCH  {#http-patch .H6}
+   19    175     4064   4195    1    1    0    0    5  12.1.1.3.2.1.3.4 HTTP DELETE  {#http-delete .H6}
+   20    180     4196   4285    1    0    0    0    0  12.1.1.3.2.4.2 URI
+   21    182     4286   4612    1    5    0    1   11  12.1.1.3.2.4.3.1 POST {#post .H6}
+   22    184     4613   5627    1   13    1   26    0  12.1.1.4.1 General
+   23    186     5628   5903    2    6    1    0    0  12.1.1.4.1a.1 Type Resource
+   24    187     5904   6056    1    3    0    1    0  12.1.1.4.1a.2 Type Scope
+   25    188     6057   6188    1    3    0    0    0  12.1.1.4.1a.3 Type CorrelatedNotification
+   26    189     6189   6802    3   12    5    1    0  12.1.1.4.1a.4 Type MoiChange
+   27    190     6803   7030    1    5    0    0    1  12.1.1.4.1a.5 Type NotifyMoiCreation
+   28    191     7031   7452    3    5    1    0    0  12.1.1.4.1a.6 Type NotifyMoiDeletion
+   29    192     7453   7706    1    7    0    0    0  12.1.1.4.1a.7 Type NotifyMoiAttributeValueChanges
+   30    193     7707   7884    1    4    0    0    0  12.1.1.4.1a.8 Type NotifyMoiChanges
+   31    194     7885   8091    1    5    0    0    0  12.1.1.4.1a.9 Type PatchItem
+   32    200     8092   8253    2    1    1    0    0  12.1.1.4.4.3 Enumeration CmNotificationTypes {#enumeration-cmnotificationtypes .H6}
+   33    201     8254   8349    1    1    0    0    0  12.1.1.4.4.4 Enumeration SourceIndicator {#enumeration-sourceindicator .H6}
+   34    202     8350   8448    1    1    0    0    0  12.1.1.4.4.5 Enumeration ScopeType {#enumeration-scopetype .H6}
+   35    203     8449   8535    1    0    0    1    0  12.1.1.4.4.6 Enumeration Operation {#enumeration-operation .H6}
+   36    204     8536   8632    1    1    0    0    0  12.1.1.4.4.7 Enumeration PatchOperation
+   37    205     8633   8714    1    1    0    0    0  12.1.1.4.4.8 Enumeration Insert {#enumeration-insert .H6}
+   38    152     8715   8752    0    1    0    0    0  (só emissão/revisão)
+   39    156     8753   8791    0    0    0    1    0  (só emissão/revisão)
+   40    190     8792   8877    0    1    1    0    0  (só emissão/revisão)
