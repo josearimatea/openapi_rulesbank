@@ -60,6 +60,10 @@ A cobertura caiu por N.6, que também impede medir seis outros itens. Por isso e
 
 ## Fase 1 — nenhuma regra retida se perde (N.6, N.17)
 
+**A sonda de 03/nov mudou esta fase:** a causa principal é julgar pela seção que emite, não as
+cópias, então o item 2 abaixo depende de escolher entre as opções A e B de
+[problems/finding_problems.md](problems/finding_problems.md).
+
 1. **Remover cópias na emissão** (`extractor_node`). Cada endereço sai uma vez, com a identidade
    por tipo de regra do Builder: media types diferentes continuam regras separadas.
 2. **Reflector e Validator não descartam retida na seção que a emite.** Pedido de descarte não

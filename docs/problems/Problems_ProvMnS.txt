@@ -6,6 +6,8 @@ Cada item traz seu estado. O histórico do raciocínio está em
 Problems_ProvMnS_LEGACY_ate_20260920.txt, com a MESMA numeração — um item aqui
 referido como §3.6 é o §3.6 de lá, continuado.
 
+EVIDÊNCIA DETALHADA dos problemas: docs/problems/finding_problems.md.
+
 BANCOS DE REFERÊNCIA desta medição:
   ProvMnS : rules_bank_28532-i20_full_20261102_200011.json   (95 regras)
             log docs/run_provmns_20261102/run_completo.log
@@ -61,7 +63,8 @@ RESOLVIDO, confirmado em run completo:
   §3.19b/c    substituídos pelo openapi_analysis (mede valor e extras).
 
 ABERTO:
-  N.6  [MAIOR] retidas reprovadas na seção que as emite: 18 endereços perdidos.
+  N.6  [MAIOR] retidas reprovadas na seção que as emite: 18 endereços perdidos. Reproduzido em sonda
+       em 03/nov; causa principal e opções de conserto em finding_problems.md.
   N.7  ErrorResponseDefault/Patch nunca resolvidos: PATCH 400 sai com $ref local.
   N.8  required copiado da coluna M, com lixo: Resource [id, attributes, n/a], MoiChange,
        PatchItem, Scope.
@@ -75,6 +78,7 @@ ABERTO:
   N.16 CONSERTADO no código (Fase 0), sem medição: motivo e raciocínio inteiros em DEBUG e relatório
        em arquivo. Sem efeito sobre o run de 02/nov, que segue com o log cortado.
   N.17 correção abaixo do limite de 10% some: defeito geral, não só de retida (parte do N.6).
+  N.19 nome de tipo com segmento faltando não converge na revisão final (finding_problems.md).
   N.18 PENDÊNCIAS DOS PLANOS ANTIGOS: _dedupe_rules; tipo definido em tabela; score-limite do
        fallback; origem nunca declarada x anexo. Plano: docs/plano_final_problemas_20261102.md.
   §2.2 400 do PATCH. | §3.10 Resource.oneOf/anyOf (delegado). | §3.5 style/explode.
@@ -101,6 +105,7 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        GET, filter do DELETE e 10 respostas 4XX/5XX (PUT 4XX, 5XX; GET 5XX; PATCH 4XX, 5XX;
        DELETE 4XX; callbacks: notifyMOIDeletion 4XX, notifyMOIAttributeValueChanges 4XX,
        notifyMOIChanges 4XX, notifyEvent 5XX). As outras 9 eram cópias de endereço que sobreviveu.
+       A CAUSA PRINCIPAL é julgar a regra pela seção que emite, não as cópias: finding_problems.md.
        CAUSAS (log do run, seção 184, L4611-5626):
          (a) a emissão não remove cópias: várias seções escreveram a mesma regra (148/172
              PUT; 149/173 GET; 152/156/174 PATCH). A revisão final já remove, a peça 4 não.
