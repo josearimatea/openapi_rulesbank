@@ -1,56 +1,161 @@
 =============================================================================
-PROBLEMS — ProvMnS / PerfMnS  |  estado em 20/set/2026
+PROBLEMS — ProvMnS / PerfMnS  |  estado em 02/nov/2026
 =============================================================================
 
-Só o que está ABERTO. O histórico do raciocínio e os itens já resolvidos estão
-em Problems_ProvMnS_LEGACY_ate_20260920.txt, com a MESMA numeração — um item
-aqui referido como §3.6 é o §3.6 de lá, continuado.
+Cada item traz seu estado. O histórico do raciocínio está em
+Problems_ProvMnS_LEGACY_ate_20260920.txt, com a MESMA numeração — um item aqui
+referido como §3.6 é o §3.6 de lá, continuado.
 
 BANCOS DE REFERÊNCIA desta medição:
-  ProvMnS : rules_bank_28532-i20_full_20260915_214107.json   (122 regras)
-  PerfMnS : rules_bank_28532-i20_full_20260915_232343.json   ( 18 regras)
-  spec    : 28532-i20 (V18.2.0), que casa com rel18_TS28532_ProvMnS.yaml
+  ProvMnS : rules_bank_28532-i20_full_20261102_200011.json   (95 regras)
+            log data/outputs/diagnostic/full_provmns_20261102.log
+  PerfMnS : rules_bank_28532-i20_full_20261028_231738.json   (17 regras)
+            log data/outputs/diagnostic/full_perfmns_heldreview_20261028.log
+  spec    : 28532-i20 (V18.2.0)
+  oficial : ProvMnS v18.2.0, PerfMnS v18.1.0
+  medição : openapi_analysis, avaliação determinística do banco. Sem juiz LLM:
+            "diferente" e "extra" são divergência do oficial, não erro provado.
 
-TODO NÚMERO AQUI FOI MEDIDO EM 20/set/2026 contra esses arquivos. Números sem
-data de medição não entram: foi o que estragou o documento anterior.
+Números com data foram medidos naquela data contra o banco da época (o ProvMnS de
+15/set e o PerfMnS de 15/set são os das seções antigas). Números sem data de medição
+não entram: foi o que estragou o documento anterior.
 
 Versionado a partir de 30/set/2026 (antes era untracked; passou a ser commitado
 depois que um sync externo apagou arquivos não-versionados em 28/set).
 
 
 =============================================================================
-*** PRÓXIMOS A CONSERTAR — PRIORIDADE (acordado 01/out/2026) ***
+*** ESTADO EM 02/nov/2026 — COMECE POR AQUI ***
+=============================================================================
+                          ProvMnS 15/set   ProvMnS 02/nov   PerfMnS 28/out
+  cobertura (endereço)     81/113  71,7%    76/113  67,3%    14/15
+  fidelidade (valor)       53+19   73,6%    52+15   77,6%    13+0   100%
+  extras                         39               19          3
+  duplicatas                      2                0          0
+  XX (force-include)             14                1          0
+  regras                        122               95         17
+  custo / tempo         US$ 1,65 / ~80 min  US$ 1,78 / 56 min  US$ 0,24
+
+O código não mudou em 02/nov: o run mediu consertos de 18/out a 29/out. A cobertura
+CAIU por um defeito novo (N.6). Sem ele, chegaria a até ~86/113 (76%): ESTIMATIVA.
+
+RESOLVIDO, confirmado em run completo:
+  §3.23/§3.26 $ref externo: 0 "perdeu o arquivo" (eram 5 no ProvMnS); 20 referências com
+              TS28623_ComDefs.yaml. Resta ErrorResponseDefault/Patch, ver N.7.
+  §3.22       nível do parâmetro: attributes e fields em .get, iguais ao oficial. Scope,
+              filter e dataNodeSelector do GET sumiram por N.6.
+  §3.24       duplicata de callback: 5 callbacks, nenhum repetido.
+  §3.25/R.6   callback espúrio no PerfMnS: nenhum.
+  §3.27/CC.4  endereços disputados: 0 duplicatas nas duas MnS.
+  §2.1        force-include: 14 -> 1 (11% -> 1%).
+  CC.6        campo aninhado .description: sumiu. Restam só properties.<x>.items.
+  N.1, N.2    nenhum ErrorResponse interno; nenhum path placeholder.
+  N.4         204 presente onde a seção o traz (PUT, DELETE, 5 callbacks).
+  R.1-R.5     PerfMnS 17/17 OK (R.3 PerfMetricValue resolvido, hysteresis presente).
+  herdados    NotifyMoiChanges sem os 5 campos herdados (Q1->Q3).
+  §3.19       as 4 propriedades de NotifyMoiCreation voltaram (regressão de 15/set).
+  LEIA-ME (b) /{notificationTarget} não saiu como path nem como parâmetro neste run. A
+              definição não foi completada: pode voltar. Observar.
+  revisão final das retidas: 1º uso real. Seções 152, 156, 190; corrigiu additionalText,
+              descartou com registro uma cópia do 400.
+  §3.19b/c    substituídos pelo openapi_analysis (mede valor e extras).
+
+ABERTO:
+  N.6  [MAIOR] retidas descartadas na seção que as emite: 18 endereços perdidos.
+  N.7  ErrorResponseDefault/Patch nunca resolvidos: PATCH 400 sai com $ref local.
+  N.8  required copiado da coluna M, com lixo: Resource [id, attributes, n/a], MoiChange,
+       PatchItem, Scope.
+  N.9  chave de callback {notificationTarget} x {request.body#/notificationRecipientAddress}: 5/5.
+  N.10 NotifyEvent sem seção própria: 5 itens ausentes.
+  N.11 modificationsIn como query param no PATCH (extra, com oneOf).
+  N.12 forma de array: items x properties.<x>.items (6 ausentes + 6 extras + 5 diferentes).
+  N.13 NotifyMoiDeletion.allOf: única XX; correção não convergiu em 3 tentativas.
+  N.14 160 e 161 usam 3 tentativas com 0% de erro. Não investigado. (§3.28)
+  §2.2 400 do PATCH. | §3.10 Resource.oneOf/anyOf (delegado). | §3.5 style/explode.
+  N.3a array(Uri) do DELETE, spec x YAML. | N.5 headers de resposta. | §3.20 tempo.
+  LACUNA DA FONTE, A DECIDIR: 200/204 do PATCH (§3.19), yang-data+json (§3.19).
+
+SEM COMO MEDIR ATÉ CONSERTAR N.6 (as regras sumiram antes de serem medidas):
+  §3.19 media types do PATCH | §3.4/N.3b GET 200 | §1.2 respostas do PUT | R.7 Resource
+  | P9 PUT default | 4XX/5XX dos callbacks.
+
+NÃO É DEFEITO DO BANCO: 4XX/5XX x default (convenção); noitifyMOIChanges (grafia da
+  spec, L7305); DELETE 204 e scope do DELETE (spec x YAML).
+
+PRÓXIMO: consertar N.6, testar em sonda, rerodar ProvMnS e PerfMnS. A PerfMnS ainda não
+  rodou com os juízes vendo regras inteiras (29/out), o que pode ter contribuído para N.6.
+
+NOVOS (02/nov/2026, run completo ProvMnS):
+  N.6  RETIDAS DESCARTADAS NA SEÇÃO QUE AS EMITE. A seção 184 (12.1.1.4.1 General) resolveu os
+       tipos e o código emitiu 40 retidas de uma vez. Reflector: 26 sugestões de descarte;
+       Validator: 13 válidas, 27 reprovadas. Resultado: 18 endereços sumiram: corpo do PUT e
+       do PATCH, 200 do PUT e do GET, scope/filter/dataNodeSelector do GET, filter do DELETE
+       e 10 respostas 4XX/5XX. As outras 9 eram cópias de endereço que sobreviveu.
+       CAUSAS (log L4611-5626 do run):
+         (a) a emissão não remove cópias: várias seções escreveram a mesma regra (148/172
+             PUT; 149/173 GET; 152/156/174 PATCH). A revisão final já remove, a peça 4 não.
+         (b) a lista "written in section 172" levou os juízes a "Duplicate of rule already
+             validated in section 172". Essas regras nunca foram validadas lá.
+         (c) descarte não conta como erro: taxa 2,5% (1/40), sem nova tentativa, e nada vai
+             para held_rules_discarded, que só registra a revisão final.
+       CONTRARIA a decisão registrada: durante as seções ninguém descarta retida; só a
+       revisão final. O conserto de 29/out cobriu a revisão e não protegeu a emissão.
+       A FAZER: remover cópias na emissão; juiz não descarta retida emitida (corrige, ou ela
+       segue para a revisão final); dizer no texto que "escrita em" não é validada.
+  N.7  ErrorResponseDefault e ErrorResponsePatch não resolvem: a 152 os reteve, a revisão
+       final aprovou com $ref local (score 0,92). Oficial: TS28623_ComDefs.yaml.
+  N.8  REQUIRED DA COLUNA M. Resource [id, attributes, n/a] (o n/a é lixo, e o relatório não o
+       acusa), MoiChange + value, PatchItem + from/value, Scope [scopeType]. O juiz do YAML
+       (judge-v23) dá erro em 4; o required do PerfMnS, mesma lógica, saiu melhoria no
+       judge-v13. A DECIDIR, medindo nas duas MnS.
+  N.9  CHAVE DE CALLBACK. As 5 usam {notificationTarget}; o oficial usa
+       {request.body#/notificationRecipientAddress}. Sem conserto.
+  N.10 NOTIFYEVENT. L7199 "12.1.1.4.1a.10 Type NotifyMoiEvent" não é título em markdown (sem
+       #) e o nome difere do tipo. A definição cai na 194 (PatchItem), que só emitiu PatchItem.
+       Ausentes: allOf, required, 3 propriedades (em 15/set vinham da 162 como XX). Corpo do
+       callback existe, com $ref local para NotifyEvent, que ninguém define.
+  N.11 modificationsIn. Retida na 156 e emitida na 184. O YAML não tem esse parâmetro. Não
+       analisado.
+  N.12 FORMA DE ARRAY. O banco separa array em properties.<x> e properties.<x>.items; o
+       oficial, pelo instrumento, tem <x> e items. A informação está no banco. A DECIDIR:
+       ajuste do banco ou do instrumento.
+  N.13 NotifyMoiDeletion.allOf (191): o Validator pediu para pôr as propriedades dentro do
+       allOf; force-include após 3 tentativas. As irmãs 190 e 192 passaram sem isso.
+  N.14 160 e 161: 3 tentativas com taxa 0% e 1 regra. 189 e 191 também esgotaram. Causa não
+       investigada.
+
+
+=============================================================================
+*** FILA DE 01/out/2026 (CC.1-CC.6): CONSERTADA ***
 =============================================================================
 
-Estes 6 são a FILA ATUAL: vêm ANTES de qualquer outro item deste documento.
+A fila atual é a do ESTADO acima. Estes 6 foram consertados e o efeito foi medido no
+run de 02/nov.
 
-ADENDO 20/out/2026 — ESTADO: os 6 foram CONSERTADOS (verificados contra os YAMLs
-oficiais; efeito no banco ainda NÃO medido por um run completo):
-  CC.1 b55e0bb | CC.2 0dea7c7 | CC.3+CC.4 b0ac2e5 | CC.5 c49030d | CC.6 d60ed59
+ESTADO: CC.1 b55e0bb | CC.2 0dea7c7 | CC.3+CC.4 b0ac2e5 | CC.5 c49030d | CC.6 d60ed59
   Também consertados: §3.22 (0cd5be3; o "caso b" não era defeito) e o endurecimento
   de query param/callback (64a520b).
-  §3.23/§3.26: reconhecimento do import feito (CHECK 4, 6d398a4) e filename resolvido
-  por cascata (4c8a35a). PENDENTE: o adiamento só guarda a regra e nada a emite depois
-  (peças 4/5 de docs/plano_regra_adiada.md); fallback final TS<spec>_ComDefs.yaml com
-  score-limite; três defeitos da cascata. Detalhe no adendo do plano e no RASTREIO.
-  Sintomas a confirmar num run: §3.19, §3.24, §3.27 (CC.3+CC.4), §2.1 (CC.1).
+  §3.23/§3.26: reconhecimento do import (CHECK 4, 6d398a4), filename por cascata
+  (4c8a35a), emissão das retidas (306bf6c). Confirmado em 02/nov, salvo N.7.
+  Sintomas medidos em 02/nov: §3.24, §3.27 (CC.3+CC.4) e §2.1 (CC.1) resolvidos; os media
+  types do §3.19 ficaram sem medição por N.6.
 
-NOVOS (20/out/2026, sonda da 358 = DELETE 12.1.1.3.2.1.3.4, 3 rodadas, mesma entrada):
-  N.1 Regra que devia ser guardada saiu emitida: ErrorResponse interno em 1 de 3
+20/out/2026, sonda da 358 = DELETE 12.1.1.3.2.1.3.4, 3 rodadas, mesma entrada:
+  N.1 [RESOLVIDO, run 02/nov] Regra que devia ser guardada saiu emitida: ErrorResponse interno em 1 de 3
       rodadas (Scope/Filter certos 3/3). A instrução chegava certa nas três —
       variação do modelo, não falta de informação. Mitigado: os tipos guardados
       passam a ser nomeados no próprio REFERENCE CASES ({held_types}), e o
       Validator/Reflector por regra devolvem como correção a regra que escapar.
-  N.2 Path como placeholder: a DELETE reporta que a seção não dá o URI do recurso e
+  N.2 [RESOLVIDO, run 02/nov: todos os paths em /{className}={id}] Path como placeholder: a DELETE reporta que a seção não dá o URI do recurso e
       usa "paths.<resource>" (rodadas 1 e 2). CAUSA: o texto da cláusula de método
       não traz o URI; ele está nas cláusulas de estrutura de recursos (12.1.1.3.1,
       coluna "Resource URI") e na tabela de mapeamento de operações; o contrato não
       tem paths. A sonda não roda essas cláusulas — a única fonte era o resumo das
       irmãs (GET/PATCH com /{className}={id}), que a Fase 2 da DELETE aproveitou em
       só 1 de 3 rodadas. Em boa parte artefato da sonda (o banco i20, documento
-      inteiro, tem o DELETE no path certo). A FAZER: confirmar num run completo se a
-      fragilidade da Fase 2 aparece antes de mexer.
-  N.3 array(T) não tratado. DUAS COISAS:
+      inteiro, tem o DELETE no path certo). Em 02/nov a fragilidade não apareceu.
+  N.3 [(a) spec x YAML, não é defeito do banco. (b) em parte: DELETE 200 sai "array items
+      $ref ...Uri"; o GET 200 sumiu por N.6, sem medição] array(T) não tratado. DUAS COISAS:
       (a) No caso da sonda, texto x YAML divergem: a spec diz que a 200 do DELETE
           devolve array(Uri); os três YAMLs oficiais (rel17, rel18, v18.2.0) dão corpo
           vazio. Inconsistência da 3GPP — mesmo extraído certo, não bate com o YAML.
@@ -64,11 +169,13 @@ NOVOS (20/out/2026, sonda da 358 = DELETE 12.1.1.3.2.1.3.4, 3 rodadas, mesma ent
       A FAZER: Fase 1 — T dentro de array(T) é uso de T; Extractor — forma de array
       para corpo (type array + items no $ref de T pelos REFERENCE CASES), sem a saída
       por descrição quando o tipo é nomeado.
-  N.4 Variação de completude: na rodada 3 a resposta 204 não saiu.
-  N.5 Header de resposta sem rule_type: 8 $refs em response headers (StreamingData)
+  N.4 [RESOLVIDO, run 02/nov] Variação de completude: na rodada 3 a resposta 204 não saiu.
+  N.5 [ABERTO] Header de resposta sem rule_type: 8 $refs em response headers (StreamingData)
       não viram regra — nenhum rule_type cobre headers.
 
 REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
+  [RESOLVIDA: R.1-R.6 confirmados no run completo PerfMnS de 28/out, 17 regras, 17 OK,
+  fidelidade 100%. Resta R.7, que é do ProvMnS.]
   Banco 20/out (i20): 21 regras, 14 validadas, 237 chamadas, US$ 0,52 — contra
   agosto (i00, 17/17 certas) e setembro (i20, 18). Sonda pelo grafo real nas seções
   251/253/255/261/263: tests/investigation/perfmns/test_held_rules_perfmns.py, log em
@@ -103,12 +210,11 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
       CALLBACK vs PATH isso é callback, sem âncora no documento, e a checagem
       endurecida (64a520b) reprova nas 3 tentativas. Por trás, conflito de
       modelagem: o YAML do PerfMnS descreve o próprio receptor (consumidor) como path.
-  R.7 Cobertura do Resource (sonda ProvMnS 25/out, após o alinhamento ao RAG): o YAML
-      tem 9 $ref para Resource (3 no PUT, 3 no GET por media type, 3 no PATCH); a
-      sonda produziu 3 (os do PUT, guardados e emitidos na 12.1.1.4.1). Não se sabe se
-      as regras do GET 200 e dos corpos do PATCH não foram geradas ou saíram sem $ref
-      — o resumo da sonda não mostra regras sem $ref. Investigar com a etapa 0 do
-      plano. Obs.: a sonda roda o i00, e o YAML de comparação é de versão posterior.
+  R.7 [CAUSA ENCONTRADA EM 02/nov: N.6] Cobertura do Resource (sonda ProvMnS 25/out): o YAML
+      tem 9 $ref para Resource (3 no PUT, 3 no GET por media type, 3 no PATCH). As regras
+      do GET 200 e dos corpos do PUT e do PATCH são geradas e retidas (log [held]), e
+      morrem na emissão. No run de 02/nov ficam só 2 regras com Resource (PUT 201 e
+      modificationsIn). Medir de novo depois de N.6. As sondas e runs atuais usam a i20.
   LIÇÃO: todas as mudanças de 18–20/out foram medidas só no ProvMnS. Medir cada uma
   também no PerfMnS antes de seguir (regra registrada na memória do projeto).
   Plano de correção: docs/plano_correcao_regras_guardadas.md.
@@ -137,19 +243,19 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
       guardado casa com o resolvido e o $ref usa a grafia resolvida. Sonda: 4XX/5XX
       saem da 253 com TS28623_ComDefs.yaml#/components/schemas/ErrorResponse, OK.
       Não cobre nome com segmento faltando.
-  R.3 NÃO REPRODUZIDO nesta sonda (a 261 reconheceu PerfMetricValue como local), mas
-      apareceu na de 25/out — instável, CONTINUA ABERTO.
+  R.3 RESOLVIDO no run PerfMnS de 28/out: PerfMetricValue definido na 261, hysteresis,
+      thresholdValue e observedPerfMetricValue presentes. Foi instável nas sondas de
+      25/out e 27/out; reabrir se reaparecer.
   Etapa 0 FEITA: log "[extractor <seção> try <n>]" com o que veio em rules e em
       deferred_rules, por regra (tipo, nome, alvo do $ref).
-  NOVO, sem caso medido ainda: correções pendentes passam de uma tentativa para a
-      outra (uma entrada por regra; a nova substitui a antiga; o Validator recebe a
-      instrução que falhou e deve escrever outra mais explícita); a que ficar sem
-      resposta entra no force-include em vez de sumir. Log "Carrying N unanswered
-      correction(s)". Confirmar no run completo.
-  Também confirmado nas sondas: a PENDÊNCIA do adendo de 20/out acima ("o adiamento
-  só guarda a regra e nada a emite depois") está fechada — peças 4/5 em 306bf6c,
-  emissão única neste conserto.
-  A CONFIRMAR NO RUN COMPLETO (etapa 7): R.1–R.5, §3.23/§3.26, N.2, N.4, §3.27.
+  SEM CASO MEDIDO: correções pendentes passam de uma tentativa para a outra (uma
+      entrada por regra; a nova substitui a antiga; o Validator recebe a instrução que
+      falhou e deve escrever outra mais explícita); a que ficar sem resposta entra no
+      force-include em vez de sumir. Log "Carrying N unanswered correction(s)": 0
+      ocorrências no run ProvMnS de 02/nov.
+  Fechado: "o adiamento só guarda a regra e nada a emite depois": peças 4/5 em 306bf6c.
+  Mas a emissão perde regras: N.6.
+  CONFIRMADO em run completo: R.1–R.5 (28/out), §3.23/§3.26, N.2, N.4, §3.27 (02/nov).
 
   ADENDO 28/out/2026 — R.6 e §3.25 (callback espúrio, Planner):
   R.6 RESOLVIDO NAS SONDAS. Causa: a ideia "recurso no consumidor é callback" estava
@@ -164,9 +270,9 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
       formato XML 12.3.2; cláusula só em prosa (248/249) não é escolhida; resposta com
       um campo obrigatório por seção. 5/5 planos idênticos nas duas MnS — logs
       data/outputs/diagnostic/planner_*_schema_20261028.log.
-  NOVO (a analisar): na sonda de callbacks da ProvMnS saiu um path_operation em
-      /{notificationTarget}, validado — a convenção do placeholder estava só na
-      definição de callback. Material em
+  NÃO REPRODUZIDO em run completo (02/nov): na sonda de callbacks da ProvMnS saiu um
+      path_operation em /{notificationTarget}, validado — a convenção do placeholder
+      estava só na definição de callback, e isso segue igual. Material em
       data/outputs/diagnostic/provmns_callbacks_20261028/LEIA-ME.md.
 
   ADENDO 29/out/2026 — run completo PerfMnS (28/out 23:15), retidas, juízes:
@@ -175,10 +281,10 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
       tipo retido para deferred_rules, sem dizer que vem depois da pergunta "a regra
       pertence à seção?". Extractor agora decide em ordem Q1 (pertence?) -> Q2 (o que
       escreve?) -> Q3 (rules ou deferred_rules?).
-  NOVO       revisão final das retidas nunca resolvidas: julgadas por Reflector e
+  RESOLVIDO  revisão final das retidas nunca resolvidas: julgadas por Reflector e
       Validator; correção até a última tentativa; descarte registrado em
-      metadata.held_rules_discarded. Não rodou no PerfMnS (nada sobrou) — A CONFIRMAR
-      NO PROVMNS.
+      metadata.held_rules_discarded. Não rodou no PerfMnS (nada sobrou). CONFIRMADA no
+      ProvMnS de 02/nov (152, 156, 190). Não protege a emissão: N.6.
   RESOLVIDO  faltante fantasma (242 com 3 tentativas sem efeito): os juízes viam as
       outras regras resumidas (rule_text cortado, sem openapi_object) e cobravam como
       faltante a regra já validada. Toda lista de regras vai inteira. Sonda 242: 1/3 ->
@@ -186,10 +292,11 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
   Resultado: 17 regras, 17 OK, US$ 0,24 — log
       data/outputs/diagnostic/full_perfmns_heldreview_20261028.log. Diferenças
       restantes contra o YAML: 4XX/5XX vs default; a regra required (spec x YAML).
-  A FAZER: run completo PerfMnS com os juízes vendo regras inteiras (esta mudança afeta
-      todos os julgamentos, medida só na sonda); run completo ProvMnS.
+  FEITO: run completo ProvMnS (02/nov). A FAZER: run completo PerfMnS com os juízes vendo
+      regras inteiras (esta mudança afeta todos os julgamentos; no ProvMnS já rodou).
 
-  ADENDO 02/nov/2026 — O QUE FALTA, MEDIDO NO openapi_analysis (antes do novo run):
+  02/nov/2026 — LINHA DE BASE: O QUE FALTAVA NO BANCO DE 15/set, ANTES DO RUN. Fica para
+  comparar item a item; os "A CONFIRMAR" abaixo já têm resposta no ESTADO, no início.
   BASE. Avaliação do BANCO (determinística, recalculada em 02/nov; mesmos números do
   relatório de 24/out). Sem juiz LLM: judge_rules_bank existe, mas não há veredito
   salvo para banco. "diff" e "extra" abaixo são divergência do oficial, não erro provado.
@@ -198,10 +305,8 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
     PerfMnS 28/out, i20 x v18.1.0 : endereço 14/15 | valor 13 iguais, 0 diff, 1 n/c |
                                     17 = 14 + 3 extras (4XX, 5XX, required) | 0 XX
     ProvMnS 28/08, i00 x v17.5.0  : endereço 59/103 (57,3%) | valor 72,7% (só referência)
-  SUBSTITUI os números do QUADRO GERAL e do §3.19 (86%, 76%, 106 alvos, 15 ausentes):
-  são 113 alvos e 32 ausentes. §3.19b e §3.19c perdem o motivo: o instrumento já mede
-  valor e extras. §3.25 e §3.26 não aparecem no PerfMnS de 28/out.
-  O banco ProvMnS é anterior a quase todos os consertos: nada abaixo mede o código atual.
+  O banco ProvMnS de 15/set é anterior a quase todos os consertos: nada abaixo mede o
+  código atual.
 
   AS 32 AUSENTES DO BANCO ProvMnS (15/set):
     5  query params do GET no nível errado (§3.22; são as extras 8-12). Consertado, A CONFIRMAR.
@@ -265,9 +370,10 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
   PROBLEMAS DO GERADOR (openapi_generator/docs/PROBLEMS.md, atualizado até 06/out; não
   versionado lá, por isso o rastreio aqui. Estado copiado de lá, não reverificado):
     Pedem conserto NESTE repo:
-    R1  query params no path = §3.22. Consertado, A CONFIRMAR.
+    R1  query params no path = §3.22. RESOLVIDO no banco de 02/nov.
     P7  tipo importado ganha definição local (23 schemas x 16): vem do file vazio em
-        references (§3.23). Deve cair com o $ref externo; o gerador não pode inventar o arquivo.
+        references (§3.23). No banco de 02/nov os externos têm file; falta gerar o YAML
+        para medir. O gerador não pode inventar o arquivo.
     P9  resposta de erro com $ref para o schema de sucesso. Candidato a checagem
         determinística, sem conhecer a spec.
     R2  NotifyEvent degradado: lá, suspeita de diluição no gerador, não verificada. O banco
@@ -293,8 +399,8 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
   CORREÇÃO ao R.7: "a sonda roda o i00" está desatualizado; as sondas atuais usam a i20, e
   a i00 nem está mais em data/inputs/3gpp/md/. O resto do R.7 segue valendo até o run.
 
-  A FAZER: run completo ProvMnS, comparar com a contagem acima item a item e fechar os "A
-  CONFIRMAR". Decidir: required da coluna M; 200/204 do PATCH; forma de items.
+  FEITO: run completo ProvMnS de 02/nov; resultado no ESTADO, no início. A DECIDIR:
+  required da coluna M (N.8); 200/204 do PATCH; forma de items (N.12).
 
 Natureza distinta de todo o resto. As seções numeradas abaixo registram
 SINTOMAS medidos no banco gerado ("contei 30 $ref errados", "notifyMOIChanges
@@ -319,10 +425,9 @@ um dos quatro lugares obriga rever os outros três no mesmo passo.
     with_structured_output(SectionRules) -> RawRule -> OpenAPIMapping, então essas
     descrições chegam AO MODELO junto do prompt correto, puxando-o para a forma
     que a validação depois recusa.
-    DIVERGE INDIRETAMENTE: mais ciclos de correção, mais force-include de inválidas
+    DIVERGIA INDIRETAMENTE: mais ciclos de correção, mais force-include de inválidas
     — candidato a causa do §2.1 (inválidas subiram 5%->11%).
-    A FAZER: trocar os exemplos pelos do contrato atual (object 'paths.<path>' /
-    'components/schemas/<Name>'; field 'properties.<n>' / método / status code).
+    CONSERTADO (b55e0bb): exemplos trocados pelos do contrato. §2.1 em 02/nov: 1%.
 
   CC.2  request_body/response — rules_check NÃO valida o openapi_object.
     O ramo 'response' só checa o openapi_FIELD (status code); o 'request_body' só
@@ -332,8 +437,8 @@ um dos quatro lugares obriga rever os outros três no mesmo passo.
     item), o gerador DESCARTA EM SILÊNCIO uma response/request_body cujo object
     não tem método — não acha a operação. Regra perdida sem aviso.
     Mesmo buraco já fechado para query_parameter (§3.22), ainda aberto aqui.
-    A FAZER: exigir no object 'paths.<path>.<method>.responses' /
-    '...<method>.requestBody'. O Extractor já ensina; falta a rede determinística.
+    CONSERTADO (0dea7c7): object exige 'paths.<path>.<method>.responses' /
+    '...<method>.requestBody'. Em 02/nov todas as respostas e corpos têm método.
 
   CC.3  request_body — o Validator trata media types diferentes como DUPLICATA.
     prompts/validator_prompts.py, regra de duplicata: "request_body / parameter:
@@ -343,7 +448,8 @@ um dos quatro lugares obriga rever os outros três no mesmo passo.
     tipo (media type vive no VALUE, não no field).
     DIVERGE O RESULTADO: se o 2o media type for descartado, o dado some do banco.
     Candidato a CAUSA do §3.19 (PATCH perdeu 'application/json-patch+json': YAML
-    tem 4, banco tem 3). Resolver JUNTO com CC.4 (ver "identidade por tipo").
+    tem 4, banco tem 3). CONSERTADO com CC.4 (b0ac2e5). Efeito nos media types sem medição:
+    os corpos do PATCH sumiram por N.6.
 
   CC.4  builder — a identidade da dedup difere da identidade da regra.
     nodes/builder.py _canonical_rule_key inclui o openapi_VALUE em TODOS os tipos.
@@ -357,6 +463,7 @@ um dos quatro lugares obriga rever os outros três no mesmo passo.
       request_body                   -> value (media type) ENTRA na chave
       enum/required/callback coleção -> value NÃO entra (dedup por object+field)
     Liga a §3.24 (callback duplicado) e §3.27 (granularidade de enum).
+    CONSERTADO (b0ac2e5). Em 02/nov: 0 duplicatas nas duas MnS.
 
   CC.5  planner — o prompt fala em "seven types", sem callback.
     prompts/planner_prompts.py: "exactly these seven types", não lista callback e
@@ -364,46 +471,53 @@ um dos quatro lugares obriga rever os outros três no mesmo passo.
     omitir callback pode fazer seções de notificação não serem marcadas para
     extração de callback. (extractor.py e rule_bank_flow.py também dizem 7, mas
     ali é só docstring, sem efeito no modelo.)
-    DIVERGE: callback não planejado -> não extraído -> ausente no YAML.
-    A FAZER: listar os OITO tipos no prompt do Planner, incluindo callback.
+    DIVERGIA: callback não planejado -> não extraído -> ausente no YAML.
+    CONSERTADO (c49030d; definição única depois). Em 02/nov: 5 de 5 callbacks.
 
   CC.6  schema_property — rules_check aceita openapi_field ANINHADO.
     Testa field.startswith("properties."), então
     "properties.attributeListValueChanges.description" PASSA — caminho profundo,
     não uma propriedade. MEDIDO: 4 regras nesse endereço no banco i20. O prompt e
     a extração só usam "properties.<nome>" (um segmento).
-    DIVERGE: o gerador não monta field profundo; vira ruído ou é descartado.
-    A FAZER: exigir EXATAMENTE um segmento após "properties." (sem outro ponto).
+    DIVERGIA: o gerador não monta field profundo; vira ruído ou é descartado.
+    CONSERTADO (d60ed59). Em 02/nov: nenhum .description; só properties.<x>.items (N.12).
 
 
 =============================================================================
 QUADRO GERAL — onde o pipeline está
 =============================================================================
 
-ProvMnS, 122 regras:
-  cobertura posicional contra o YAML : 91 de 106 alvos (86%)
-  fidelidade de valor onde medível   : 28 de 37       (76%)
-  inválidas incluídas à força        : 14 de 122      (11%)
-  $ref que deveria ser externo e saiu interno: 30 ocorrências (25% das regras)
+ProvMnS, 95 regras (02/nov):
+  cobertura contra o YAML        : 76 de 113 alvos (67,3%)
+  fidelidade de valor            : 52 de 67        (77,6%)
+  inválidas incluídas à força    : 1 de 95         (1%)
+  $ref externo que perdeu o arquivo: 0 (15/set: 5 pelo instrumento; 30 pela conta de 20/set)
 
-PerfMnS, 18 regras: 15 corretas, 1 espúria, 2 regredidas.
+PerfMnS, 17 regras (28/out): 17 OK. Diferenças: 4XX/5XX x default e o required.
 
-A INVERSÃO DO DIAGNÓSTICO (20/set/2026). O documento legado afirmava que a
-camada de PATHS era a fraca e a de SCHEMAS estava "pronta". Inverteu:
+Hoje a maior fonte de defeito é a perda de regras retidas na emissão (N.6), não o $ref
+externo nem o path.
+
+Os números de 20/set (86%, 76%, 106 alvos) vinham de uma conta própria; os do
+openapi_analysis para o mesmo banco são 71,7% e 73,6%, com 113 alvos.
+
+O DIAGNÓSTICO DE 20/set/2026 (histórico). O documento legado afirmava que a camada de
+PATHS era a fraca e a de SCHEMAS estava "pronta". Inverteu:
 
   paths   : URI literal 18/40 -> 0/60 | param inexistente 3 -> 0 | DELETE 5 -> 0
             callbacks 0 -> 6 (a "maior lacuna" do legado, §3.1, existe agora)
   schemas : 30 $ref externos errados, que o legado não media
 
-Hoje a maior fonte de defeito é o $ref externo (§3.6/§3.23), não o path.
-
 
 =============================================================================
-1. ABERTO — REGRESSÕES (defeito que um conserto nosso introduziu)
+1. REGRESSÕES (defeito que um conserto nosso introduziu) — estado em cada item
 =============================================================================
 
 3.23 O $ref EXTERNO REGREDIU COM A SEPARAÇÃO TIPO x CONTEXTO (20/set/2026)
-O DEFEITO DE MAIOR IMPACTO ABERTO. 30 ocorrências, ~25% das 122 regras.
+ESTADO: RESOLVIDO, confirmado no run de 02/nov (0 perderam o arquivo; 20 referências com
+TS28623_ComDefs.yaml). Consertos: CHECK 4 (6d398a4), cascata (4c8a35a), emissão das
+retidas (306bf6c). Resta N.7. O que segue é o diagnóstico da época.
+Era o defeito de maior impacto. 30 ocorrências, ~25% das 122 regras.
 
   probe de 15/set (§3.15) : externo 10, interno 0   -> "§3.6 resolvido"
   run i20 completo        : externo  9, interno 48
@@ -479,8 +593,10 @@ SOLUÇÃO DESENHADA (4º check estrutural na Fase 1) — pré-requisito do defer
   a spec, dispara a busca. Preferir (i) — mais simples e já cabe no fluxo.
 
 
-3.24 DUPLICATA DE CALLBACK AINDA PRESENTE (20/set/2026)
-  callbacks no banco i20: notifyMOICreation 1, notifyMOIDeletion 1,
+3.24 DUPLICATA DE CALLBACK (20/set/2026)
+ESTADO: RESOLVIDO no sintoma, run de 02/nov: 5 callbacks, nenhum repetido. O A FAZER abaixo
+(Builder não force-incluir regra marcada "Duplicate") NÃO foi feito: pode voltar.
+  callbacks no banco i20 de 15/set: notifyMOICreation 1, notifyMOIDeletion 1,
     notifyMOIAttributeValueChanges 1, notifyEvent 1, notifyMOIChanges 2  <- 2x
 
 O §3.9 do legado registrou essa duplicata como regressão do próprio conserto de
@@ -498,6 +614,8 @@ marcado) de defeito de EXISTÊNCIA (duplicata: nunca entra).
 
 
 3.25 PerfMnS — CALLBACK ESPÚRIO ONDE NÃO HÁ CALLBACK (15/set/2026)
+ESTADO: RESOLVIDO, confirmado no run PerfMnS de 28/out: nenhum callback. Conserto: definição
+única dos tipos de regra (R.6).
 O conserto de âncora do ProvMnS vazou para uma MnS que não usa callbacks.
 
   gerado : callback paths./notificationSink.post.callbacks.notifyThresholdCrossing
@@ -528,6 +646,8 @@ genérica do OpenAPI sobreponha a convenção 3GPP na revisão.
 
 
 3.26 PerfMnS — RESPOSTAS 4XX/5XX PERDERAM O $ref EXTERNO (15/set/2026)
+ESTADO: RESOLVIDO, confirmado no run PerfMnS de 28/out: 4XX e 5XX com
+TS28623_ComDefs.yaml#/components/schemas/ErrorResponse.
   4XX  ago/2026: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
        set/2026: "Error-Response body"        <- prosa, sem $ref
   5XX  idem
@@ -538,11 +658,14 @@ de 4 para 2 — eu havia relatado essa queda como "não é regressão"; ERA.
 
 
 =============================================================================
-2. ABERTO — MAPEAMENTO
+2. MAPEAMENTO — estado em cada item
 =============================================================================
 
 3.22 PARÂMETRO DE OPERAÇÃO ENDEREÇADO NO PATH (20/set/2026)
-MAIOR IMPACTO MEDIDO DO LADO DO GERADOR: 18 folhas de contrato perdidas, de 28
+ESTADO: RESOLVIDO (0cd5be3; o caso (b) não era defeito), confirmado no run de 02/nov:
+nenhum query param no nível do path; attributes e fields em .get, iguais ao oficial. Os outros 3
+do GET sumiram por outra causa (N.6).
+Era o maior impacto medido do lado do gerador: 18 folhas de contrato perdidas, de 28
 perdidas na execução.
 
 NÃO É O §1.1 (aquele era QUAL path, e está consertado). Este é o NÍVEL: o path
@@ -606,6 +729,8 @@ que já está errado. Segundo caso do padrão "conserto revela defeito atrás de
 
 
 3.27 DUAS REGRAS DISPUTANDO O MESMO ENDEREÇO NÃO SÃO DETECTADAS (15/set/2026)
+ESTADO: RESOLVIDO (CC.3+CC.4, b0ac2e5), confirmado: 0 duplicatas no ProvMnS de 02/nov e no
+PerfMnS de 28/out; enums em uma regra só.
 Descoberto no PerfMnS de agosto: DUAS regras para PerfMetricDirection::enum,
 mesmo object E mesmo field, uma com value=[UP] e outra com [DOWN]. Ambas
 passaram (score 1.0 e 0.98). Aplicando o banco literalmente, a segunda
@@ -621,28 +746,29 @@ A granularidade é decidida pelo DESTINO, não pela fonte. No texto 3GPP, UP e
 DOWN são duas linhas de tabela com descrições próprias — o Extractor leu certo
 (source_name=UP / =DOWN). O erro foi de mapeamento.
 
-A FAZER: recusar duas regras com a mesma tripla (rule_type, openapi_object,
-openapi_field) quando o campo for de valor-coleção. Nada em rules_check.py faz
-isso; a checagem de duplicata que existe compara o CONCEITO da notificação
-(derrubou o 6º callback do ProvMnS), não o par objeto+campo.
+A identidade por tipo de regra (CC.4) passou a tratar a tripla no Builder.
 
 
 =============================================================================
-3. ABERTO — REGRAS QUE NÃO DEVERIAM ESTAR
+3. REGRAS QUE NÃO DEVERIAM ESTAR — estado em cada item
 =============================================================================
 
-2.2 EXEMPLO DO TEXTO VIROU NORMA — response 400 (medido 20/set: ainda 1)
+2.2 EXEMPLO DO TEXTO VIROU NORMA — response 400 (medido 02/nov: ainda 1)
+ESTADO: ABERTO. PATCH 400 na 152; a revisão final o aprovou (score 0,92) e descartou a
+cópia da 156. A spec diz "such as 400 Bad Request" (L5195-5198).
 O YAML nunca usa código de erro específico, só `default`. O texto de origem diz
 "such as HTTP 400" e isso virou regra normativa. Persiste do banco de 97 ao i20.
 
-2.1 INVÁLIDAS INCLUÍDAS À FORÇA — PIOROU (medido 20/set)
+2.1 INVÁLIDAS INCLUÍDAS À FORÇA — RESOLVIDO (medido 02/nov)
   banco 97 : 5 de 97   (5%)
-  banco i20: 14 de 122 (11%)
-O mecanismo funciona (o Validator marca), mas o Builder inclui por esgotamento
-de MAX_ITERATIONS. Com mais seções emitindo, mais força-inclusão. Ver §3.24 para
-o subcaso que nunca deveria entrar (duplicata).
+  banco i20 15/set: 14 de 122 (11%)
+  banco i20 02/nov: 1 de 95 (1%): NotifyMoiDeletion.allOf (N.13)
+O mecanismo funciona (o Validator marca), e o Builder inclui por esgotamento de
+MAX_ITERATIONS. Ver §3.24 para o subcaso que nunca deveria entrar (duplicata).
 
-1.2 PUT RESPONSES ESPALHADOS — PIOROU (medido 20/set)
+1.2 PUT RESPONSES ESPALHADOS (medido 20/set; SEM MEDIÇÃO em 02/nov)
+ESTADO: não dá para concluir. Em 02/nov só restam 201 (184) e 204 (172), porque as outras
+respostas do PUT sumiram por N.6. Medir de novo depois de N.6.
   banco 97 : 2 seções (335, 355), 6 responses
   banco i20: 3 seções (148, 172, 182), 20 responses
              códigos: 204 6x, 4XX 6x, 5XX 5x, 200, 201, default
@@ -654,36 +780,48 @@ do §3.27 pegaria boa parte disto.
 
 
 =============================================================================
-4. ABERTO — LACUNAS (regra que falta)
+4. LACUNAS (regra que falta) — estado em cada item
 =============================================================================
 
-3.19 AS 15 AUSENTES de 106 alvos (medido 15/set) — 14% do YAML não coberto
-  request_body 3 -> media types do PATCH. MEDIDO 20/set: o YAML tem 4
-    (application/merge-patch+json, application/3gpp-merge-patch+json,
-     application/json-patch+json, application/3gpp-json-patch+json);
-    o banco tem 3, falta application/json-patch+json.        [era §3.2]
-  response     2 -> 200 e 204 do PATCH. MEDIDO 20/set: o YAML tem 200, 204,
-    default; o banco emitiu 400, 4XX, 5XX. Nenhum dos dois de sucesso. [era §3.3]
+3.19 AS AUSENTES: 37 de 113 alvos em 02/nov (32 em 15/set, pelo instrumento)
+AS 37 DE 02/nov:
+  10 N.6, que têm endereço no oficial: scope, filter, dataNodeSelector (GET), GET 200, PUT
+     requestBody, PUT 200, 4 corpos do PATCH
+  9  default: 5 callback + PUT, GET, DELETE, PATCH. Convenção 4XX/5XX, não defeito (mas parte
+     dos 4XX/5XX correspondentes sumiu por N.6)
+  6  items: forma (N.12). CorrelatedNotification.properties.notificationIds: idem.
+  5  NotifyEvent (N.10)
+  2  Resource oneOf, anyOf (§3.10) + 1 Resource items
+  2  200 e 204 do PATCH
+  1  yang-data+json do callback notifyMOIChanges
+  (10+9+6+1+5+3+2+1 = 37)
+
+ITENS DE 20/set, COM O ESTADO ATUAL:
+  request_body 3 -> media types do PATCH. SEM MEDIÇÃO (N.6). A spec escreve o último como
+    application/vnd.3gpp.json-patch+json em L5192 e application/3gpp-json-patch+json em L5829.
+    Em 20/set: YAML com 4 (application/merge-patch+json, application/3gpp-merge-patch+json,
+    application/json-patch+json, application/3gpp-json-patch+json); banco com 3. [era §3.2]
+  response     2 -> 200 e 204 do PATCH. ABERTO, LACUNA DA FONTE, A DECIDIR: a tabela da
+    cláusula só traz ErrorResponse 4xx/5xx (L5833), e 12.1.1.1.4.2 só o exemplo do 400. O
+    corpo da 28.532 não os dá nos trechos conferidos. [era §3.3]
   callback     1 -> application/yang-data+json do notifyMOIChanges.
     MEDIDO 20/set: o YAML dá DOIS media types a esse callback
     (application/json + application/yang-data+json) e só a ele; os outros
     quatro têm um. LACUNA DA FONTE, não nossa: o texto da spec não distingue.
                                                               [era §3.11]
-  schema       9 -> todas vivem DENTRO de oneOf/allOf, não no nível raiz:
-    Resource: additionalProperties, oneOf, anyOf
-    NotifyMoiCreation: additionalText, attributeList, sourceIndicator,
-                       correlatedNotifications
-    NotifyEvent: required, allOf
-    NÃO INVESTIGADO: se o Extractor não as emite ou as emite com outro
-    object/field. É a maior lacuna isolada.
+  schema       -> Resource: additionalProperties RESOLVIDO no endereço (forma diferente);
+                  oneOf, anyOf ABERTOS (§3.10).
+                  NotifyMoiCreation: RESOLVIDO em 02/nov, as 4 propriedades voltaram.
+                  NotifyEvent: required, allOf ABERTOS, causa em N.10.
 
-3.4 MEDIA TYPES DO GET 200 (medido 20/set — confirmado aberto)
+3.4 MEDIA TYPES DO GET 200 (medido 20/set; SEM MEDIÇÃO em 02/nov)
+ESTADO: a regra do GET 200 foi gerada, retida e perdida na 184 (N.6). Medir depois de N.6.
   YAML: application/json, application/vnd.3gpp.object-tree-hierarchical+json,
         application/vnd.3gpp.object-tree-flat+json
   banco: uma regra de response 200 com value "Resource or array(Resource)" —
          nenhum media type.
 
-3.5 style/explode DOS QUERY PARAMETERS (aberto, menor)
+3.5 style/explode DOS QUERY PARAMETERS (aberto, menor; em 02/nov o valor segue só o tipo)
 style: form e explode: true/false estão no YAML para os 4 query params do GET.
 As regras trazem nome e tipo, não esses atributos. Pode estar fora do escopo
 intencional do rules bank — decidir antes de tratar como defeito.
@@ -706,10 +844,10 @@ produziria aquele anyOf.
 
 
 =============================================================================
-5. ABERTO — INSTRUMENTAÇÃO E MEDIÇÃO
+5. INSTRUMENTAÇÃO E MEDIÇÃO — estado em cada item
 =============================================================================
 
-3.20 FALTA O TEMPO DE EXECUÇÃO (medido 20/set — confirmado aberto)
+3.20 FALTA O TEMPO DE EXECUÇÃO (medido 02/nov — ainda aberto; o tempo vem do log)
   usage tem: llm_calls, prompt_tokens, completion_tokens, total_tokens,
              reasoning_tokens, cached_prompt_tokens, cost_usd
   falta    : tempo da corrida
@@ -721,6 +859,7 @@ Builder lê o dicionário inteiro. Tempo por nó, se for barato: o Reflector e o
 Validator chamam o modelo uma vez por regra e são os gargalos prováveis.
 
 3.19b A COBERTURA DE 86% MEDE ENDEREÇO, NÃO VALOR (verificado 15/set)
+ESTADO: SUBSTITUÍDO. O openapi_analysis separa endereço e valor. Não usar mais os 86%.
 A função de matching compara só (rule_type, openapi_object, openapi_field). NÃO
 lê openapi_value. Logo as referências quebradas do §3.23 estão DENTRO das 91
 "cobertas", não entre as 15 ausentes.
@@ -731,6 +870,8 @@ lê openapi_value. Logo as referências quebradas do §3.23 estão DENTRO das 91
 A FAZER: estender a comparação de valor a elas para fechar o número.
 
 3.19c EXTRAS E INVÁLIDAS TÊM ERRO DE MEDIÇÃO (verificado 15/set)
+ESTADO: SUBSTITUÍDO. O openapi_analysis conta extras e duplicatas. Limite novo: um required
+com lixo (Resource, N.8) não aparece como diferente.
   extras 15 | inválidas 14 | extra E inválida 9 | extra mas válida 6 |
   inválida mas casa com o YAML 5
 Das 6 "extras mas válidas", TRÊS existem no YAML (Scope.required,
@@ -740,11 +881,9 @@ extrator de alvos. E as 5 "inválidas que casam" são o inverso: regras corretas
 marcadas como falha, não investigadas.
 A FAZER: conferir as 6 item a item ANTES de usar 15/12% em qualquer afirmação.
 
-3.28 SEÇÕES QUE ESGOTAM TENTATIVAS, EM BLOCO CONTÍGUO (aberto)
-11 seções esgotaram as 3 tentativas: 147, 148, 149, 152, 160, 162, 166, 172,
-175, 189, 192. A quase-contiguidade sugere causa comum, não coincidência.
-NÃO INVESTIGADO. Ver §3.22: as duas seções daquele defeito (147, 149) estão
-nesta lista.
+3.28 SEÇÕES QUE ESGOTAM TENTATIVAS (aberto; melhorou)
+15/set: 11 seções esgotaram as 3 tentativas: 147, 148, 149, 152, 160, 162, 166, 172,
+175, 189, 192. 02/nov: 4 seções: 160, 161, 189, 191 (ver N.13 e N.14). Causa não investigada.
 
 LIÇÃO DE INSTRUMENTO — TERCEIRA VEZ (registrar e não repetir)
   1. "31 refs externos" era contagem no LOG INTEIRO (queries de RAG e traços de
@@ -761,9 +900,14 @@ LIÇÃO DE INSTRUMENTO — TERCEIRA VEZ (registrar e não repetir)
 
 
 =============================================================================
-6. FECHADOS — medidos em 20/set/2026, não reabrir sem nova medição
+6. FECHADOS — não reabrir sem nova medição
 =============================================================================
-Detalhe e raciocínio no legado, mesma numeração.
+Fechados em 28/out e 02/nov/2026 (detalhe nos itens acima):
+  §3.23/§3.26 $ref externo | §3.22 nível do parâmetro | §3.24 callback duplicado |
+  §3.25/R.6 callback espúrio | §3.27 endereços disputados | §2.1 force-include |
+  CC.1-CC.6 | N.1, N.2, N.4 | R.1-R.5 | campos herdados retidos | faltante fantasma da 242
+
+Fechados em 20/set/2026. Detalhe e raciocínio no legado, mesma numeração.
 
   §1.1  fragmentação de path        18/40 com URI literal -> 0/60
   §1.3  DELETE no path errado        5 de 5 -> 0 de 6
