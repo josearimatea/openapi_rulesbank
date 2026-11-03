@@ -277,7 +277,7 @@ def in_held_review(state: dict) -> bool:
     section settled, get one last pass at the end of the plan: the Builder appends
     one entry per section that held them, flagged "held_review". There the
     Extractor hands over the held rules instead of extracting the section again,
-    and the judges skip the missing-rule checks — only the held rules are judged.
+    and the Reflector and Validator skip the missing-rule checks — only the held rules are judged.
     """
     plan = (state.get("extraction_plan", {}) or {}).get("sections_to_extract", []) or []
     idx = state.get("current_section_idx", 0) or 0

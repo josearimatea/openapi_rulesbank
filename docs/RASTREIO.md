@@ -606,7 +606,7 @@ motivo, nenhuma resposta inválida. Os sinais por padrão ficaram desligados: me
 sem, a diferença foi de uma seção de borda por MnS, dentro da variação, sem ganho que
 compensasse o risco de falso positivo.
 
-**Regras retidas, campo herdado e o que os juízes enxergam (28–29/out).** O run completo
+**Regras retidas, campo herdado e o que Reflector e Validator enxergam (28–29/out).** O run completo
 da PerfMnS de 28/out 20:06 deu 18 regras, uma XX: `properties.notificationType` de
 NotifyThresholdCrossing, retida na 255 e nunca resolvida. O campo é herdado — vem do
 NotificationHeader pelo `allOf`, e no YAML oficial NotifyThresholdCrossing não tem essa
@@ -641,10 +641,10 @@ final não precisou rodar — só foi exercitada numa simulação sem LLM.
 Nesse run a 242 usou as 3 tentativas por uma regra "faltante" que nunca apareceu. Uma
 sonda só da 242 (tests/investigation/perfmns/test_missing_rules_perfmns.py) mostrou o
 texto: era a própria regra validada — o Reflector disse que ela "identifica o método POST
-mas não o path". As listas de regras com que os juízes comparam iam resumidas: na
+mas não o path". As listas de regras com que Reflector e Validator comparam iam resumidas: na
 checagem de faltantes do Reflector, tipo, nome e `rule_text` cortado em 80 caracteres,
 sem o mapping; no Validator, sem o `openapi_object`, que é onde está o path. Quando o
-path caía depois do corte, o juiz via um POST sem path. Toda lista de regras que um juiz
+path caía depois do corte, o agente via um POST sem path. Toda lista de regras que um deles
 lê passou a ir inteira (utils/parsers.format_rule), assim como os motivos de descarte e
 as instruções de correção, que também eram cortados. Sonda da 242: antes 1 em 3 com a
 faltante fantasma, depois 5 em 5 de primeira.

@@ -812,14 +812,14 @@ def _review_held_rules(
 ) -> dict:
     """The final review of the rules a section held and no section settled.
 
-    First attempt: no extraction call. The held rules go to the judges as written —
+    First attempt: no extraction call. The held rules go to the Reflector and Validator as written —
     each $ref completed when the type got settled after all — and are marked as
-    taken by the review. The verdict gets "held_review" and no held types, so the
-    judges review them once, never send them back to be held, and discard one only
+    taken by the review. The verdict gets "held_review" and no held types, so they
+    review them once, never send them back to be held, and discard one only
     when it must not exist.
     Later attempts: the Extractor rewrites the rules the Validator asked to correct,
     with the section's text and the stored verdict. Nothing is held any more —
-    whatever it writes goes to the judges.
+    whatever it writes goes to the Reflector and Validator.
     """
     section_id    = plan_section["section_id"]
     section_title = plan_section["title"]
@@ -1136,7 +1136,7 @@ def extractor_node(state: RuleBankState) -> dict:
     if completed_held:
         logger.info(f"[held {section_id}] emitted here: {completed_held}")
     # The ones emitted on an earlier attempt of this section stay known on every
-    # retry: they exist, and the Extractor and the judges must keep being told so.
+    # retry: they exist, and the Extractor and the Reflector and Validator must keep being told so.
     if section_iteration_count > 0:
         completed_held = ((state.get("section_analysis_by_id", {}) or {})
                           .get(section_id, {}) or {}).get("completed_held_rules", []) \
@@ -1231,7 +1231,7 @@ def extractor_node(state: RuleBankState) -> dict:
 
     # A rule the Extractor wrote that repeats a held rule the code emitted in this
     # section (same type, object, field) is a copy, and only the code knows which
-    # one is its own — so the copy is dropped here, not left to the judges. The
+    # one is its own — so the copy is dropped here, not left to the Reflector and Validator. The
     # exception is the Extractor's answer to a correction of that very rule.
     def _slot(r: dict) -> tuple:
         m = r.get("openapi_mapping") or {}

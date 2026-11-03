@@ -69,7 +69,7 @@ def format_section_verdict(verdict: dict | None) -> str:
     # What this clause maps, and where its callbacks hang. Both were DECIDED in
     # the pre-analysis, from the sibling clauses this section cannot see: the
     # section's own text names the delivery method and never the owning
-    # operation. A judge given only the section content therefore reads a correct
+    # operation. A reviewer (Reflector or Validator) given only the section content therefore reads a correct
     # anchor as wrong and "corrects" it to the method the text does mention.
     op, path, method = (verdict.get("maps_operation", ""),
                         verdict.get("maps_path", ""),
@@ -194,7 +194,7 @@ def build_sibling_summary(
     Reflector and the Validator. The titles are the ONLY place a canonical name
     appears in full — "12.1.1.2.4 Notification notifyMOIAttributeValueChanges" —
     while a section's own data-type table may spell the same notification
-    differently. A judge without this list can check that a name has the right
+    differently. A reviewer without this list can check that a name has the right
     SHAPE but not that it is the right NAME, and will accept whatever spelling the
     section's table happens to carry.
     """
@@ -241,11 +241,11 @@ def discards_for_section(validation_errors: list[dict], section_id: str) -> list
 
 
 def format_rule(rule: dict) -> str:
-    """One rule as a judge must see it whenever it compares against it: whole.
+    """One rule as the Reflector and Validator must see it whenever it compares against it: whole.
 
-    Every list of rules a judge reads — the section's other rules, the ones already
+    Every list of rules they read — the section's other rules, the ones already
     validated, the discarded and the corrected — goes through here. A summary cut
-    to a few words, or one without the object, hides where the rule points: a judge
+    to a few words, or one without the object, hides where the rule points: a reviewer
     shown "POST" without its path took an existing path operation for a missing one.
     """
     m = rule.get("openapi_mapping", {}) or {}

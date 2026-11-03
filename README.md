@@ -227,7 +227,7 @@ Two distinct per-section feedback channels separate **analysis** (Reflector) fro
 
 The Reflector reasons; the Validator decides. The Extractor only acts on what the Validator says.
 
-Every list of rules a judge compares against — the section's other rules, the ones already validated, the discarded and the ones under correction — is rendered whole by one formatter (`utils/parsers.format_rule`): type, source name, full `rule_text`, object, field, value and references, and the full reason or instruction. Summaries cut to a few words, or without the object, made a judge take an existing path operation for a missing one.
+Every list of rules the Reflector or Validator compares against — the section's other rules, the ones already validated, the discarded and the ones under correction — is rendered whole by one formatter (`utils/parsers.format_rule`): type, source name, full `rule_text`, object, field, value and references, and the full reason or instruction. Summaries cut to a few words, or without the object, made the agent take an existing path operation for a missing one.
 
 ---
 
