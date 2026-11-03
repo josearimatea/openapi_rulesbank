@@ -245,7 +245,7 @@ def reflector_node(state: RuleBankState) -> dict:
 
         logger.debug(
             f"Reflecting rule {i + 1}/{len(raw_rules)} "
-            f"[{section_id}]: {rule.get('rule_text', '')[:60]}"
+            f"[{section_id}]: {rule.get('rule_text', '')}"
         )
 
         result: ReflectionResult = chain.invoke({
@@ -295,7 +295,8 @@ def reflector_node(state: RuleBankState) -> dict:
             f"  → score={result.reflector_score:.2f}  "
             f"flagged={result.reflection_flagged}  "
             f"split={bool(result.split_suggestion)}  "
-            f"discard={result.discard_suggestion}"
+            f"discard={result.discard_suggestion}\n"
+            f"    reasoning: {result.reflection_reasoning}"
         )
 
     flagged_count = sum(1 for r in reflected_rules if r["reflection_flagged"])

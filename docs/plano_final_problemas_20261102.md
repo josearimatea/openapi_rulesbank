@@ -5,7 +5,7 @@ Criado em 02/nov/2026, depois de reler `plano_regra_adiada.md` e
 problema está em `problems/Problems_ProvMnS.txt`. O material do run está em
 `run_provmns_20261102/`.
 
-**Nada deste plano foi aplicado.** Cada fase é descrita ao usuário antes de mudar código.
+Cada fase é descrita ao usuário antes de mudar código.
 
 ## Ponto de partida
 
@@ -50,8 +50,10 @@ A cobertura caiu por N.6, que também impede medir seis outros itens. Por isso e
 
 ## Fase 0 — o log mostra o motivo inteiro (N.16)
 
-- Logar por inteiro o motivo do Validator e o raciocínio do Reflector, por regra.
-- Guardar as regras reprovadas em arquivo à parte, com o motivo, sem entrar no banco.
+**Aplicada no código em 03/nov; falta a medida na sonda.**
+
+- Com `LOG_LEVEL=DEBUG`, logar por inteiro o motivo do Validator e o raciocínio do Reflector.
+- Guardar as regras reprovadas em arquivo à parte, no relatório de diagnóstico, sem entrar no banco.
 - Só observação, sem mudar comportamento.
 
 **Medida:** numa sonda, cada reprovação aparece inteira.

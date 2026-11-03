@@ -189,7 +189,7 @@ Called once per section. Writes (or overwrites) the rules bank JSON file with **
 2. Compute summary (`rules_by_type`, `rules_by_section`).
 3. Validate output against `schemas.output.RulesBank` (Pydantic) and write to `data/outputs/rules_bank/rules_bank_<doc>_<scope>_<timestamp>.json` (`scope` = `full` or `partial`).
 4. Advance `current_section_idx` by 1, reset `section_iteration_count`, clear `validation_errors`, `section_reflection`, and `validator_section_reflection` for the next section.
-5. On the **last** section, save the diagnostic report to `data/outputs/diagnostic/` if `DIAGNOSTIC_MODE=True`.
+5. After each section, rewrite the diagnostic report in `data/outputs/diagnostic/` when `LOG_LEVEL=DEBUG` (`DIAGNOSTIC_MODE`): one file per run, with every rule whole and what the Reflector and the Validator said about it, rejected rules included.
 6. **Final review of held rules.** A rule whose `$ref` type has no stated origin is held (`deferred_rules`) and emitted by the section that settles the type. When the plan ends and some held rules were never settled, the Builder appends one plan entry per section that held them, flagged `held_review`, and the graph goes on as for any section. The Extractor hands the held rules over without an extraction call; the Reflector and Validator judge them once, with the holding section's verdict and a note that they are not held again (the missing-rule checks are skipped — only those rules are under review). A correction goes back to the Extractor until the last attempt, and a rule still wrong then is force-included as not validated. A discard leaves the bank and is recorded in `metadata.held_rules_discarded` with the Validator's reason. A held rule the review never reached is still emitted as not validated, so none disappears.
 
 Output JSON: `metadata` (provenance, model, counts, section accounting), `summary` (rules_by_type, rules_by_section, error counts), `rules` (list of full `RuleOutput` dicts including `validation_passed`).
@@ -246,7 +246,7 @@ openapi_rulesbank/
 │   │   └── auxiliary/             # Optional auxiliary documents
 │   ├── outputs/
 │   │   ├── rules_bank/            # Generated rules bank JSON files
-│   │   └── diagnostic/            # Per-iteration diagnostic reports (DIAGNOSTIC_MODE=True)
+│   │   └── diagnostic/            # Per-iteration diagnostic reports (LOG_LEVEL=DEBUG)
 │   └── references/
 │       └── openapi_reference/     # Local snapshot of the OAI OpenAPI specification
 │

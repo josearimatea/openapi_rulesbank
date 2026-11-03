@@ -3,27 +3,45 @@
 """
 Diagnostic collector for pipeline inspection.
 
-Activated by DIAGNOSTIC_MODE=True in config/settings.py.
+Activated by LOG_LEVEL=DEBUG (DIAGNOSTIC_MODE in config/settings.py).
 Saves a detailed JSON report of every iteration alongside the rules bank output.
 
 The report shows, for each iteration:
   - Counts: total reflected, validated, errors, error_rate
-  - Per-rule breakdown: reflector signals + validator outcome
+  - Per-rule breakdown: the whole rule, the Reflector's signals and the Validator's
+    outcome. Nothing is cut: a rejected rule exists only here.
   - Section-level missing-rules feedback
 
 Usage:
   - DiagnosticCollector is instantiated as a module-level singleton in
     validator_node (once per process, only when DIAGNOSTIC_MODE=True).
   - record_iteration() is called at the end of each validator_node run.
-  - save() is called by builder_node to write the final report to disk.
+  - save() is called by builder_node after each section, always on the same file,
+    so a run that stops halfway keeps what it had.
 """
 
 import json
 import os
+from collections import Counter, defaultdict
 from datetime import datetime
 
 from openapi_rulesbank.config.paths import diagnostic_dir_for
 from openapi_rulesbank.config.settings import DIAGNOSTIC_MODE
+
+
+def _rule_identity(rule: dict) -> tuple:
+    """What tells one rule from another in a section: the whole rule. Fewer fields
+    would mix the media types of one request body, or copies with different texts."""
+    mapping = rule.get("openapi_mapping", {}) or {}
+    return (
+        rule.get("section_id", ""),
+        rule.get("rule_type", ""),
+        rule.get("source_name", ""),
+        rule.get("rule_text", ""),
+        mapping.get("openapi_object", ""),
+        mapping.get("openapi_field", ""),
+        str(mapping.get("openapi_value", "")),
+    )
 
 
 class DiagnosticCollector:
@@ -31,6 +49,7 @@ class DiagnosticCollector:
 
     def __init__(self):
         self.iterations: list[dict] = []
+        self.path: str = ""
 
     def record_iteration(
         self,
@@ -56,45 +75,39 @@ class DiagnosticCollector:
             validator_section_reflection : Validator final missing-rules decision (output to Extractor)
             error_rate                   : fraction of reflected_rules that failed
         """
-        # Build an error index keyed by (section_id, rule_type, source_name, openapi_field)
-        # to correctly distinguish rules with same type but different fields
-        # (e.g. response 200 vs response 4XX — same type/source but different field).
-        errors_by_key: dict[tuple, dict] = {}
+        # Identical copies of a rule can get different verdicts, so each key holds a
+        # list and each copy takes one entry.
+        errors_by_key: dict[tuple, list[dict]] = defaultdict(list)
         for err in validation_errors:
-            rule = err.get("rule", {})
-            key = (
-                err.get("section_id") or rule.get("section_id", ""),
-                rule.get("rule_type", ""),
-                rule.get("source_name", ""),
-                rule.get("openapi_mapping", {}).get("openapi_field", ""),
-            )
-            errors_by_key[key] = err
+            errors_by_key[_rule_identity(err.get("rule", {}))].append(err)
+        validated_count = Counter(_rule_identity(r) for r in validated_rules)
 
         rules_detail = []
         for rule in reflected_rules:
-            key = (
-                rule.get("section_id", ""),
-                rule.get("rule_type", ""),
-                rule.get("source_name", ""),
-                rule.get("openapi_mapping", {}).get("openapi_field", ""),
-            )
-            err = errors_by_key.get(key)
+            key = _rule_identity(rule)
+            err = errors_by_key[key].pop(0) if errors_by_key[key] else None
+            passed = err is None and validated_count[key] > 0
+            if passed:
+                validated_count[key] -= 1
             rules_detail.append({
-                "section_id":    rule.get("section_id"),
-                "rule_type":     rule.get("rule_type"),
-                "source_name":   rule.get("source_name"),
-                "openapi_field": rule.get("openapi_mapping", {}).get("openapi_field", ""),
-                "rule_text":     rule.get("rule_text", "")[:120],
+                "section_id":      rule.get("section_id"),
+                "rule_type":       rule.get("rule_type"),
+                "source_name":     rule.get("source_name"),
+                "openapi_mapping": rule.get("openapi_mapping", {}),
+                "rule_text":       rule.get("rule_text", ""),
                 "reflector": {
                     "score":              rule.get("reflector_score"),
                     "flagged":            rule.get("reflection_flagged"),
                     "reasoning":          rule.get("reflection_reasoning", ""),
-                    "rag_context":        rule.get("reflection_rag_context", "")[:200],
+                    "rag_context":        rule.get("reflection_rag_context", ""),
                     "split_suggestion":   rule.get("split_suggestion", ""),
                     "discard_suggestion": rule.get("discard_suggestion", False),
                 },
                 "validator": {
-                    "passed":      err is None,
+                    # Not passed and no error: the Validator skipped the rule (already
+                    # discarded, or already validated on an earlier attempt).
+                    "passed":      passed,
+                    "skipped":     err is None and not passed,
                     "error_type":  err.get("error_type")  if err else None,
                     "stage":       err.get("stage")        if err else None,
                     "instruction": err.get("instruction")  if err else None,
@@ -126,13 +139,14 @@ class DiagnosticCollector:
         Returns:
             Absolute path to the written JSON file.
         """
-        out_dir = diagnostic_dir_for(service_name)
-        os.makedirs(out_dir, exist_ok=True)
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        path = os.path.join(out_dir, f"diagnostic_{doc_stem}_{timestamp}.json")
-        with open(path, "w", encoding="utf-8") as f:
+        if not self.path:
+            out_dir = diagnostic_dir_for(service_name)
+            os.makedirs(out_dir, exist_ok=True)
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            self.path = os.path.join(out_dir, f"diagnostic_{doc_stem}_{timestamp}.json")
+        with open(self.path, "w", encoding="utf-8") as f:
             json.dump({"iterations": self.iterations}, f, ensure_ascii=False, indent=2)
-        return path
+        return self.path
 
 
 # ---------------------------------------------------------------------------

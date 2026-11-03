@@ -445,7 +445,7 @@ def validator_node(state: RuleBankState) -> dict:
 
         valid_dict, error_dict = _validate_structurally(rule)
         if error_dict:
-            logger.debug(f"  → FAIL (structural) [{section_id}]: {error_dict['instruction'][:80]}")
+            logger.debug(f"  → FAIL (structural) [{section_id}]: {error_dict['instruction']}")
             validation_errors.append(error_dict)
         else:
             structurally_valid.append(rule)
@@ -589,7 +589,7 @@ def validator_node(state: RuleBankState) -> dict:
 
             logger.debug(
                 f"  Validating rule {i + 1}/{len(section_rules)} [{section_id}]: "
-                f"{rule.get('rule_text', '')[:60]}"
+                f"{rule.get('rule_text', '')}"
             )
 
             # Rules already accepted in OTHER sections that resemble this one. The
@@ -644,7 +644,7 @@ def validator_node(state: RuleBankState) -> dict:
                 flag_note = " [flagged]" if rule.get("reflection_flagged") else ""
                 logger.debug(
                     f"    → FAIL ({error_dict['error_type']}){flag_note}: "
-                    f"{error_dict['instruction'][:80]}"
+                    f"{error_dict['instruction']}"
                 )
                 section_errors.append(error_dict)
                 validation_errors.append(error_dict)

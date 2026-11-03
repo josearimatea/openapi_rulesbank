@@ -239,8 +239,8 @@ TARGET_YAML = "ProvMnS"
 # below when injected into helper_context.
 LEGACY_YAML_MAX_CHARS = 8000
 
-# Diagnostic mode — when True, the Validator records per-iteration details
-# (reflected rules, validation errors, section feedback, error rate) and the
-# Builder writes a full JSON report to data/outputs/diagnostic/.
-# Set to False in production to avoid the overhead.
-DIAGNOSTIC_MODE = False
+# Diagnostic mode — on when LOG_LEVEL=DEBUG. The Validator records per-iteration
+# details (every rule whole, with what the Reflector and the Validator said about it,
+# rejected rules included) and the Builder writes them to a JSON report in
+# data/outputs/diagnostic/. A rejected rule is in no other file.
+DIAGNOSTIC_MODE = os.getenv("LOG_LEVEL", "INFO").strip().upper() == "DEBUG"

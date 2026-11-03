@@ -72,7 +72,8 @@ ABERTO:
   N.13 NotifyMoiDeletion.allOf: única XX; correção não convergiu em 3 tentativas.
   N.14 160 e 161 usam 3 tentativas para corrigir references e rule_text (§3.28).
   N.15 campo tratado como tipo: notificationRecipientAddress -> TS28622_ComDefs.yaml inventado.
-  N.16 o log não mostra o motivo inteiro do Validator nem o raciocínio do Reflector.
+  N.16 CONSERTADO no código (Fase 0), sem medição: motivo e raciocínio inteiros em DEBUG e relatório
+       em arquivo. Sem efeito sobre o run de 02/nov, que segue com o log cortado.
   N.17 correção abaixo do limite de 10% some: defeito geral, não só de retida (parte do N.6).
   N.18 PENDÊNCIAS DOS PLANOS ANTIGOS: _dedupe_rules; tipo definido em tabela; score-limite do
        fallback; origem nunca declarada x anexo. Plano: docs/plano_final_problemas_20261102.md.
@@ -148,9 +149,12 @@ NOVOS (02/nov/2026, run completo ProvMnS):
   N.15 CAMPO TRATADO COMO TIPO. A 180 tratou o campo notificationRecipientAddress como tipo, e o
        fallback por convenção inventou TS28622_ComDefs.yaml. Foi o único uso do fallback no run.
        O fallback não deveria valer para campo.
-  N.16 O LOG NÃO BASTA PARA CONFERIR REPROVAÇÕES. O motivo do Validator é cortado em 80
-       caracteres (validator.py:647), o raciocínio do Reflector não vai para o log e as regras
-       reprovadas não ficam no banco. Por isso os vereditos da 184 só podem ser lidos pela metade.
+  N.16 O LOG NÃO BASTAVA PARA CONFERIR REPROVAÇÕES. CONSERTADO NO CÓDIGO, A CONFIRMAR NA SONDA. No
+       run de 02/nov, o motivo do Validator era cortado em 80 caracteres, o raciocínio do Reflector
+       não ia para o log e as reprovadas não ficavam no banco, então os vereditos da 184 só podem
+       ser lidos pela metade. Agora, com LOG_LEVEL=DEBUG: log sem cortes e, por run,
+       data/outputs/diagnostic/<MnS>/diagnostic_<doc>_<hora>.json, com cada regra inteira e o
+       veredito. O modo de diagnóstico estava desligado e sua importação, quebrada.
   N.17 CORREÇÃO ABAIXO DO LIMITE SOME. conditions.py só tenta de novo acima de 10% de erro, e o
        Builder só faz force-include com as tentativas esgotadas (builder.py:199). Numa seção
        grande, a regra com correção pendente não volta nem entra. Vale para qualquer regra.

@@ -71,6 +71,7 @@ from openapi_rulesbank.tools.rag_tools import (
     drop_rules_collection,
     drop_target_spec_collection,
 )
+from openapi_rulesbank.utils.diagnostic import _diagnostic
 
 logger = get_logger(__name__)
 
@@ -407,15 +408,13 @@ def builder_node(state: RuleBankState) -> dict:
         f"({sections_done}/{len(plan_sections)} section(s) done)."
     )
 
-    # Save the diagnostic report only on the last section to produce a single file
-    # covering the full run. Saving after each section would create one file per section.
+    # The diagnostic report is rewritten after each section, always the same file, so
+    # a run that stops halfway keeps the rejected rules it had.
     is_last_section = (current_section_idx + 1) >= len(plan_sections)
-    if DIAGNOSTIC_MODE and is_last_section:
-        from utils.diagnostic import _diagnostic
-        if _diagnostic is not None:
-            doc_stem = os.path.splitext(os.path.basename(main_doc_path))[0]
-            diag_path = _diagnostic.save(doc_stem, state.get("target_yaml", "") or "")
-            logger.info(f"Diagnostic report saved to '{diag_path}'.")
+    if DIAGNOSTIC_MODE and _diagnostic is not None:
+        doc_stem = os.path.splitext(os.path.basename(main_doc_path))[0]
+        diag_path = _diagnostic.save(doc_stem, state.get("target_yaml", "") or "")
+        logger.debug(f"Diagnostic report saved to '{diag_path}'.")
 
     # Drop the temporary spec RAG collection once the run is done, so it does not
     # accumulate in Qdrant. Non-fatal — a leftover collection is harmless.
