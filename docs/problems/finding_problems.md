@@ -78,6 +78,58 @@ Depois desta sonda, ficou decidido não adiar mais a criação da regra: ela é 
 depois o agente só a completa. Plano: [plano_regra_pendente_completar.md](../plano_regra_pendente_completar.md).
 Isso substitui as opções A e B acima.
 
+## N.6 consertado — sonda e run de 07/nov/2026 com o fluxo novo
+
+**Rodadas.** Código da branch `feature/complete-pending-rules`: a regra com `$ref` pendente é criada e
+julgada na origem, e o código completa o `$ref` na seção que resolve o tipo
+([plano_regra_pendente_completar.md](../plano_regra_pendente_completar.md)).
+
+- Sonda ProvMnS, as mesmas 14 seções de 03/nov: 25 minutos, 261 chamadas, US$ 0,73. Log:
+  `data/outputs/diagnostic/held_emission_provmns_pendingref_20261107.log`.
+- Run completo PerfMnS: 8 minutos, 95 chamadas, US$ 0,24. Log:
+  `data/outputs/diagnostic/full_perfmns_pendingref_20261107.log`; banco
+  `rules_bank_28532-i20_full_20261107_144516.json`.
+
+### Sonda ProvMnS: 03/nov × 07/nov
+
+| | 03/nov (fluxo antigo) | 07/nov (fluxo novo) |
+|---|---|---|
+| Regras com `$ref` pendente fora do banco | 27 endereços | 0 |
+| Julgadas pela seção que resolve o tipo | 42 regras | nenhuma: só 26 complementações verificadas |
+| Complementações aceitas / recusadas | — | 21 / 5 (ver N.20) |
+| Tipo nunca resolvido (N.7) | — | 4 regras no banco, com nota |
+
+Voltaram: os corpos do PUT e do PATCH, o 200 do PUT e do GET, `scope`, `filter` e `dataNodeSelector` e
+os `4XX`/`5XX` das operações e dos callbacks.
+
+### PerfMnS: sem regressão
+
+Igual ao banco de 28/out pelo instrumento (14/15, fidelidade 100%, os mesmos 3 extras). As 6 regras com
+`$ref` pendente (`4XX`/`5XX` da 251; `observedPerfMetricValue`, `thresholdValue`, `hysteresis` e
+`observedPerfMetricDirection` da 255) foram completadas na 253, na 261 e na 263, todas com score 1,0
+no Reflector, sem chamar o Validator.
+
+### N.20 — a verificação recusou complementações corretas
+
+As 5 recusas são de tipos LOCAIS (`Resource`, `PatchItem`, `NotifyMOICreation`). Para tipo local, nada
+muda: o `$ref` pendente já estava na forma interna, e a referência aparece como
+`(this document)#Resource`. O Reflector, regra 3 da 184:
+
+> "the AFTER reference is still shown as "(this document)#Resource", exactly as in BEFORE, rather
+> than the required settled local target "#/components/schemas/Resource" with file "". Thus the
+> completion check fails."
+
+O Validator confirmou nas 5. O prompt agora explica a notação e diz que, para tipo local, ANTES e
+DEPOIS idênticos é o correto. Ainda sem medição.
+
+### O que a sonda mostrou além do N.6
+
+- **N.21:** 6 corpos do PATCH, contra 4 no oficial; a spec escreve `vnd.3gpp.…` em uma cláusula e
+  `3gpp-…` em outra.
+- **N.22:** `/{notificationTarget}` como path voltou, na 182.
+- **P9:** o PUT `default` com `$ref` para `Resource` continua.
+- **N.9:** a chave dos callbacks saiu `{request.body#/notificationTarget}`.
+
 ## N.19 — nome de tipo com segmento faltando (sonda de 03/nov/2026)
 
 A 182 reteve o corpo de `notifyMOIAttributeValueChanges` com o tipo `NotifyAttributeValueChanges`,

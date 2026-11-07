@@ -1,144 +1,194 @@
 # Plano — a regra deixa de ser adiada: é criada na origem e completada depois
 
-Criado em 03/nov/2026. Cobre **só esta alteração**. Resolve o N.6 de
-`problems/Problems_ProvMnS.txt`; a evidência está em `problems/finding_problems.md`. Substitui
-as Peças 2 e 4 do `plano_regra_adiada.md` e a parte de regras retidas do
-`plano_final_problemas_20261102.md` (Fase 1).
+Criado em 03/nov/2026 e reescrito em 07/nov/2026, depois de verificar todo o fluxo atual no código.
+Cobre **só esta alteração**. Resolve o N.6 de `problems/Problems_ProvMnS.txt`; a evidência está em
+`problems/finding_problems.md`. Substitui as Peças 2 a 5 do `plano_regra_adiada.md`, a revisão final
+de 29/out e a Fase 1 do `plano_final_problemas_20261102.md`.
 
-**Nada foi aplicado.** Os textos novos dos prompts são mostrados ao usuário antes de rodar a sonda.
+**Estado em 07/nov:** aplicado na branch `feature/complete-pending-rules`. Sonda da ProvMnS: 0 regras
+pendentes fora do banco (eram 27 endereços). PerfMnS completa: igual a 28/out. A verificação recusou
+5 complementações corretas de tipo local (N.20); o prompt foi corrigido, sem medição. Falta o run
+completo da ProvMnS. Detalhe em `problems/finding_problems.md`.
 
 ## O problema
 
-Hoje uma regra cujo `$ref` aponta para um tipo sem origem conhecida não é criada: fica guardada
-e o código a emite na seção que resolve o tipo. Reflector e Validator a julgam ali, pela seção
-errada. Na sonda de 03/nov, a 184 recebeu 42 regras e reprovou 37, e 27 endereços não chegaram ao
-banco. A regra só tinha sido escrita antes, mas foi tratada como duplicata de si mesma.
+Hoje, uma regra cujo `$ref` aponta para um tipo sem origem conhecida é guardada em `deferred_rules` e
+não é criada. Na seção que resolve o tipo, o código a emite inteira, com o id daquela seção, e
+Reflector e Validator a julgam pela seção errada. Na sonda de 03/nov, a 184 recebeu 42 regras e reprovou
+37; 27 endereços não chegaram ao banco.
+
+## Decisões tomadas com o usuário
+
+1. A regra pendente é **uma regra como qualquer outra**, julgada na origem e com as mesmas regras,
+   inclusive descarte. Só o destino do `$ref` pode ficar incompleto.
+2. O Extractor continua devolvendo as regras pendentes **numa lista à parte**, como `deferred_rules`
+   hoje. É ela que diz o que está pendente, sem o código adivinhar.
+3. Na seção que resolve o tipo, **o código completa a regra**, com o que a pré-análise já deixou na
+   memória de tipos. O Reflector verifica só a complementação; o Validator entra só se o Reflector
+   duvidar (score abaixo de 0,7).
+4. **Fim do run (opção 1):** sem novo julgamento. A regra que nunca se completou fica como foi aprovada,
+   com uma nota de que nenhuma seção declarou a origem do tipo. A revisão final deixa de existir.
 
 ## O novo fluxo
 
-### 1. Seção de origem: a regra é criada
+### 1. Seção de origem
 
-A regra é **uma regra como qualquer outra e segue as mesmas regras**, inclusive descarte. A única
-diferença: o `$ref` pode ficar incompleto, e só nesse ponto.
+- Fases 1 e 2 marcam os tipos sem origem, como hoje.
+- O Extractor devolve as regras em duas listas: `rules` e `pending_rules`. Uma regra pendente é escrita
+  completa, na forma de hoje: `$ref` interno ao tipo e o tipo em `references` com `file` vazio.
+- **Proteção no código**, reaproveitando o ramo atual:
+  - regra pendente sem `$ref` volta para `rules`;
+  - regra pendente cujos tipos esta seção já resolveu é completada e volta para `rules`;
+  - regra em `rules` com `$ref` para um tipo pendente desta seção passa para `pending_rules`.
+- As duas listas seguem **juntas** para o Reflector e o Validator. A pendente vai marcada pelo campo
+  `pending_ref_types` no dicionário da regra.
+- O veredito diz que o destino do `$ref` desses tipos está pendente e que isso não é erro. O texto já
+  existe na revisão final atual ("do not invent an origin, and do not fail the rule for that alone"),
+  e será reaproveitado.
 
-- O Extractor escreve a regra em `rules`, com o tipo no `$ref` e `file` vazio, como hoje na regra
-  retida, e o tipo em um campo novo, `pending_types`.
-- Reflector e Validator julgam normalmente, sem cobrar nem corrigir o destino do `$ref` de um tipo
-  em `pending_types`.
-- A regra aprovada entra na lista de validadas. Assim, as outras seções a enxergam como regra que
-  existe de verdade.
+### 2. Registro do que falta completar
 
-### 2. A lista de regras a completar
+Quem registra é o Validator, quando aprova uma regra marcada com `pending_ref_types`. Ela entra na
+memória daquele tipo, em `awaiting_completion`, com a forma aprovada e a chave da regra.
 
-`deferred_rules` e `pending_rules` deixam de guardar regra para emitir. O estado passa a ter a lista
-de regras **validadas** com tipo pendente, com a identidade da regra e o tipo.
+- Regra descartada na origem nunca entra.
+- Regra corrigida entra na forma corrigida.
+- O Builder registra também a regra pendente incluída à força ao fim das tentativas.
+- A chave inclui o valor, para os media types de um corpo não se fundirem. Hoje se fundem: ver "Defeito
+  encontrado".
 
-- Vem das regras validadas, não do que o Extractor devolveu. Regra descartada na origem não entra.
-- A identidade inclui o valor. Assim, os media types de um mesmo corpo continuam separados (ver
-  "Defeito encontrado").
+### 3. Seção que resolve o tipo: o código completa
 
-### 3. Seção que resolve o tipo: o agente completa a regra
+O valor do `$ref` já é conhecido antes da extração: a Fase 1 diz se o tipo é local ou importado e
+de qual spec; a cascata do código acha o arquivo; a Fase 2 escolhe entre arquivos quando há mais
+de um. Tudo fica na memória de tipos. Com ela, `_settled_as` diz que o tipo foi resolvido e
+`_expected_completion` calcula o `$ref`, sem LLM. A regra completada mantém o id e o título da
+**seção de origem**. Se o arquivo for ambíguo ou o nome nunca casar (N.19), a regra segue
+aguardando.
 
-O código detecta quais tipos pendentes esta seção resolveu, com a lógica atual (`_settled_as`, cascata
-do filename), e chama o Extractor em uma etapa própria, separada da extração da seção.
+### 4. Mesma seção: Reflector verifica, Validator só em caso de dúvida
 
-- **Entrada:** cada regra a completar, inteira, e o que foi resolvido (nome, origem, arquivo).
-- **Saída:** só o novo `openapi_value` e as novas `references` de cada regra.
-- **Proteção no código:** vale apenas a mudança nesses dois campos. Endereço, tipo e texto ficam
-  como estão. O `$ref` tem de apontar para o tipo e o arquivo resolvidos.
+- **Reflector:** no mesmo laço da Fase 1, uma chamada por regra completada, com prompt curto e sem
+  RAG. Verifica só se o `$ref` aponta para o destino resolvido e se nada mais mudou. Mesma saída de
+  hoje (`ReflectionResult`).
+- **Score de 0,7 ou mais:** a complementação é aceita e o Validator não é chamado.
+- **Score abaixo de 0,7:** o Validator confirma, também com prompt curto. Se discordar do
+  Reflector, a complementação é aceita. Se confirmar o erro, a regra **fica como foi aprovada na
+  origem, incompleta, com nota do motivo**. Não há nova tentativa: o `$ref` vem dos fatos da
+  memória, e repetir daria o mesmo resultado (ex.: N.15).
+- **Reflector Fase 2 e Validator Stages 1 e 3** (faltantes) ignoram as regras completadas: elas
+  não são desta seção.
 
-### 4. A mesma seção: Reflector e Validator verificam a modificação
+O Validator marca a entrada da memória como completada (`completed_in`, com o valor) ou recusada
+(`completion_failed_in`, com o motivo). Uma entrada marcada não é processada de novo.
 
-Em cada regra completada, com instrução própria, curta e sem RAG, uma chamada por regra:
+### 5. Builder
 
-- O `$ref` agora aponta para o tipo certo e para a origem resolvida?
-- Só isso mudou?
+- Ao escrever o banco, aplica à regra aprovada a complementação aceita, encontrada pela chave.
+  `validated_rules` só acumula, por isso a troca é feita na escrita.
+- Complementação recusada: a regra fica como foi aprovada, com nota do motivo.
+- **Fim do run:** a regra cuja entrada nunca foi completada fica no banco como foi aprovada, com a
+  nota "nenhuma seção declarou se o tipo X é local ou importado; o `$ref` ficou como escrito". O
+  metadata lista essas regras.
 
-**Não** julgam se a regra existe, se pertence à seção ou se é duplicata: isso já foi decidido na
-origem. O Validator só pode aprovar a modificação ou pedir correção, **sem descarte**.
+## Nomes
 
-Correção de complementação sempre gera nova tentativa, sem depender do limite de 10%. Se as tentativas
-acabarem, a regra continua pendente, como estava.
+| Hoje | Depois | O que é |
+|---|---|---|
+| `deferred_rules` (saída do Extractor) | `pending_rules` | regras criadas nesta seção com `$ref` pendente |
+| `pending_rules` (na memória de tipos) | `awaiting_completion` | regras aprovadas que esperam aquele tipo |
+| `defer_external_refs` (veredito, Fase 2) | `pending_ref_types` | tipos sem origem nesta seção |
+| `held_types` (variável do prompt) | `pending_ref_types` | idem, no prompt do Extractor |
+| `completed_held_rules` (veredito) | `rules_to_complete` | regras que esta seção completa |
+| `_complete_held_rule` | `_expected_completion` | completa o `$ref` com o que foi resolvido |
+| `completed_in` | `completed_in` | sem mudança: em que seção foi completada |
 
-### 5. Builder: aplica a modificação
+## O que é reaproveitado sem mudar
 
-A lista de validadas só acumula (`operator.add`), então não se edita a regra nela. Um canal novo,
-`rule_completions`, guarda as modificações aprovadas, e o Builder as aplica ao escrever o banco.
+- Detecção de tipo sem origem nas Fases 1 e 2.
+- `_settled_as`, `_name_key`, `_settled_file`, a cascata do filename e `_ref_targets`.
+- A forma de escrever a regra pendente.
+- O caminho da memória de tipos entre seções (`_merge_ref_memory`).
 
-- A regra mantém o `section_id` de origem.
-- `pending_types` fica vazio quando tudo foi completado.
-- O banco de `rules_tmp` é atualizado, para as buscas verem a regra completa.
+## O que sai
 
-### 6. Revisão final: só o que nunca se resolveu
+| Onde | O que sai |
+|---|---|
+| `nodes/extractor.py` | emissão pelo código na seção que resolve (`held_emitted`); troca do id da regra; `_format_held_emitted`; descarte de cópia (`_slot`); registro na memória pelo Extractor (passa ao Validator); `_review_held_rules` e `HELD_REVIEW` |
+| `utils/parsers.py` | os textos "held $refs (withheld on purpose)", "FINAL REVIEW OF HELD RULES" e "held rules completed and emitted in this section" |
+| `prompts/reflector_prompts.py` | "a rule that should have been held", "held rules emitted in this section", "HELD $refs ARE NOT MISSING" |
+| `prompts/validator_prompts.py` | idem, mais "move this rule to deferred_rules" |
+| `nodes/extractor.py`, tarefa de correção | "Where an instruction says to MOVE a rule to deferred_rules" e a linha final sobre `deferred_rules` |
+| `nodes/builder.py` | a montagem da revisão final no plano e a peça 5, que emitia a regra órfã |
+| `graph/state.py`, `rule_bank_flow.py`, `schemas/output.py` | `in_held_review`, `held_review_discards`, `held_rules_discarded` |
+| `nodes/reflector.py`, `nodes/validator.py` | os desvios de `in_held_review` |
 
-Continua existindo, só para regras ainda pendentes no fim, julgadas na seção de origem. Regra que seguir
-incompleta sai no banco com `pending_types` preenchido, para o consumidor saber que falta a origem.
+## O que muda
 
-## Defeito encontrado ao mapear
+| Onde | Mudança |
+|---|---|
+| `prompts/extractor_prompts.py` | `deferred_rules` vira `pending_rules`; caso 3 e Q3: a regra pendente vai para `pending_rules` e é julgada como as outras |
+| `nodes/extractor.py` | "HOLD THESE $refs" vira "PENDING $refs"; as duas listas seguem juntas para os agentes |
+| `utils/parsers.py` | o veredito diz o que está pendente e o que esta seção completa |
+| `nodes/validator.py` | registra a regra pendente aprovada; confirma a complementação em dúvida; marca a memória; a chave da regra aprovada passa a incluir o objeto e o valor |
+| `nodes/builder.py` | troca pela completada; nota no fim do run |
+
+## O que é novo
+
+1. Prompt curto de verificação da complementação, no Reflector e no Validator.
+2. Validator só para complementação em dúvida; marcação na memória.
+3. Aplicação da complementação no Builder, e a nota final.
+
+## Defeitos encontrados ao mapear
 
 `extractor.py` identifica a regra retida por `(seção, tipo de regra, objeto, campo)`, **sem o valor**.
-Os media types de um corpo têm o mesmo objeto e campo, então só o primeiro fica guardado. No run de
-02/nov, a 174 reteve 4 corpos do PATCH com `Resource`, e só 1 chegou à lista emitida na 184; a 152
-reteve 4 (2 por tipo), e chegaram 2. Isso soma-se ao N.6 na perda dos corpos do PATCH, e o passo 2
-acima o elimina.
+No run de 02/nov, a 174 reteve 4 corpos do PATCH com `Resource` e só 1 chegou à 184. A chave nova
+inclui o valor.
 
-## Mudanças por arquivo
-
-| Arquivo | Mudança |
-|---|---|
-| `schemas/rules.py` | `pending_types` em `RawRule`, com padrão vazio |
-| `schemas/output.py` | `pending_types` no banco final; contagem de regras pendentes no resumo |
-| `graph/state.py`, `graph/rule_bank_flow.py` | lista de regras a completar; `rule_completions`; `rule_completions` no estado inicial |
-| `prompts/extractor_prompts.py` | sai `deferred_rules`, o caso 3 e a Q3; entra escrever o pendente; prompt novo da complementação |
-| `prompts/section_analyzer_prompts.py` | `defer_external_refs` passa a significar "tipos que ficam pendentes" |
-| `nodes/extractor.py` | sai a emissão pelo código e o bloco "HELD RULES ALREADY EMITTED"; entra a etapa de completar, com a proteção do código |
-| `prompts/reflector_prompts.py`, `nodes/reflector.py` | saem "should have been held" e "emitted in this section"; entram pendente na origem e verificação da modificação |
-| `prompts/validator_prompts.py`, `nodes/validator.py` | saem "move to deferred_rules" e "emitted in this section"; idem |
-| `utils/parsers.py` | `format_section_verdict`: pendentes desta seção e regras a completar, sem a lista de "written in section" |
-| `nodes/builder.py` | aplica `rule_completions`; revisão final só sobre as pendentes |
-
-`_complete_held_rule` deixa de escrever a regra e pode virar a referência da proteção do código.
+O Validator também identifica a regra aprovada sem o objeto e o valor. Um segundo media type do
+mesmo corpo seria pulado como "já validado". Não aconteceu nos logs, porque os corpos do PATCH
+nunca chegaram lá, mas aconteceria agora. A chave passa a incluir o objeto e o valor.
 
 ## Ordem de execução
 
-Commits separados, em uma branch nova, depois do commit da sonda e dos documentos atuais:
+Commits separados, na branch `feature/complete-pending-rules`:
 
-1. Esquema, estado e canal novo, sem mudar o fluxo. Testes unitários.
-2. Origem: regra emitida como pendente, com instruções do Extractor, do Reflector e do Validator.
-3. Complementação: etapa do Extractor, proteção do código e testes unitários dela.
-4. Verificação pelo Reflector e pelo Validator; aplicação no Builder.
-5. Revisão final só para pendentes; remover o que sobrou do fluxo antigo.
-6. Mostrar os textos dos prompts ao usuário. Sonda ProvMnS e PerfMnS. Runs completos.
+1. Renomear variáveis e chaves, sem mudar comportamento. Rodar os testes unitários.
+2. Origem: `pending_rules` julgadas junto, registro pelo Validator, textos novos.
+3. Complementação pelo código; verificação pelo Reflector e, se em dúvida, pelo Validator.
+4. Builder: troca e nota final; remover revisão final e peça 5.
+5. Mostrar os textos dos prompts ao usuário. Sonda ProvMnS e PerfMnS. Runs completos.
 
 ## Como medir
 
-Mesmas sondas de antes, nas duas MnS:
+As mesmas sondas, nas duas MnS:
 
-- `tests/investigation/provmns/test_held_emission_provmns.py`, adaptada para o novo fluxo
-- `tests/investigation/perfmns/test_held_rules_perfmns.py`
-- Runs completos das duas MnS, passando pelo `openapi_analysis`
+- `tests/investigation/provmns/test_held_emission_provmns.py`, adaptada ao novo fluxo;
+- `tests/investigation/perfmns/test_held_rules_perfmns.py`;
+- runs completos, passando pelo `openapi_analysis`.
 
 | Critério | Antes | Esperado |
 |---|---|---|
 | Regra escrita e perdida sem registro | 27 endereços na sonda; 18 no run | nenhuma; todo descarte com motivo no diagnóstico |
-| Corpos do PATCH (4 media types no oficial) | nenhum no run de 02/nov | os escritos pela spec chegam ao banco |
-| Motivo "não pertence à seção" na complementação | 27 de 33 | não se aplica: só se verifica a modificação |
+| Corpos do PATCH | nenhum no run de 02/nov | os que a spec escreve chegam ao banco |
+| "Não pertence à seção" na complementação | 27 de 33 | não se aplica: só se verifica a modificação |
 | `$ref` externo que perde o arquivo | 0 | 0 |
 | Cobertura da ProvMnS | 67,3% | sobe; a estimativa de até 76% é só referência |
 | PerfMnS | 17 regras, 17 OK, fidelidade 100% | não piora |
 
 ## Riscos
 
-- **Reflector e Validator insistirem em corrigir o `$ref` pendente.** Por isso o campo `pending_types`
-  é lido pelo código, além da instrução. Medir na sonda.
+- **Reflector e Validator insistirem em corrigir o `$ref` pendente na origem.** O campo
+  `pending_ref_types` vai junto da regra para o código saber. Medir na sonda.
 - **Falsa duplicata na origem.** Agora a comparação é com regra validada de verdade, mas pode acontecer.
-  O motivo inteiro fica no diagnóstico.
-- **Banco parcial com regra incompleta.** Enquanto o run não acaba, o banco traz regras pendentes,
-  mas marcadas. Se o run parar no meio, elas seguem marcadas.
-- **Custo.** Muda o perfil: menos julgamentos completos, mais chamadas curtas de verificação. Medir.
+  O motivo fica no diagnóstico.
+- **Regra completa trocada pela errada.** A troca é pela chave com o valor; testar com media types
+  repetidos.
+- **Custo.** Menos julgamentos completos: na seção que resolve, uma chamada curta do Reflector por
+  regra completada, e do Validator só em caso de dúvida. Medir.
 - **PerfMnS.** Está boa e usa este fluxo. É onde uma regressão mais custa.
 
 ## Fora deste plano
 
-O limite de 10% para as correções comuns (N.17), `_dedupe_rules` (N.18), N.7, N.9, N.10, N.19 e as
-demais decisões do plano final. Depois deste, o restante continua pelo `plano_final_problemas_20261102.md`.
+O limite de 10% para correções comuns (N.17), `_dedupe_rules` (N.18), N.7, N.9, N.10, N.19 e as demais
+decisões do plano final. Depois deste, o restante segue pelo `plano_final_problemas_20261102.md`.

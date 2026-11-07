@@ -1,5 +1,5 @@
 =============================================================================
-PROBLEMS — ProvMnS / PerfMnS  |  estado em 02/nov/2026
+PROBLEMS — ProvMnS / PerfMnS  |  estado em 07/nov/2026
 =============================================================================
 
 Cada item traz seu estado. O histórico do raciocínio está em
@@ -11,8 +11,11 @@ EVIDÊNCIA DETALHADA dos problemas: docs/problems/finding_problems.md.
 BANCOS DE REFERÊNCIA desta medição:
   ProvMnS : rules_bank_28532-i20_full_20261102_200011.json   (95 regras)
             log docs/run_provmns_20261102/run_completo.log
-  PerfMnS : rules_bank_28532-i20_full_20261028_231738.json   (17 regras)
-            log data/outputs/diagnostic/full_perfmns_heldreview_20261028.log
+  PerfMnS : rules_bank_28532-i20_full_20261107_144516.json   (17 regras, fluxo novo)
+            log data/outputs/diagnostic/full_perfmns_pendingref_20261107.log
+            antes: rules_bank_28532-i20_full_20261028_231738.json
+  sonda   : ProvMnS, 14 seções do N.6 (fluxo novo), 07/nov
+            log data/outputs/diagnostic/held_emission_provmns_pendingref_20261107.log
   spec    : 28532-i20 (V18.2.0)
   oficial : ProvMnS v18.2.0, PerfMnS v18.1.0
   medição : openapi_analysis, avaliação determinística do banco. Sem juiz LLM:
@@ -27,19 +30,33 @@ depois que um sync externo apagou arquivos não-versionados em 28/set).
 
 
 =============================================================================
-*** ESTADO EM 02/nov/2026 — COMECE POR AQUI ***
+*** ESTADO EM 07/nov/2026 — COMECE POR AQUI ***
 =============================================================================
-                          ProvMnS 15/set   ProvMnS 02/nov   PerfMnS 28/out
-  cobertura (endereço)     81/113  71,7%    76/113  67,3%    14/15
-  fidelidade (valor)       53+19   73,6%    52+15   77,6%    13+0   100%
-  extras                         39               19          3
-  duplicatas                      2                0          0
-  XX (force-include)             14                1          0
-  regras                        122               95         17
-  custo / tempo         US$ 1,65 / ~80 min  US$ 1,78 / 56 min  US$ 0,24
+                          ProvMnS 15/set   ProvMnS 02/nov   PerfMnS 28/out  PerfMnS 07/nov
+  cobertura (endereço)     81/113  71,7%    76/113  67,3%    14/15           14/15
+  fidelidade (valor)       53+19   73,6%    52+15   77,6%    13+0   100%     13+0   100%
+  extras                         39               19          3               3
+  duplicatas                      2                0          0               0
+  XX (force-include)             14                1          0               0
+  regras                        122               95         17              17
+  custo / tempo         US$ 1,65 / ~80 min  US$ 1,78 / 56 min  US$ 0,24     US$ 0,24 / 8 min
 
-O código não mudou em 02/nov: o run mediu consertos de 18/out a 29/out. A cobertura
-CAIU por um defeito novo (N.6). Sem ele, chegaria a até ~86/113 (76%): ESTIMATIVA.
+07/nov: o N.6 foi consertado no código (docs/plano_regra_pendente_completar.md): a regra
+cujo $ref aponta para um tipo sem origem declarada é CRIADA E JULGADA NA ORIGEM; a seção que
+resolve o tipo completa o $ref por código, e o Reflector só verifica a complementação. A
+revisão final de regras retidas deixou de existir. Medido: PerfMnS completa (igual a 28/out) e
+sonda da ProvMnS (0 perdidas, contra 27). FALTA o run completo da ProvMnS.
+
+02/nov: o código não mudou; o run mediu consertos de 18/out a 29/out. A cobertura CAIU por N.6.
+Sem ele, chegaria a até ~86/113 (76%): ESTIMATIVA.
+
+RESOLVIDO EM 07/nov, medido em sonda (falta o run completo da ProvMnS):
+  N.6         regras com $ref pendente: 0 fora do banco na sonda (eram 27 endereços). Os
+              corpos do PATCH, o 200 do PUT e do GET, scope/filter/dataNodeSelector e os
+              4XX/5XX voltaram. Na PerfMnS, 6 regras pendentes completadas, 17/17 como antes.
+  N.16        log sem cortes e relatório de diagnóstico com cada regra inteira (sonda 03/nov).
+  chave       o Validator identifica a regra aprovada com objeto e valor: dois media types de
+              um corpo não se confundem mais (defeito latente, achado ao mapear).
 
 RESOLVIDO, confirmado em run completo:
   §3.23/§3.26 $ref externo: 0 "perdeu o arquivo" (eram 5 no ProvMnS); 20 referências com
@@ -56,16 +73,17 @@ RESOLVIDO, confirmado em run completo:
   R.1-R.5     PerfMnS 17/17 OK (R.3 PerfMetricValue resolvido, hysteresis presente).
   herdados    NotifyMoiChanges sem os 5 campos herdados (Q1->Q3).
   §3.19       as 4 propriedades de NotifyMoiCreation voltaram (regressão de 15/set).
-  LEIA-ME (b) /{notificationTarget} não saiu como path nem como parâmetro neste run. A
-              definição não foi completada: pode voltar. Observar.
-  revisão final das retidas: 1º uso real. Seções 152, 156, 190; corrigiu additionalText,
-              descartou com registro uma cópia do 400.
+  revisão final das retidas: funcionou em 02/nov, mas foi SUBSTITUÍDA em 07/nov: a regra é
+              julgada na origem, e a que nunca se completa fica no banco com nota.
   §3.19b/c    substituídos pelo openapi_analysis (mede valor e extras).
 
 ABERTO:
-  N.6  [MAIOR] retidas reprovadas na seção que as emite: 18 endereços perdidos. Reproduzido em sonda
-       em 03/nov; causa principal e opções de conserto em finding_problems.md.
-  N.7  ErrorResponseDefault/Patch nunca resolvidos: PATCH 400 sai com $ref local.
+  N.20 [NOVO, CONSERTADO NO PROMPT, SEM MEDIÇÃO] a verificação recusou 5 complementações
+       CORRETAS de tipo local na sonda de 07/nov.
+  N.21 [NOVO] media types do PATCH com duas grafias da spec: 6 corpos contra 4 no oficial.
+  N.22 [VOLTOU] /{notificationTarget} como path_operation, com o corpo XX (LEIA-ME, item b).
+  N.7  ErrorResponseDefault/Patch nunca resolvidos: as regras ficam no banco com $ref local e
+       nota (rules_never_completed), não somem.
   N.8  required copiado da coluna M, com lixo: Resource [id, attributes, n/a], MoiChange,
        PatchItem, Scope.
   N.9  chave de callback {notificationTarget} x {request.body#/notificationRecipientAddress}: 5/5.
@@ -75,9 +93,8 @@ ABERTO:
   N.13 NotifyMoiDeletion.allOf: única XX; correção não convergiu em 3 tentativas.
   N.14 160 e 161 usam 3 tentativas para corrigir references e rule_text (§3.28).
   N.15 campo tratado como tipo: notificationRecipientAddress -> TS28622_ComDefs.yaml inventado.
-  N.16 CONSERTADO no código (Fase 0), sem medição: motivo e raciocínio inteiros em DEBUG e relatório
-       em arquivo. Sem efeito sobre o run de 02/nov, que segue com o log cortado.
-  N.17 correção abaixo do limite de 10% some: defeito geral, não só de retida (parte do N.6).
+  N.17 correção abaixo do limite de 10% some: defeito geral. Não afeta mais a complementação
+       (que não tem nova tentativa), mas segue para as regras comuns.
   N.19 nome de tipo com segmento faltando não converge na revisão final (finding_problems.md).
   N.18 PENDÊNCIAS DOS PLANOS ANTIGOS: _dedupe_rules; tipo definido em tabela; score-limite do
        fallback; origem nunca declarada x anexo. Plano: docs/plano_final_problemas_20261102.md.
@@ -85,17 +102,17 @@ ABERTO:
   N.3a array(Uri) do DELETE, spec x YAML. | N.5 headers de resposta. | §3.20 tempo.
   LACUNA DA FONTE, A DECIDIR: 200/204 do PATCH (§3.19), yang-data+json (§3.19).
 
-SEM COMO MEDIR ATÉ CONSERTAR N.6 (as regras sumiram antes de serem medidas):
-  §3.19 media types do PATCH | §3.4/N.3b GET 200 | §1.2 respostas do PUT | R.7 Resource
-  | P9 PUT default | 4XX/5XX dos callbacks.
+A MEDIR NO RUN COMPLETO DA ProvMnS (na sonda de 07/nov já aparecem, sem medição pelo
+  instrumento): §3.19 media types do PATCH (6 corpos, ver N.21) | §3.4/N.3b GET 200 | §1.2
+  respostas do PUT | R.7 Resource | P9 PUT default (continua: $ref para Resource) | 4XX/5XX
+  dos callbacks.
 
 NÃO É DEFEITO DO BANCO: 4XX/5XX x default (convenção); noitifyMOIChanges (grafia da
   spec, L7305); DELETE 204 e scope do DELETE (spec x YAML).
 
-PRÓXIMO: consertar N.6, testar em sonda, rerodar ProvMnS e PerfMnS. A PerfMnS ainda não
-  rodou com Reflector e Validator vendo regras inteiras (29/out), o que pode ter contribuído
-  para N.6. Material do run: docs/run_provmns_20261102/ (indice_secoes.txt localiza cada
-  seção no log; retidas_secao_184.txt lista as 40 retidas e os vereditos).
+PRÓXIMO: medir o conserto do N.20 e rodar a ProvMnS completa. A PerfMnS já rodou com o fluxo
+  novo e com Reflector e Validator vendo regras inteiras (07/nov): sem regressão. Material do
+  run de 02/nov: docs/run_provmns_20261102/.
 
 NOVOS (02/nov/2026, run completo ProvMnS):
   N.6  RETIDAS REPROVADAS NA SEÇÃO QUE AS EMITE. A seção 184 (12.1.1.4.1 General) resolveu os
@@ -105,6 +122,9 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        GET, filter do DELETE e 10 respostas 4XX/5XX (PUT 4XX, 5XX; GET 5XX; PATCH 4XX, 5XX;
        DELETE 4XX; callbacks: notifyMOIDeletion 4XX, notifyMOIAttributeValueChanges 4XX,
        notifyMOIChanges 4XX, notifyEvent 5XX). As outras 9 eram cópias de endereço que sobreviveu.
+       ESTADO: CONSERTADO em 07/nov (docs/plano_regra_pendente_completar.md), medido em sonda; falta
+       o run completo. A regra é criada e julgada na origem; a seção que resolve o tipo só
+       completa o $ref, por código. Sonda: 0 regras pendentes fora do banco (eram 27 endereços).
        A CAUSA PRINCIPAL é julgar a regra pela seção que emite, não as cópias: finding_problems.md.
        CAUSAS (log do run, seção 184, L4611-5626):
          (a) a emissão não remove cópias: várias seções escreveram a mesma regra (148/172
@@ -123,8 +143,9 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        A FAZER: remover cópias na emissão; Reflector e Validator não descartam retida emitida
        (corrigem, ou ela segue para a revisão final); correção de retida não some abaixo do
        limite; dizer no texto que "escrita em" não é validada.
-  N.7  ErrorResponseDefault e ErrorResponsePatch não resolvem: a 152 os reteve, a revisão
-       final aprovou com $ref local (score 0,92). Oficial: TS28623_ComDefs.yaml. CAUSA: a busca
+  N.7  ErrorResponseDefault e ErrorResponsePatch não resolvem. Desde 07/nov as regras ficam no
+       banco como aprovadas na origem, com nota e em metadata.rules_never_completed (sonda: 4
+       regras). Em 02/nov: a 152 os reteve, a revisão final aprovou com $ref local (score 0,92). Oficial: TS28623_ComDefs.yaml. CAUSA: a busca
        do arquivo só roda com a spec conhecida (extractor.py:232), e o corpo da spec nomeia
        esses tipos sem dizer a origem; só o anexo os liga ao arquivo (L11710). É DE PROPÓSITO:
        o 306bf6c decidiu que local ou importado se responde pelo texto da spec, não pelo
@@ -154,7 +175,8 @@ NOVOS (02/nov/2026, run completo ProvMnS):
   N.15 CAMPO TRATADO COMO TIPO. A 180 tratou o campo notificationRecipientAddress como tipo, e o
        fallback por convenção inventou TS28622_ComDefs.yaml. Foi o único uso do fallback no run.
        O fallback não deveria valer para campo.
-  N.16 O LOG NÃO BASTAVA PARA CONFERIR REPROVAÇÕES. CONSERTADO NO CÓDIGO, A CONFIRMAR NA SONDA. No
+  N.16 O LOG NÃO BASTAVA PARA CONFERIR REPROVAÇÕES. CONSERTADO, CONFIRMADO nas sondas de 03 e 07/nov
+       (07/nov: o relatório também registra seção só com complementações, como a 184). No
        run de 02/nov, o motivo do Validator era cortado em 80 caracteres, o raciocínio do Reflector
        não ia para o log e as reprovadas não ficavam no banco, então os vereditos da 184 só podem
        ser lidos pela metade. Agora, com LOG_LEVEL=DEBUG: log sem cortes e, por run,
@@ -163,7 +185,8 @@ NOVOS (02/nov/2026, run completo ProvMnS):
   N.17 CORREÇÃO ABAIXO DO LIMITE SOME. conditions.py só tenta de novo acima de 10% de erro, e o
        Builder só faz force-include com as tentativas esgotadas (builder.py:199). Numa seção
        grande, a regra com correção pendente não volta nem entra. Vale para qualquer regra.
-       Medido: 1 caso em 02/nov (184), nenhum em 15/set.
+       Medido: 1 caso em 02/nov (184), nenhum em 15/set. Desde 07/nov a complementação de $ref não
+       passa por esse limite: é aceita ou recusada na mesma passagem, sem nova tentativa.
   N.18 PENDÊNCIAS DOS PLANOS ANTIGOS (conferidas no código em 02/nov):
        (a) _dedupe_rules fica com a PRIMEIRA regra; a Etapa 3 pedia a validada. R.4 foi resolvido
            na causa, então não há caso medido, mas uma XX ainda pode tomar o lugar de uma OK.
@@ -175,7 +198,24 @@ NOVOS (02/nov/2026, run completo ProvMnS):
            efeito no run.
        Já resolvidos ou substituídos, sem pendência: Etapas 0, 1, 4, 5, 6; peças 1 a 5; defeitos
        4a, 4b, 4c da cascata; reducer _merge_pending (virou completed_in); "o AGENTE completa"
-       (o código completa, fd1450f).
+       (o código completa, fd1450f). Em 07/nov as peças 2 a 5 e a revisão final foram
+       substituídas pelo fluxo de $ref pendente.
+
+NOVOS (07/nov/2026, sonda ProvMnS e run completo PerfMnS com o fluxo novo):
+  N.20 VERIFICAÇÃO RECUSOU COMPLEMENTAÇÃO CORRETA. 5 das 26 complementações da 184, todas de tipo
+       LOCAL (Resource, PatchItem, NotifyMOICreation). Para tipo local nada muda: o $ref pendente já
+       estava na forma interna. O prompt não dizia isso nem explicava "(this document)#X", e o
+       Reflector viu "nada foi completado" (score 0,3-0,4); o Validator confirmou. Efeito: o $ref
+       ficou certo, mas a regra ganhou nota de recusa indevida. CONSERTADO no prompt
+       (ref_completion_check_prompts.py), SEM MEDIÇÃO.
+  N.21 MEDIA TYPES DO PATCH COM DUAS GRAFIAS. A 152 escreveu merge-patch, vnd.3gpp.merge-patch,
+       json-patch e vnd.3gpp.json-patch (L5183-5192); a 174 escreveu 3gpp-merge-patch e
+       3gpp-json-patch (L5823-5829). São 6 corpos contra 4 no oficial: a spec usa as duas grafias
+       para o mesmo media type. Não analisado.
+  N.22 /{notificationTarget} COMO PATH VOLTOU. Na sonda, a 182 emitiu path_operation em
+       /{notificationTarget} e o corpo dele saiu XX (3 tentativas de references). Não saiu no run
+       de 02/nov: varia. A definição de path_operation ainda não diz que esse placeholder é o
+       endereço do consumidor (LEIA-ME dos callbacks, item b).
 
 
 =============================================================================
