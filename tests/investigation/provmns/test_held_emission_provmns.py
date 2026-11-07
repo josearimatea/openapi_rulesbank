@@ -12,8 +12,11 @@ between are not here. This shows the mechanism; the coverage number is the full 
 
     uv run python tests/investigation/provmns/test_held_emission_provmns.py \
         > data/outputs/diagnostic/held_emission_provmns_<date>.log 2>&1
+
+Pass section title prefixes to run only those, e.g. "12.1.1.4.1 General".
 """
 
+import sys
 from collections import Counter
 
 from openapi_rulesbank.config.llm_config import usage_tracker
@@ -25,6 +28,8 @@ from openapi_rulesbank.utils.pending_refs import apply_to_bank
 
 DOC = "data/inputs/3gpp/md/28532-i20.md"
 TARGET = "ProvMnS"
+# The user's auxiliary input since 07/nov/2026: the spec's drafting errors, corrected.
+AUX = ["data/inputs/auxiliary/user_errata_28532.md"]
 PREFIXES = [
     "12.1.1.1.1 Introduction",
     "12.1.1.1.2 Operation createMOI",
@@ -49,11 +54,12 @@ def _address(rule: dict) -> tuple:
 
 
 def main():
-    state = build_initial_state(main_doc_path=DOC, target_yaml=TARGET)
+    state = build_initial_state(main_doc_path=DOC, target_yaml=TARGET, auxiliary_doc_paths=AUX)
     state.update(reader_node(state))
     state.update(contract_builder_node(state))
     secs = state["parsed_sections"]
-    chosen = [next(s for s in secs if s["title"].startswith(p)) for p in PREFIXES]
+    chosen = [next(s for s in secs if s["title"].startswith(p))
+              for p in (sys.argv[1:] or PREFIXES)]
     state["extraction_plan"] = {"sections_to_extract": [
         {"section_id": s["section_id"], "title": s["title"], "priority": "high",
          "extraction_focus": "Extract all concrete rules this section defines.",

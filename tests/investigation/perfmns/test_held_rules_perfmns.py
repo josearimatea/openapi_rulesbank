@@ -31,6 +31,8 @@ from openapi_rulesbank.nodes.reader import reader_node
 
 DOC = "data/inputs/3gpp/md/28532-i20.md"
 TARGET = "PerfMnS"
+# The user's auxiliary input since 07/nov/2026: the spec's drafting errors, corrected.
+AUX = ["data/inputs/auxiliary/user_errata_28532.md"]
 PREFIXES = [
     # The notification mapping and the consumer-side resource description: where
     # the spurious callback came from (R.6), and what the Planner picked.
@@ -51,7 +53,7 @@ WATCH = ["NotificationHeader", "ErrorResponse", "Error-Response",
 
 
 def main():
-    state = build_initial_state(main_doc_path=DOC, target_yaml=TARGET)
+    state = build_initial_state(main_doc_path=DOC, target_yaml=TARGET, auxiliary_doc_paths=AUX)
     state.update(reader_node(state))
     state.update(contract_builder_node(state))
     secs = state["parsed_sections"]
