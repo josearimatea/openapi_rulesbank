@@ -648,3 +648,99 @@ path caía depois do corte, o agente via um POST sem path. Toda lista de regras 
 lê passou a ir inteira (utils/parsers.format_rule), assim como os motivos de descarte e
 as instruções de correção, que também eram cortados. Sonda da 242: antes 1 em 3 com a
 faltante fantasma, depois 5 em 5 de primeira.
+
+## 03 a 07/nov/2026: a regra pendente criada na origem, consertos e o run completo
+
+**Fase 0 (03/nov).** Com `LOG_LEVEL=DEBUG`, o log mostra o motivo inteiro do Validator e o raciocínio do
+Reflector, e o relatório de diagnóstico guarda cada regra inteira, inclusive as reprovadas (N.16). O modo
+de diagnóstico estava desligado e sua importação, quebrada.
+
+**N.6: julgar pela seção errada (03/nov).** A sonda das 14 seções reproduziu a perda com os motivos
+inteiros: a 184 recebeu 42 regras retidas e reprovou 37; em 27 o Reflector dizia que a regra "não
+pertence à seção 184". A causa era julgar a regra pela seção que a emitia, não as cópias. Detalhe em
+`problems/finding_problems.md`.
+
+**O fluxo novo (07/nov, `plano_regra_pendente_completar.md`).** A regra cujo `$ref` aponta para um tipo
+sem origem declarada é criada e julgada **na própria seção** (`pending_rules`); aprovada, espera o tipo
+na memória (`awaiting_completion`). A seção que resolve o tipo completa o `$ref` por código, o Reflector
+verifica só a mudança e o Validator entra só com score abaixo de 0,7. A regra que nunca se completa fica
+no banco com nota (`rules_never_completed`); a revisão final deixou de existir. Decisões do usuário no
+caminho: a regra pendente é uma regra como qualquer outra; o Extractor a devolve numa lista à parte; quem
+completa é o código, porque o valor do `$ref` já é conhecido pela pré-análise.
+
+**Consertos do mesmo dia.** N.20: o prompt de verificação recusava a complementação correta de tipo
+local, em que ANTES e DEPOIS são iguais. N.22: um placeholder do endereço do consumidor não é path.
+N.17: o limite de nova tentativa passou de 10% a 0. N.18(a): `_dedupe_rules` fica com a validada. P9: um
+corpo de resposta sem código de status não vai para `default` (os 46 `default` dos YAMLs são de erro).
+N.8: `required` só com nomes de propriedade. N.10: o Reader reconhece título de cláusula escrito como
+texto comum. N.12: uma propriedade array é uma regra só, como a spec e o YAML a escrevem. N.23: as etapas
+de faltantes recebem a lista "pular" da Fase 3 e as regras validadas de outras seções no mesmo path ou
+schema.
+
+**Mudanças no instrumento (`openapi_analysis`).** O `items` de propriedade deixou de ser regra própria
+(113 -> 107 alvos na ProvMnS v18.2.0), e um `default` do oficial passou a ser coberto pelos `4XX`/`5XX` do
+banco na mesma operação. Os números anteriores foram recalculados com o instrumento atual.
+
+**Run completo da ProvMnS, sem a errata (07/nov, `docs/run_provmns_20261107/`).** Cobertura 95/107
+(88,8%), contra 87 em 15/set e 83 em 02/nov; fidelidade 83,9%; 12 faltantes; 123 regras; US$ 1,99 em
+683 chamadas. Confirmados: N.6 (35 complementações, nenhuma regra pendente fora do banco), N.22, P9, N.8
+(lixo), N.12, N.10 (a seção é lida, mas com o nome do título, `NotifyMoiEvent`). O N.23 não estava
+aplicado neste run.
+
+**Correção de uma conta minha.** Eu disse que o N.17 custou US$ 0,21. Não custou nada neste run: as 20
+novas tentativas teriam acontecido com o limite antigo. Os US$ 0,21 a mais contra 02/nov vêm de mais
+chamadas (683 contra 554), porque regras que antes se perdiam agora são julgadas; o custo por chamada
+caiu 9%. As novas tentativas sem resultado foram as da 175 e da 176, que viraram o N.23.
+
+## Erros de redação da spec (3GPP TS 28.532)
+
+Seção à parte para os erros que estão no texto da 3GPP, e não no pipeline. Cada um foi conferido
+no arquivo que o pipeline lê (`data/inputs/3gpp/md/28532-i20.md`, linhas citadas) e na release
+seguinte (`28532-k00.md`). O primeiro caso tem registro detalhado acima, em "Erro de grafia na
+própria spec".
+
+**Política (decisão de 13/set/2026):** não se faz o pipeline adivinhar a grafia certa; o
+requisito é só **não duplicar**. Sair com o nome errado é aceitável. A exceção em aberto é o caso
+em que o erro quebra uma referência (`NotifyEvent`, abaixo).
+
+### Grafia de nomes
+
+| Erro na spec | Onde (i20) | Forma correta e frequência | Na k00 | Efeito no pipeline | Estado |
+|---|---|---|---|---|---|
+| `NotifyAttributeValueChanges`, sem "Moi" | tabela 12.1.1.3.2.4.3.1-2, L5964 | `NotifyMoiAttributeValueChanges`, 6x (contra 1) | persiste | tipo retido nunca casa com o definido (N.19) | aceito como erro da fonte (13/set) |
+| `NotifyMOICreation`, `NotifyMOIDeletion`, "MOI" em maiúsculas | mesma tabela, L5962-5963; 12.1.1.4.1, L6036 | `NotifyMoiCreation` 5x (contra 2), `NotifyMoiDeletion` 6x (contra 2) | persiste (2x cada) | grafia minoritária no `$ref`; casa pela normalização de caixa (R.5) | aceito |
+| Título `12.1.1.4.1a.10 Type NotifyMoiEvent` | L7199 | `NotifyEvent`: a tabela da própria seção (L7201), as tabelas de tipos (L5969, L6048), o anexo e o YAML oficial | persiste | o nome vem do título: o schema sairia `NotifyMoiEvent`, e o `$ref` do callback aponta para `NotifyEvent` | **A DECIDIR:** o erro quebra uma referência |
+| `noitifyMOIChanges`, letras trocadas | enum `CmNotificationTypes`, L7305 | `notifyMOIChanges` | persiste | o banco repete o erro da tabela | aceito (o YAML oficial corrige) |
+| `Error-Response`, com hífen | PerfMnS, 12.3.1.2.3.2.1.3.1 POST, L8600 | `ErrorResponse` | persiste | o tipo retido não casava com o resolvido (R.5) | consertado: grafias que só diferem em hífen ou caixa casam |
+| Media types do PATCH com duas grafias | `vnd.3gpp.merge-patch+json` e `vnd.3gpp.json-patch+json` em 12.1.1.1.4.2 (L5186, L5192); `3gpp-merge-patch+json` e `3gpp-json-patch+json` em 12.1.1.3.2.1.3.3 (L5823, L5829) | o YAML oficial usa só a forma `3gpp-…` (3x contra 2) | persiste | 6 corpos do PATCH contra 4 no oficial (N.21) | **A DECIDIR:** qual forma vale |
+
+**Conferido no YAML oficial (07/nov):** todos são erros da spec. O ProvMnS v18.2.0 só usa a
+forma correta, e nenhuma das erradas aparece nele: `NotifyMoiAttributeValueChanges`,
+`NotifyMoiCreation`, `NotifyMoiDeletion` e `NotifyEvent` (schema na L532 e `$ref` do callback na
+L158), o enum `CmNotificationTypes` com `notifyMOIChanges` (L360-367) e os media types do PATCH só
+na forma `3gpp-merge-patch+json` e `3gpp-json-patch+json`, ao lado de `merge-patch+json` e
+`json-patch+json` (L292-309). O PerfMnS v18.1.0 usa `ErrorResponse`, sem hífen (L42).
+
+Repare no `NotifyEvent`: nos outros casos, o título da cláusula tinha a grafia certa e a tabela
+errava. Por isso a regra do Extractor diz que o nome vem do título ("A NAME IS TAKEN FROM ITS
+DEFINING HEADING"). Neste caso é o contrário: o título erra e a tabela acerta.
+
+### Formatação: títulos sem estilo de título
+
+Sete títulos de cláusula estão no corpo do documento como texto comum, sem o estilo de título do
+Word, e por isso o markdown não os marca com `#`: 11.1.1.4a.1 (L2350), 12.1.1.2.6 (L5519),
+12.1.1.4.1a.10 (L7199) e 12.1.3.2.2, 12.1.3.2.3, 12.1.3.2.4, 12.1.3.2.6 (L8094-8436). Na k00, o
+12.1.1.4.1a.10 tem estilo. O conteúdo de cada um caía na seção anterior; o do 12.1.1.4.1a.10 é a
+definição de `NotifyEvent` (N.10). Consertado no Reader em 07/nov (`_promote_plain_clause_headings`),
+sem medição. O RASTREIO do `openapi_analysis` registra o mesmo problema na busca do juiz (o título
+do `notifyEvent` sem estilo, deixado para o `qdrant_3gpp_rag`).
+
+**Decisão de 07/nov: a errata entra como entrada do usuário.** Os erros de redação acima vão num
+documento auxiliar escrito pelo usuário, `data/inputs/auxiliary/user_errata_28532.md`, passado com
+`--aux` (helper_context). Ele dá a forma errada, a correta e a instrução de usar a correta em
+nomes, `$ref`, referências, enums, media types e texto. Assim nenhuma grafia de uma spec entra no
+código, e fica registrado que a correção veio de fora da spec. O Reader corta cada auxiliar em
+2.000 caracteres: o arquivo tem 1.452. A partir do próximo teste ele é a entrada do usuário; as
+sondas de `tests/investigation` já o passam por padrão. O run completo da ProvMnS iniciado em 07/nov
+antes desta decisão roda SEM a errata.
+

@@ -9,8 +9,9 @@ referido como §3.6 é o §3.6 de lá, continuado.
 EVIDÊNCIA DETALHADA dos problemas: docs/problems/finding_problems.md.
 
 BANCOS DE REFERÊNCIA desta medição:
-  ProvMnS : rules_bank_28532-i20_full_20261102_200011.json   (95 regras)
-            log docs/run_provmns_20261102/run_completo.log
+  ProvMnS : rules_bank_28532-i20_full_20261107_180107.json   (123 regras, fluxo novo, SEM errata)
+            material docs/run_provmns_20261107/ (log, banco, avaliação, diagnóstico, diff)
+            antes: rules_bank_28532-i20_full_20261102_200011.json (docs/run_provmns_20261102/)
   PerfMnS : rules_bank_28532-i20_full_20261107_144516.json   (17 regras, fluxo novo)
             log data/outputs/diagnostic/full_perfmns_pendingref_20261107.log
             antes: rules_bank_28532-i20_full_20261028_231738.json
@@ -32,6 +33,44 @@ depois que um sync externo apagou arquivos não-versionados em 28/set).
 =============================================================================
 *** ESTADO EM 07/nov/2026 — COMECE POR AQUI ***
 =============================================================================
+INSTRUMENTO ATUAL (openapi_analysis 98b7a87, 07/nov): 107 alvos na ProvMnS v18.2.0 (eram 113: o
+  items de propriedade deixou de ser regra) e um default do oficial é coberto pelos 4XX/5XX do banco
+  na mesma operação, comparando o $ref. Mesmo instrumento para todos:
+                          ProvMnS 15/set   ProvMnS 02/nov   ProvMnS 07/nov (sem errata)
+  cobertura (endereço)     87/107  81,3%    83/107  77,6%    95/107  88,8%
+  fidelidade (valor)       53+25   67,9%    57+17   77,0%    73+14   83,9%
+  extras / duplicatas         28 / 2           11 / 0           19 / 1
+  faltantes                      20               24               12
+  XX (force-include)             14                1                2
+  regras                        122               95              123
+  custo / tempo         US$ 1,65 / ~80 min  US$ 1,78 / 56 min  US$ 1,99 / 64 min, 683 chamadas
+  PerfMnS 07/nov: 15/15, fidelidade 100%, 1 extra (o required).
+  A fidelidade cai com o instrumento novo porque agora o $ref do default entra na conta (ex.:
+  ErrorResponseDefault no oficial, ErrorResponse no banco).
+
+CONFIRMADO NO RUN COMPLETO DE 07/nov: N.6 (nenhuma regra pendente fora do banco; 35 complementações
+  aceitas, 0 recusadas; 6 nunca completadas: 5 de ErrorResponseDefault, N.7, e 1 de SpecificProblem),
+  N.22 (nenhum /{notificationTarget} como path), P9 (o PUT não tem mais default), N.8 lixo (Resource
+  [id, attributes]), N.12 (os 6 arrays saem como uma regra "array of $ref"), N.10 (a definição de
+  NotifyEvent é lida: allOf, required e 3 propriedades), N.17 (sem efeito neste run: as 20 novas
+  tentativas teriam acontecido com o limite antigo — 10 por faltantes, 10 com taxa acima de 10%).
+  O custo maior (+US$ 0,21 contra 02/nov) vem de mais chamadas (683 contra 554: regras que antes se
+  perdiam agora são julgadas, a seção nova do NotifyEvent, 35 verificações de complementação); o
+  custo por chamada caiu 9%. Novas tentativas sem resultado: 175 e 176 (N.23).
+AINDA NESTE RUN: N.10 sai com o nome do título, NotifyMoiEvent (5 extras + 4 faltantes; a errata
+  do usuário corrige a partir do próximo teste); N.21 (6 corpos do PATCH, idem); N.9 (5 chaves de
+  callback {request.body#/notificationTarget}); N.7; N.8 coluna M (Resource, MoiChange, PatchItem,
+  Scope); MoiChange.path sem Uri; §2.2 (400 do PATCH); modificationsIn; path parameters repetidos
+  no .patch (2 extras, novo).
+VARIAÇÃO A OBSERVAR: Resource.additionalProperties e o 204 do callback notifyMOIChanges não saíram
+  neste run (saíam antes); SpecificProblem não se resolveu (era interno em 15/set).
+FALTANTES (12): Resource 4 (oneOf, anyOf, items: §3.10; additionalProperties, que saía antes) |
+  NotifyEvent 4 (N.10, nome) | PATCH 200/204 (lacuna da fonte) | callback notifyMOIChanges: corpo
+  yang-data+json e 204. EXTRAS (19): os 4XX/5XX que cobrem default saíram da conta; restam
+  NotifyMoiEvent 5, corpos vnd.3gpp do PATCH 2 (N.21), path params no .patch 2 (N.23), 400 do PATCH,
+  modificationsIn, scope/filter/204 do DELETE (spec x YAML), Scope.required e 4XX/5XX do DELETE
+  repetidos (154 e 177).
+
                           ProvMnS 15/set   ProvMnS 02/nov   PerfMnS 28/out  PerfMnS 07/nov
   cobertura (endereço)     81/113  71,7%    76/113  67,3%    14/15           14/15
   fidelidade (valor)       53+19   73,6%    52+15   77,6%    13+0   100%     13+0   100%
@@ -78,25 +117,32 @@ RESOLVIDO, confirmado em run completo:
   §3.19b/c    substituídos pelo openapi_analysis (mede valor e extras).
 
 ABERTO:
-  N.20 [NOVO, CONSERTADO NO PROMPT, SEM MEDIÇÃO] a verificação recusou 5 complementações
-       CORRETAS de tipo local na sonda de 07/nov.
-  N.21 [NOVO] media types do PATCH com duas grafias da spec: 6 corpos contra 4 no oficial.
-  N.22 [VOLTOU] /{notificationTarget} como path_operation, com o corpo XX (LEIA-ME, item b).
+  N.20 [NOVO, CONSERTADO, CONFIRMADO na sonda de 5 seções] a verificação recusou 5
+       complementações CORRETAS de tipo local na sonda de 07/nov.
+  N.21 [NOVO] media types do PATCH com duas grafias da spec: 6 corpos contra 4 no oficial. Desde
+       07/nov a errata do usuário (--aux) dá a forma correta; medir no próximo teste.
+  N.22 [VOLTOU; CONSERTADO NA DEFINIÇÃO, SEM MEDIÇÃO] /{notificationTarget} como path_operation,
+       com o corpo XX (LEIA-ME, item b).
+  N.23 [NOVO, CONSERTADO NO CÓDIGO, SEM MEDIÇÃO] faltante cobrada sem ver as regras de outras
+       seções: retentativas sem resultado e regras redundantes (175 e 176 no run de 07/nov).
   N.7  ErrorResponseDefault/Patch nunca resolvidos: as regras ficam no banco com $ref local e
        nota (rules_never_completed), não somem.
   N.8  required copiado da coluna M, com lixo: Resource [id, attributes, n/a], MoiChange,
-       PatchItem, Scope.
+       PatchItem, Scope. LIXO CONSERTADO em 07/nov, sem medição; coluna M A DECIDIR.
   N.9  chave de callback {notificationTarget} x {request.body#/notificationRecipientAddress}: 5/5.
-  N.10 NotifyEvent sem seção própria: 5 itens ausentes.
+  N.10 NotifyEvent sem seção própria: 5 itens ausentes. CONSERTADO NO READER em 07/nov, sem
+       medição (título de cláusula escrito como texto comum). O título diz NotifyMoiEvent (erro da
+       spec): a errata do usuário (--aux, desde 07/nov) dá NotifyEvent.
   N.11 modificationsIn como query param no PATCH (extra, com oneOf): provável spec x YAML.
-  N.12 forma de array: items x properties.<x>.items (8 ausentes + 6 extras + 5 diferentes).
+  N.12 forma de array. CONSERTADO em 07/nov nos dois repos, sem medição: propriedade array é
+       uma regra (properties.<x>, valor "array of ..."), como a spec e o YAML a escrevem.
   N.13 NotifyMoiDeletion.allOf: única XX; correção não convergiu em 3 tentativas.
   N.14 160 e 161 usam 3 tentativas para corrigir references e rule_text (§3.28).
   N.15 campo tratado como tipo: notificationRecipientAddress -> TS28622_ComDefs.yaml inventado.
-  N.17 correção abaixo do limite de 10% some: defeito geral. Não afeta mais a complementação
-       (que não tem nova tentativa), mas segue para as regras comuns.
+  N.17 [CONSERTADO NO CÓDIGO, SEM MEDIÇÃO] correção abaixo do limite de 10% sumia: o limite
+       passou a 0, qualquer correção gera nova tentativa.
   N.19 nome de tipo com segmento faltando não converge na revisão final (finding_problems.md).
-  N.18 PENDÊNCIAS DOS PLANOS ANTIGOS: _dedupe_rules; tipo definido em tabela; score-limite do
+  N.18 PENDÊNCIAS DOS PLANOS ANTIGOS: _dedupe_rules (CONSERTADO em 07/nov); tipo definido em tabela; score-limite do
        fallback; origem nunca declarada x anexo. Plano: docs/plano_final_problemas_20261102.md.
   §2.2 400 do PATCH. | §3.10 Resource.oneOf/anyOf (delegado). | §3.5 style/explode.
   N.3a array(Uri) do DELETE, spec x YAML. | N.5 headers de resposta. | §3.20 tempo.
@@ -104,13 +150,23 @@ ABERTO:
 
 A MEDIR NO RUN COMPLETO DA ProvMnS (na sonda de 07/nov já aparecem, sem medição pelo
   instrumento): §3.19 media types do PATCH (6 corpos, ver N.21) | §3.4/N.3b GET 200 | §1.2
-  respostas do PUT | R.7 Resource | P9 PUT default (continua: $ref para Resource) | 4XX/5XX
-  dos callbacks.
+  respostas do PUT | R.7 Resource | P9 PUT default (CONSERTADO em 07/nov, sem medição) |
+  4XX/5XX dos callbacks.
+
+INSTRUMENTO MUDOU EM 07/nov (openapi_analysis, 1612754 e 98b7a87): (1) o items de uma propriedade
+  array deixou de ser regra própria na raiz do schema (ProvMnS v18.2.0: 113 -> 107 alvos); (2) um
+  default do oficial passou a ser coberto pelos 4XX/5XX do banco na mesma operação (decisão de
+  julho: 4XX/5XX não é defeito). Os números anteriores a 07/nov não são comparáveis diretamente;
+  recalculados no quadro do ESTADO acima. Ver o RASTREIO e o RULES.md do openapi_analysis.
 
 NÃO É DEFEITO DO BANCO: 4XX/5XX x default (convenção); noitifyMOIChanges (grafia da
   spec, L7305); DELETE 204 e scope do DELETE (spec x YAML).
 
-PRÓXIMO: medir o conserto do N.20 e rodar a ProvMnS completa. A PerfMnS já rodou com o fluxo
+ERROS DE REDAÇÃO DA SPEC: lista conferida no YAML oficial em docs/RASTREIO.md ("Erros de redação da
+  spec"). Desde 07/nov entram como entrada do usuário: --aux data/inputs/auxiliary/user_errata_28532.md.
+
+PRÓXIMO: rodar a ProvMnS completa, que mede N.6, N.17, N.20 e N.22 (consertados em 07/nov). O run
+  iniciado em 07/nov roda SEM a errata; os testes seguintes usam --aux. A PerfMnS já rodou com o fluxo
   novo e com Reflector e Validator vendo regras inteiras (07/nov): sem regressão. Material do
   run de 02/nov: docs/run_provmns_20261102/.
 
@@ -155,18 +211,33 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        acusa), MoiChange + value, PatchItem + from/value, Scope [scopeType]. O juiz do YAML
        (judge-v23) dá erro em 4; o required do PerfMnS, mesma lógica, saiu melhoria no
        judge-v13. A DECIDIR, medindo nas duas MnS.
+       LIXO CONSERTADO em 07/nov, SEM MEDIÇÃO: rules_check reprova um 'required' com item que não
+       é nome de propriedade ("n/a"); a regra volta ao Extractor para correção
+       (tests/unit/test_rules_check_required.py). A decisão sobre a coluna M continua aberta.
   N.9  CHAVE DE CALLBACK. As 5 usam {notificationTarget}; o oficial usa
        {request.body#/notificationRecipientAddress}. A spec cita o campo em L5928; falta ver
        onde a informação se perde. Sem conserto.
   N.10 NOTIFYEVENT. L7199 "12.1.1.4.1a.10 Type NotifyMoiEvent" não é título em markdown (sem
        #) e o nome difere do tipo. A definição cai na 194 (PatchItem), que só emitiu PatchItem.
+       CONFIRMADO E CONSERTADO em 07/nov, SEM MEDIÇÃO: o Reader (parsers.py,
+       _promote_plain_clause_headings) torna título uma linha de cláusula entre linhas em branco
+       cujo irmão anterior ou pai já é título. No i20 isso pega exatamente 7 linhas: 11.1.1.4a.1,
+       12.1.1.2.6 (mapeamento do notifyEvent), 12.1.1.4.1a.10 e 4 da solução YANG. RISCO: o título
+       diz NotifyMoiEvent; a tabela e a 12.1.1.4.1 dizem NotifyEvent. EFEITO COLATERAL: os ids das
+       seções depois de 11.1.1.4a.1 mudam (o "184" dos documentos antigos não vale em runs novos).
        Ausentes: allOf, required, 3 propriedades (em 15/set vinham da 162 como XX). Corpo do
        callback existe, com $ref local para NotifyEvent, que ninguém define.
   N.11 modificationsIn. Retida na 156 e emitida na 184. O YAML não tem esse parâmetro, mas a
        tabela da spec traz "modificationsIn | query" (L5311): provável spec x YAML, não defeito.
   N.12 FORMA DE ARRAY. O banco separa array em properties.<x> e properties.<x>.items; o
        oficial, pelo instrumento, tem <x> e items. A informação está no banco, inclusive em
-       Resource.additionalProperties. A DECIDIR: ajuste do banco ou do instrumento.
+       Resource.additionalProperties.
+       CONSERTADO em 07/nov, SEM MEDIÇÃO, pela spec e pelo YAML: a spec dá ao atributo um tipo só
+       (array(X)), e as 25 propriedades array dos 8 YAMLs escrevem type e items juntos na
+       propriedade. Neste repo: uma regra properties.<x> com valor "array of ..." (prompt do
+       Extractor) e rules_check não aceita mais properties.<x>.items. No openapi_analysis: o items
+       de propriedade deixou de ser regra própria na raiz (ver nota do instrumento acima). O
+       openapi_generator já esperava essa forma.
   N.13 NotifyMoiDeletion.allOf (191): o Validator pediu para pôr as propriedades dentro do
        allOf; force-include após 3 tentativas. As irmãs 190 e 192 passaram sem isso.
   N.14 160 e 161: as 3 tentativas foram correções normais de references e rule_text, e na 161
@@ -187,9 +258,14 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        grande, a regra com correção pendente não volta nem entra. Vale para qualquer regra.
        Medido: 1 caso em 02/nov (184), nenhum em 15/set. Desde 07/nov a complementação de $ref não
        passa por esse limite: é aceita ou recusada na mesma passagem, sem nova tentativa.
+       CONSERTADO em 07/nov: VALIDATION_ERROR_THRESHOLD = 0.0 (settings.py). Na sonda de 5 seções,
+       a 152 e a 184 voltaram com uma correção pendente, como esperado. Qualquer
+       correção manda a seção de volta ao Extractor; na última tentativa, a regra entra por
+       force-include, marcada. Custo: mais tentativas em seções com uma correção só. Medir.
   N.18 PENDÊNCIAS DOS PLANOS ANTIGOS (conferidas no código em 02/nov):
-       (a) _dedupe_rules fica com a PRIMEIRA regra; a Etapa 3 pedia a validada. R.4 foi resolvido
-           na causa, então não há caso medido, mas uma XX ainda pode tomar o lugar de uma OK.
+       (a) CONSERTADO em 07/nov: _dedupe_rules fica com a primeira regra VALIDADA do endereço, na
+           posição da primeira; uma XX não toma mais o lugar de uma OK (tests/unit/
+           test_builder_dedupe.py). Antes ficava com a primeira, fosse qual fosse.
        (b) Etapa 2: o CHECK 1 cobre título e cláusula, não a tabela em que a seção define tipos
            ("simple data types"). R.3 não voltou em 28/out, mas foi instável nas sondas.
        (c) Fallback: o texto do score-limite (0,5) existe, mas não há caso válido medido; o
@@ -202,20 +278,66 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        substituídas pelo fluxo de $ref pendente.
 
 NOVOS (07/nov/2026, sonda ProvMnS e run completo PerfMnS com o fluxo novo):
+  P9   PUT DEFAULT COM $ref PARA Resource. CAUSA ENCONTRADA em 07/nov: a 148 (mapeamento do
+       createMOI) dá "attributeListOut | response body | Resource" sem código de status; o
+       Extractor pôs em default, e o Reflector aprovou ("the clause does not specify an individual
+       HTTP status code, using ... default response is valid"). Nos 8 YAMLs, os 46 default são
+       todos de erro; o corpo de sucesso do PUT está no 200/201 da cláusula do método (172).
+       CONSERTADO, SEM MEDIÇÃO: convenção em rule_type_definitions.py, response — corpo sem
+       código não gera regra, nunca em default.
   N.20 VERIFICAÇÃO RECUSOU COMPLEMENTAÇÃO CORRETA. 5 das 26 complementações da 184, todas de tipo
        LOCAL (Resource, PatchItem, NotifyMOICreation). Para tipo local nada muda: o $ref pendente já
        estava na forma interna. O prompt não dizia isso nem explicava "(this document)#X", e o
        Reflector viu "nada foi completado" (score 0,3-0,4); o Validator confirmou. Efeito: o $ref
        ficou certo, mas a regra ganhou nota de recusa indevida. CONSERTADO no prompt
-       (ref_completion_check_prompts.py), SEM MEDIÇÃO.
+       (ref_completion_check_prompts.py). CONFIRMADO na sonda de 5 seções (152, 158, 174, 182,
+       184; US$ 0,37; data/outputs/diagnostic/held_emission_provmns_5sec_20261107.log): 6 de 6
+       complementações aceitas com score 1,0, Resource e PatchItem locais incluídos.
   N.21 MEDIA TYPES DO PATCH COM DUAS GRAFIAS. A 152 escreveu merge-patch, vnd.3gpp.merge-patch,
        json-patch e vnd.3gpp.json-patch (L5183-5192); a 174 escreveu 3gpp-merge-patch e
        3gpp-json-patch (L5823-5829). São 6 corpos contra 4 no oficial: a spec usa as duas grafias
        para o mesmo media type. Não analisado.
+  N.23 FALTANTE COBRADA SEM VER AS REGRAS DE OUTRAS SEÇÕES (run completo de 07/nov,
+       docs/run_provmns_20261107/run_completo.log).
+       175 (HTTP GET): a Fase 3 pôs os 4 query params do GET em "pular", porque a 150 já os
+       validou; o Extractor não os escreveu e o Reflector (Fase 2) deu 0 faltantes. O Validator, no
+       julgamento regra a regra, cobrou os 4 como faltantes e a Stage 3 manteve. Na nova tentativa
+       o Extractor os escreveu e o mesmo Validator descartou os 4 como "Duplicate of rule already
+       validated in section 150". Tentativa inteira sem resultado.
+       176 (HTTP PATCH): o Reflector (Fase 2) cobrou className e id como path parameters do PATCH.
+       Eles já existem na 147, no nível do path, que vale para todo método. Na nova tentativa saíram
+       em .patch e PASSARAM (endereço diferente): 2 regras redundantes no banco.
+       CAUSA, conferida no código: as etapas de faltantes recebem as regras validadas só DESTA
+       seção — Reflector Fase 2 (validated_rules_by_section[section_id], reflector.py:408) e
+       Validator Stages 1 e 3 (already_validated_for_section, validator.py:628). O Validator Stage
+       2 vê as regras parecidas de outras seções (busca, 5 por regra), mas só para julgar a regra
+       em revisão, não as faltantes que propõe. A lista "pular" da Fase 3 chega ao Reflector
+       Fase 2, não ao Validator.
+       NINGUÉM PEDIU ESSAS REGRAS: os agentes as deduziram. Na 175 o Validator leu a tabela de query
+       params da própria seção (a 150 tem a mesma, e veio antes no documento); na 176 o Reflector
+       aplicou a regra da OpenAPI de que toda variável de path é declarada (o texto da 176 não as
+       define). A dedução é certa olhando só a seção; faltava o quadro completo.
+       CONSERTADO em 07/nov, SEM MEDIÇÃO: (1) a lista "pular" da Fase 3 entra no veredito
+       (format_section_verdict), que o Reflector e o Validator leem; (2) a Fase 2 do Reflector e
+       as Stages 1 e 3 do Validator recebem as regras validadas em outras seções no mesmo path
+       ou schema (parsers.validated_elsewhere, por prefixo do endereço), com a nota de que um
+       parâmetro no nível do path vale para todas as operações. A Stage 2 não recebe: a lista
+       final de faltantes é da Stage 3 (tests/unit/test_validated_elsewhere.py).
+       CUSTO: na ProvMnS, que tem um path só, a lista mostra 20-40 regras inteiras (7-15 mil
+       caracteres) em cada uma das 3 chamadas de faltantes por tentativa de seção. Medir.
+       154 e 163 ainda não conferidas.
   N.22 /{notificationTarget} COMO PATH VOLTOU. Na sonda, a 182 emitiu path_operation em
        /{notificationTarget} e o corpo dele saiu XX (3 tentativas de references). Não saiu no run
-       de 02/nov: varia. A definição de path_operation ainda não diz que esse placeholder é o
+       de 02/nov: varia. A definição de path_operation não dizia que esse placeholder é o
        endereço do consumidor (LEIA-ME dos callbacks, item b).
+       CONSERTADO em 07/nov, SEM MEDIÇÃO: rule_type_definitions.py, em path_operation e
+       path_parameter: uma URI que é só o placeholder do endereço do consumidor, carregado por
+       uma requisição desta API, não é path nem parâmetro de path; é onde o callback é entregue.
+       Um path concreto no consumidor continua path (caso PerfMnS). Verificado nos 8 YAMLs:
+       nenhum path é só um placeholder, nenhum tem {notificationTarget}.
+       SONDA DE 5 SEÇÕES INCONCLUSIVA: a 182 não emitiu o path, mas também nada mais, porque sem
+       o PUT (148/172) a âncora do callback não se resolve, e a 158 errou os 5 callbacks pelo
+       mesmo motivo. Medir no run completo.
 
 
 =============================================================================
