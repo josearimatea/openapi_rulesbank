@@ -1,0 +1,15 @@
+5c2f59e
+ M README.md
+ M docs/RASTREIO.md
+ M docs/problems/Problems_ProvMnS.txt
+ M src/openapi_rulesbank/config/settings.py
+ M src/openapi_rulesbank/graph/rule_bank_flow.py
+ M src/openapi_rulesbank/nodes/builder.py
+ M src/openapi_rulesbank/prompts/extractor_prompts.py
+ M src/openapi_rulesbank/prompts/rule_type_definitions.py
+ M src/openapi_rulesbank/utils/parsers.py
+ M src/openapi_rulesbank/utils/rules_check.py
+ M tests/investigation/provmns/test_held_emission_provmns.py
+?? tests/unit/test_builder_dedupe.py
+?? tests/unit/test_parsers_plain_headings.py
+?? tests/unit/test_rules_check_required.py

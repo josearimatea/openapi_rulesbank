@@ -1,0 +1,8 @@
+98b7a87 [FIX] Cover an official default response with the bank's 4XX/5XX of the same operation
++ alterações não commitadas no working tree (git status abaixo)
+ M docs/RASTREIO.md
+ M docs/RULES.md
+ M src/openapi_analysis/rulesbank/comparison.py
+ M src/openapi_analysis/rulesbank/extraction.py
+ M src/openapi_analysis/schemas/rulesbank.py
+ M tests/rulesbank/test_extraction.py

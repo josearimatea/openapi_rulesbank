@@ -1,0 +1,150 @@
+==============================================================================
+RULES BANK × OFFICIAL YAML — rule by rule
+==============================================================================
+evaluated : 2026-11-07 20:30:36 -03:00
+official  : data/inputs/reference/ProvMnS/TS28532_ProvMnS_v18.2.0.yaml  (v18.2.0)
+bank      : /home/arimatea/Documents/Pessoal/Mestrado/0-Mestrado_Unicamp_2025/5-Projeto_mestrado_ericsson/openapi_multiagents/workspace/openapi_rulesbank/docs/run_provmns_20261107/banco.json
+            spec  · model openai/gpt-5.6-luna · bank generated 2026-11-07 19:03:12 -03:00
+
+ADDRESS   95/107 official rules have a bank rule  → coverage  88.8%   (12 missing)
+VALUE     73 equal · 14 different · 8 not comparable  → fidelity  83.9%
+BANK      95 covering + 1 duplicates + 8 more ranges + 19 extra = 123 rules   (2 with validation_passed=False)
+ESTIMATE  ~80 of the 95 covered rules agree with the official (83.9%, the fidelity of the 87 comparable ones)
+          = ~74.8% of the 107 official rules; the 14 diff are differences, not proven errors
+
+                          covered = equal + diff + n/c
+rule_type        expected  covered  coverage  equal  diff  n/c    dup range  extra  bank
+callback                5        5    100.0%      0     5    0      0     0      0     5
+path_operation          4        4    100.0%      4     0    0      0     0      0     4
+path_parameter          2        2    100.0%      2     0    0      0     0      2     4
+query_parameter         5        5    100.0%      5     0    0      0     0      3     8
+request_body           11       10     90.9%     10     0    0      0     0      2    12
+response               21       18     85.7%      8     5    5      1     8      6    33
+schema_property        59       51     86.4%     44     4    3      0     0      6    57
+TOTAL                 107       95     88.8%     73    14    8      1     8     19   123
+                          bank = covered + dup + range + extra
+
+LEGEND
+  expected  rules extracted from the official YAML (one per address)
+  covered   … that have at least one bank rule on the same address; an official
+            default response is also covered by the bank's 4XX / 5XX of that operation
+            covered = equal + diff + n/c
+  coverage  covered / expected                       (is the ADDRESS there?)
+  equal     the bank rule's value is the official value (for a default covered by
+            4XX / 5XX: the value of each of them)
+  diff      the value is DIFFERENT from the official — not necessarily wrong. Only the
+            semantic review (layer 3) rules a difference an error or an improvement.
+  n/c       not comparable: the official YAML holds no value at that address to compare
+  fidelity  equal / (equal + diff)                   (is the VALUE the official one?)
+  dup       bank rules on an address another bank rule already holds (duplicates)
+  range     the second of the 4XX and 5XX that together cover one official default
+  extra     bank rules on no official address (an invention, a wrong address, or
+            something the spec asks for that the official YAML leaves out)
+  bank      rules in the bank = covered + dup + range + extra
+  ESTIMATE  fidelity applied to every covered rule — the n/c ones too: how many bank
+            rules agree with the official, of the covered and of the expected (a
+            missing rule counts as not there). An agreement estimate, not a
+            correctness one.
+
+MISSING — official rules with no bank rule (12):
+  - request_body    paths./{className}={id}.put.callbacks.notifyMOIChanges.post.requestBody  ·  content
+  - response        paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses  ·  204
+  - response        paths./{className}={id}.patch.responses  ·  200
+  - response        paths./{className}={id}.patch.responses  ·  204
+  - schema_property components/schemas/Resource  ·  oneOf
+  - schema_property components/schemas/Resource  ·  additionalProperties
+  - schema_property components/schemas/Resource  ·  items
+  - schema_property components/schemas/Resource  ·  anyOf
+  - schema_property components/schemas/NotifyEvent  ·  required
+  - schema_property components/schemas/NotifyEvent  ·  properties.specificProblem
+  - schema_property components/schemas/NotifyEvent  ·  properties.additionalText
+  - schema_property components/schemas/NotifyEvent  ·  properties.additionalInformation
+
+WRONG VALUE — on the right address (14):
+  ! response        paths./{className}={id}.get.responses  ·  default
+      official: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseGet'
+      bank    : 4XX: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+      bank    : 5XX: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+      why     : default covered by 4XX, 5XX — 4XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseGet')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]; 5XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseGet')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]
+  ! response        paths./{className}={id}.put.responses  ·  default
+      official: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseDefault'
+      bank    : 5XX: $ref: '#/components/schemas/ErrorResponseDefault'
+      bank    : 5XX: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+      bank    : 4XX: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+      why     : default covered by 5XX, 4XX — 5XX: §3.23 external $ref lost its file: ['ErrorResponseDefault']; 4XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseDefault')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]
+  ! callback        paths./{className}={id}.put.callbacks.notifyMOICreation  ·  post
+      official: {request.body#/notificationRecipientAddress}
+      bank    : {request.body#/notificationTarget}
+      why     : expression '{request.body#/notificationTarget}'
+  ! callback        paths./{className}={id}.put.callbacks.notifyMOIDeletion  ·  post
+      official: {request.body#/notificationRecipientAddress}
+      bank    : {request.body#/notificationTarget}
+      why     : expression '{request.body#/notificationTarget}'
+  ! callback        paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges  ·  post
+      official: {request.body#/notificationRecipientAddress}
+      bank    : {request.body#/notificationTarget}
+      why     : expression '{request.body#/notificationTarget}'
+  ! callback        paths./{className}={id}.put.callbacks.notifyEvent  ·  post
+      official: {request.body#/notificationRecipientAddress}
+      bank    : {request.body#/notificationTarget}
+      why     : expression '{request.body#/notificationTarget}'
+  ! callback        paths./{className}={id}.put.callbacks.notifyMOIChanges  ·  post
+      official: {request.body#/notificationRecipientAddress}
+      bank    : {request.body#/notificationTarget}
+      why     : expression '{request.body#/notificationTarget}'
+  ! response        paths./{className}={id}.delete.responses  ·  200
+      official: 
+      bank    : array of $ref: 'TS28623_ComDefs.yaml#/components/schemas/Uri'
+      why     : bank has $ref [('TS28623_ComDefs.yaml', 'Uri')] where the YAML has none
+  ! response        paths./{className}={id}.delete.responses  ·  default
+      official: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseDefault'
+      bank    : $ref: '#/components/schemas/ErrorResponseDefault'
+      why     : §3.23 external $ref lost its file: ['ErrorResponseDefault']
+  ! response        paths./{className}={id}.patch.responses  ·  default
+      official: oneOf: [$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseDefault', $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponsePatch']
+      bank    : 4XX: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+      bank    : 5XX: $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+      why     : default covered by 4XX, 5XX — 4XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseDefault'), ('TS28623_ComDefs.yaml', 'ErrorResponsePatch')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]; 5XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseDefault'), ('TS28623_ComDefs.yaml', 'ErrorResponsePatch')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]
+  ! schema_property components/schemas/Resource  ·  required
+      official: [id]
+      bank    : [id, attributes]
+      why     : missing [] extra ['attributes']
+  ! schema_property components/schemas/MoiChange  ·  required
+      official: [notificationId, op, path]
+      bank    : [notificationId, op, path, value]
+      why     : missing [] extra ['value']
+  ! schema_property components/schemas/MoiChange  ·  properties.path
+      official: $ref: 'TS28623_ComDefs.yaml#/components/schemas/Uri'
+      bank    : string
+      why     : refs missing [('TS28623_ComDefs.yaml', 'Uri')] extra []
+  ! schema_property components/schemas/PatchItem  ·  required
+      official: [op, path]
+      bank    : [op, from, path, value]
+      why     : missing [] extra ['from', 'value']
+
+DUPLICATES — one official address, several bank rules (1 addresses):
+  = response        paths./{className}={id}.put.responses  ·  default
+      [10] $ref: '#/components/schemas/ErrorResponseDefault'
+      [38] $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+      [37] $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'
+
+EXTRA — bank rules on no official address (19):
+  + [17] request_body    paths./{className}={id}.patch.requestBody  ·  content   (not_in_official_yaml)
+  + [19] request_body    paths./{className}={id}.patch.requestBody  ·  content   (not_in_official_yaml)
+  + [20] response        paths./{className}={id}.patch.responses  ·  400   (not_in_official_yaml)
+  + [22] response        paths./{className}={id}.delete.responses  ·  4XX   (not_in_official_yaml)
+  + [23] response        paths./{className}={id}.delete.responses  ·  5XX   (not_in_official_yaml)
+  + [24] path_parameter  paths./{className}={id}.patch  ·  parameters[in=path,name=className]   (not_in_official_yaml)
+  + [25] path_parameter  paths./{className}={id}.patch  ·  parameters[in=path,name=id]   (not_in_official_yaml)
+  + [26] query_parameter paths./{className}={id}.patch  ·  parameters[in=query,name=modificationsIn]   (not_in_official_yaml)
+  + [46] response        paths./{className}={id}.delete.responses  ·  204   (not_in_official_yaml)
+  + [47] response        paths./{className}={id}.delete.responses  ·  5XX   (not_in_official_yaml)
+  + [48] query_parameter paths./{className}={id}.delete  ·  parameters[in=query,name=scope]   (not_in_official_yaml)
+  + [49] query_parameter paths./{className}={id}.delete  ·  parameters[in=query,name=filter]   (not_in_official_yaml)
+  + [51] response        paths./{className}={id}.delete.responses  ·  4XX   (not_in_official_yaml)
+  + [73] schema_property components/schemas/Scope  ·  required   (not_in_official_yaml)
+  + [111] schema_property components/schemas/NotifyMoiEvent  ·  properties.additionalText   (not_in_official_yaml)
+  + [112] schema_property components/schemas/NotifyMoiEvent  ·  properties.additionalInformation   (not_in_official_yaml)
+  + [113] schema_property components/schemas/NotifyMoiEvent  ·  required   (not_in_official_yaml)
+  + [114] schema_property components/schemas/NotifyMoiEvent  ·  properties.specificProblem   (not_in_official_yaml)
+  + [115] schema_property components/schemas/NotifyMoiEvent  ·  allOf   (not_in_official_yaml)

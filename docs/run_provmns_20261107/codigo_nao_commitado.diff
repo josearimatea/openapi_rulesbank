@@ -1,0 +1,541 @@
+diff --git a/README.md b/README.md
+index 07bf901..e4b6e7d 100644
+--- a/README.md
++++ b/README.md
+@@ -170,7 +170,7 @@ Rules passing all stages → `validated_rules` (accumulated via `operator.add`).
+ **Conditional routing** (`conditions.should_retry_section_or_build`):
+ - Counts only **`correction`** errors against `MAX_ITERATIONS` (`split` and `discard` route through `validator_section_reflection`, not retry).
+ - `error_rate = len(correction_errors) / len(reflected_rules)`
+-- If `error_rate > VALIDATION_ERROR_THRESHOLD` (10%) AND `section_iteration_count < MAX_ITERATIONS` (3) → retry section
++- If `error_rate > VALIDATION_ERROR_THRESHOLD` (0: any correction) AND `section_iteration_count < MAX_ITERATIONS` (3) → retry section
+ - Otherwise → proceed to Builder
+ 
+ | | |
+diff --git a/docs/RASTREIO.md b/docs/RASTREIO.md
+index 925c717..f8c989d 100644
+--- a/docs/RASTREIO.md
++++ b/docs/RASTREIO.md
+@@ -648,3 +648,40 @@ path caía depois do corte, o agente via um POST sem path. Toda lista de regras
+ lê passou a ir inteira (utils/parsers.format_rule), assim como os motivos de descarte e
+ as instruções de correção, que também eram cortados. Sonda da 242: antes 1 em 3 com a
+ faltante fantasma, depois 5 em 5 de primeira.
++
++## Erros de redação da spec (3GPP TS 28.532)
++
++Seção à parte para os erros que estão no texto da 3GPP, e não no pipeline. Cada um foi conferido
++no arquivo que o pipeline lê (`data/inputs/3gpp/md/28532-i20.md`, linhas citadas) e na release
++seguinte (`28532-k00.md`). O primeiro caso tem registro detalhado acima, em "Erro de grafia na
++própria spec".
++
++**Política (decisão de 13/set/2026):** não se faz o pipeline adivinhar a grafia certa; o
++requisito é só **não duplicar**. Sair com o nome errado é aceitável. A exceção em aberto é o caso
++em que o erro quebra uma referência (`NotifyEvent`, abaixo).
++
++### Grafia de nomes
++
++| Erro na spec | Onde (i20) | Forma correta e frequência | Na k00 | Efeito no pipeline | Estado |
++|---|---|---|---|---|---|
++| `NotifyAttributeValueChanges`, sem "Moi" | tabela 12.1.1.3.2.4.3.1-2, L5964 | `NotifyMoiAttributeValueChanges`, 6x (contra 1) | persiste | tipo retido nunca casa com o definido (N.19) | aceito como erro da fonte (13/set) |
++| `NotifyMOICreation`, `NotifyMOIDeletion`, "MOI" em maiúsculas | mesma tabela, L5962-5963; 12.1.1.4.1, L6036 | `NotifyMoiCreation` 5x (contra 2), `NotifyMoiDeletion` 6x (contra 2) | persiste (2x cada) | grafia minoritária no `$ref`; casa pela normalização de caixa (R.5) | aceito |
++| Título `12.1.1.4.1a.10 Type NotifyMoiEvent` | L7199 | `NotifyEvent`: a tabela da própria seção (L7201), as tabelas de tipos (L5969, L6048), o anexo e o YAML oficial | persiste | o nome vem do título: o schema sairia `NotifyMoiEvent`, e o `$ref` do callback aponta para `NotifyEvent` | **A DECIDIR:** o erro quebra uma referência |
++| `noitifyMOIChanges`, letras trocadas | enum `CmNotificationTypes`, L7305 | `notifyMOIChanges` | persiste | o banco repete o erro da tabela | aceito (o YAML oficial corrige) |
++| `Error-Response`, com hífen | PerfMnS, 12.3.1.2.3.2.1.3.1 POST, L8600 | `ErrorResponse` | persiste | o tipo retido não casava com o resolvido (R.5) | consertado: grafias que só diferem em hífen ou caixa casam |
++| Media types do PATCH com duas grafias | `vnd.3gpp.merge-patch+json` e `vnd.3gpp.json-patch+json` em 12.1.1.1.4.2 (L5186, L5192); `3gpp-merge-patch+json` e `3gpp-json-patch+json` em 12.1.1.3.2.1.3.3 (L5823, L5829) | o YAML oficial usa só a forma `3gpp-…` (3x contra 2) | persiste | 6 corpos do PATCH contra 4 no oficial (N.21) | **A DECIDIR:** qual forma vale |
++
++Repare no `NotifyEvent`: nos outros casos, o título da cláusula tinha a grafia certa e a tabela
++errava. Por isso a regra do Extractor diz que o nome vem do título ("A NAME IS TAKEN FROM ITS
++DEFINING HEADING"). Neste caso é o contrário: o título erra e a tabela acerta.
++
++### Formatação: títulos sem estilo de título
++
++Sete títulos de cláusula estão no corpo do documento como texto comum, sem o estilo de título do
++Word, e por isso o markdown não os marca com `#`: 11.1.1.4a.1 (L2350), 12.1.1.2.6 (L5519),
++12.1.1.4.1a.10 (L7199) e 12.1.3.2.2, 12.1.3.2.3, 12.1.3.2.4, 12.1.3.2.6 (L8094-8436). Na k00, o
++12.1.1.4.1a.10 tem estilo. O conteúdo de cada um caía na seção anterior; o do 12.1.1.4.1a.10 é a
++definição de `NotifyEvent` (N.10). Consertado no Reader em 07/nov (`_promote_plain_clause_headings`),
++sem medição. O RASTREIO do `openapi_analysis` registra o mesmo problema na busca do juiz (o título
++do `notifyEvent` sem estilo, deixado para o `qdrant_3gpp_rag`).
++
+diff --git a/docs/problems/Problems_ProvMnS.txt b/docs/problems/Problems_ProvMnS.txt
+index 00ccb7f..a72bb3b 100644
+--- a/docs/problems/Problems_ProvMnS.txt
++++ b/docs/problems/Problems_ProvMnS.txt
+@@ -78,25 +78,28 @@ RESOLVIDO, confirmado em run completo:
+   §3.19b/c    substituídos pelo openapi_analysis (mede valor e extras).
+ 
+ ABERTO:
+-  N.20 [NOVO, CONSERTADO NO PROMPT, SEM MEDIÇÃO] a verificação recusou 5 complementações
+-       CORRETAS de tipo local na sonda de 07/nov.
++  N.20 [NOVO, CONSERTADO, CONFIRMADO na sonda de 5 seções] a verificação recusou 5
++       complementações CORRETAS de tipo local na sonda de 07/nov.
+   N.21 [NOVO] media types do PATCH com duas grafias da spec: 6 corpos contra 4 no oficial.
+-  N.22 [VOLTOU] /{notificationTarget} como path_operation, com o corpo XX (LEIA-ME, item b).
++  N.22 [VOLTOU; CONSERTADO NA DEFINIÇÃO, SEM MEDIÇÃO] /{notificationTarget} como path_operation,
++       com o corpo XX (LEIA-ME, item b).
+   N.7  ErrorResponseDefault/Patch nunca resolvidos: as regras ficam no banco com $ref local e
+        nota (rules_never_completed), não somem.
+   N.8  required copiado da coluna M, com lixo: Resource [id, attributes, n/a], MoiChange,
+-       PatchItem, Scope.
++       PatchItem, Scope. LIXO CONSERTADO em 07/nov, sem medição; coluna M A DECIDIR.
+   N.9  chave de callback {notificationTarget} x {request.body#/notificationRecipientAddress}: 5/5.
+-  N.10 NotifyEvent sem seção própria: 5 itens ausentes.
++  N.10 NotifyEvent sem seção própria: 5 itens ausentes. CONSERTADO NO READER em 07/nov, sem
++       medição (título de cláusula escrito como texto comum).
+   N.11 modificationsIn como query param no PATCH (extra, com oneOf): provável spec x YAML.
+-  N.12 forma de array: items x properties.<x>.items (8 ausentes + 6 extras + 5 diferentes).
++  N.12 forma de array. CONSERTADO em 07/nov nos dois repos, sem medição: propriedade array é
++       uma regra (properties.<x>, valor "array of ..."), como a spec e o YAML a escrevem.
+   N.13 NotifyMoiDeletion.allOf: única XX; correção não convergiu em 3 tentativas.
+   N.14 160 e 161 usam 3 tentativas para corrigir references e rule_text (§3.28).
+   N.15 campo tratado como tipo: notificationRecipientAddress -> TS28622_ComDefs.yaml inventado.
+-  N.17 correção abaixo do limite de 10% some: defeito geral. Não afeta mais a complementação
+-       (que não tem nova tentativa), mas segue para as regras comuns.
++  N.17 [CONSERTADO NO CÓDIGO, SEM MEDIÇÃO] correção abaixo do limite de 10% sumia: o limite
++       passou a 0, qualquer correção gera nova tentativa.
+   N.19 nome de tipo com segmento faltando não converge na revisão final (finding_problems.md).
+-  N.18 PENDÊNCIAS DOS PLANOS ANTIGOS: _dedupe_rules; tipo definido em tabela; score-limite do
++  N.18 PENDÊNCIAS DOS PLANOS ANTIGOS: _dedupe_rules (CONSERTADO em 07/nov); tipo definido em tabela; score-limite do
+        fallback; origem nunca declarada x anexo. Plano: docs/plano_final_problemas_20261102.md.
+   §2.2 400 do PATCH. | §3.10 Resource.oneOf/anyOf (delegado). | §3.5 style/explode.
+   N.3a array(Uri) do DELETE, spec x YAML. | N.5 headers de resposta. | §3.20 tempo.
+@@ -104,13 +107,18 @@ ABERTO:
+ 
+ A MEDIR NO RUN COMPLETO DA ProvMnS (na sonda de 07/nov já aparecem, sem medição pelo
+   instrumento): §3.19 media types do PATCH (6 corpos, ver N.21) | §3.4/N.3b GET 200 | §1.2
+-  respostas do PUT | R.7 Resource | P9 PUT default (continua: $ref para Resource) | 4XX/5XX
+-  dos callbacks.
++  respostas do PUT | R.7 Resource | P9 PUT default (CONSERTADO em 07/nov, sem medição) |
++  4XX/5XX dos callbacks.
++
++INSTRUMENTO MUDOU EM 07/nov (openapi_analysis): o items de uma propriedade array deixou de ser
++  regra própria na raiz do schema. ProvMnS v18.2.0: 113 -> 107 alvos. Os números anteriores a
++  07/nov que usam 113 (71,7% etc.) não são comparáveis diretamente: o banco de 15/set fica em
++  81/107 (75,7%), o de 02/nov em 76/107 a recalcular. Ver o RASTREIO do openapi_analysis.
+ 
+ NÃO É DEFEITO DO BANCO: 4XX/5XX x default (convenção); noitifyMOIChanges (grafia da
+   spec, L7305); DELETE 204 e scope do DELETE (spec x YAML).
+ 
+-PRÓXIMO: medir o conserto do N.20 e rodar a ProvMnS completa. A PerfMnS já rodou com o fluxo
++PRÓXIMO: rodar a ProvMnS completa, que mede N.6, N.17, N.20 e N.22 (consertados em 07/nov). A PerfMnS já rodou com o fluxo
+   novo e com Reflector e Validator vendo regras inteiras (07/nov): sem regressão. Material do
+   run de 02/nov: docs/run_provmns_20261102/.
+ 
+@@ -155,18 +163,33 @@ NOVOS (02/nov/2026, run completo ProvMnS):
+        acusa), MoiChange + value, PatchItem + from/value, Scope [scopeType]. O juiz do YAML
+        (judge-v23) dá erro em 4; o required do PerfMnS, mesma lógica, saiu melhoria no
+        judge-v13. A DECIDIR, medindo nas duas MnS.
++       LIXO CONSERTADO em 07/nov, SEM MEDIÇÃO: rules_check reprova um 'required' com item que não
++       é nome de propriedade ("n/a"); a regra volta ao Extractor para correção
++       (tests/unit/test_rules_check_required.py). A decisão sobre a coluna M continua aberta.
+   N.9  CHAVE DE CALLBACK. As 5 usam {notificationTarget}; o oficial usa
+        {request.body#/notificationRecipientAddress}. A spec cita o campo em L5928; falta ver
+        onde a informação se perde. Sem conserto.
+   N.10 NOTIFYEVENT. L7199 "12.1.1.4.1a.10 Type NotifyMoiEvent" não é título em markdown (sem
+        #) e o nome difere do tipo. A definição cai na 194 (PatchItem), que só emitiu PatchItem.
++       CONFIRMADO E CONSERTADO em 07/nov, SEM MEDIÇÃO: o Reader (parsers.py,
++       _promote_plain_clause_headings) torna título uma linha de cláusula entre linhas em branco
++       cujo irmão anterior ou pai já é título. No i20 isso pega exatamente 7 linhas: 11.1.1.4a.1,
++       12.1.1.2.6 (mapeamento do notifyEvent), 12.1.1.4.1a.10 e 4 da solução YANG. RISCO: o título
++       diz NotifyMoiEvent; a tabela e a 12.1.1.4.1 dizem NotifyEvent. EFEITO COLATERAL: os ids das
++       seções depois de 11.1.1.4a.1 mudam (o "184" dos documentos antigos não vale em runs novos).
+        Ausentes: allOf, required, 3 propriedades (em 15/set vinham da 162 como XX). Corpo do
+        callback existe, com $ref local para NotifyEvent, que ninguém define.
+   N.11 modificationsIn. Retida na 156 e emitida na 184. O YAML não tem esse parâmetro, mas a
+        tabela da spec traz "modificationsIn | query" (L5311): provável spec x YAML, não defeito.
+   N.12 FORMA DE ARRAY. O banco separa array em properties.<x> e properties.<x>.items; o
+        oficial, pelo instrumento, tem <x> e items. A informação está no banco, inclusive em
+-       Resource.additionalProperties. A DECIDIR: ajuste do banco ou do instrumento.
++       Resource.additionalProperties.
++       CONSERTADO em 07/nov, SEM MEDIÇÃO, pela spec e pelo YAML: a spec dá ao atributo um tipo só
++       (array(X)), e as 25 propriedades array dos 8 YAMLs escrevem type e items juntos na
++       propriedade. Neste repo: uma regra properties.<x> com valor "array of ..." (prompt do
++       Extractor) e rules_check não aceita mais properties.<x>.items. No openapi_analysis: o items
++       de propriedade deixou de ser regra própria na raiz (ver nota do instrumento acima). O
++       openapi_generator já esperava essa forma.
+   N.13 NotifyMoiDeletion.allOf (191): o Validator pediu para pôr as propriedades dentro do
+        allOf; force-include após 3 tentativas. As irmãs 190 e 192 passaram sem isso.
+   N.14 160 e 161: as 3 tentativas foram correções normais de references e rule_text, e na 161
+@@ -187,9 +210,14 @@ NOVOS (02/nov/2026, run completo ProvMnS):
+        grande, a regra com correção pendente não volta nem entra. Vale para qualquer regra.
+        Medido: 1 caso em 02/nov (184), nenhum em 15/set. Desde 07/nov a complementação de $ref não
+        passa por esse limite: é aceita ou recusada na mesma passagem, sem nova tentativa.
++       CONSERTADO em 07/nov: VALIDATION_ERROR_THRESHOLD = 0.0 (settings.py). Na sonda de 5 seções,
++       a 152 e a 184 voltaram com uma correção pendente, como esperado. Qualquer
++       correção manda a seção de volta ao Extractor; na última tentativa, a regra entra por
++       force-include, marcada. Custo: mais tentativas em seções com uma correção só. Medir.
+   N.18 PENDÊNCIAS DOS PLANOS ANTIGOS (conferidas no código em 02/nov):
+-       (a) _dedupe_rules fica com a PRIMEIRA regra; a Etapa 3 pedia a validada. R.4 foi resolvido
+-           na causa, então não há caso medido, mas uma XX ainda pode tomar o lugar de uma OK.
++       (a) CONSERTADO em 07/nov: _dedupe_rules fica com a primeira regra VALIDADA do endereço, na
++           posição da primeira; uma XX não toma mais o lugar de uma OK (tests/unit/
++           test_builder_dedupe.py). Antes ficava com a primeira, fosse qual fosse.
+        (b) Etapa 2: o CHECK 1 cobre título e cláusula, não a tabela em que a seção define tipos
+            ("simple data types"). R.3 não voltou em 28/out, mas foi instável nas sondas.
+        (c) Fallback: o texto do score-limite (0,5) existe, mas não há caso válido medido; o
+@@ -202,20 +230,37 @@ NOVOS (02/nov/2026, run completo ProvMnS):
+        substituídas pelo fluxo de $ref pendente.
+ 
+ NOVOS (07/nov/2026, sonda ProvMnS e run completo PerfMnS com o fluxo novo):
++  P9   PUT DEFAULT COM $ref PARA Resource. CAUSA ENCONTRADA em 07/nov: a 148 (mapeamento do
++       createMOI) dá "attributeListOut | response body | Resource" sem código de status; o
++       Extractor pôs em default, e o Reflector aprovou ("the clause does not specify an individual
++       HTTP status code, using ... default response is valid"). Nos 8 YAMLs, os 46 default são
++       todos de erro; o corpo de sucesso do PUT está no 200/201 da cláusula do método (172).
++       CONSERTADO, SEM MEDIÇÃO: convenção em rule_type_definitions.py, response — corpo sem
++       código não gera regra, nunca em default.
+   N.20 VERIFICAÇÃO RECUSOU COMPLEMENTAÇÃO CORRETA. 5 das 26 complementações da 184, todas de tipo
+        LOCAL (Resource, PatchItem, NotifyMOICreation). Para tipo local nada muda: o $ref pendente já
+        estava na forma interna. O prompt não dizia isso nem explicava "(this document)#X", e o
+        Reflector viu "nada foi completado" (score 0,3-0,4); o Validator confirmou. Efeito: o $ref
+        ficou certo, mas a regra ganhou nota de recusa indevida. CONSERTADO no prompt
+-       (ref_completion_check_prompts.py), SEM MEDIÇÃO.
++       (ref_completion_check_prompts.py). CONFIRMADO na sonda de 5 seções (152, 158, 174, 182,
++       184; US$ 0,37; data/outputs/diagnostic/held_emission_provmns_5sec_20261107.log): 6 de 6
++       complementações aceitas com score 1,0, Resource e PatchItem locais incluídos.
+   N.21 MEDIA TYPES DO PATCH COM DUAS GRAFIAS. A 152 escreveu merge-patch, vnd.3gpp.merge-patch,
+        json-patch e vnd.3gpp.json-patch (L5183-5192); a 174 escreveu 3gpp-merge-patch e
+        3gpp-json-patch (L5823-5829). São 6 corpos contra 4 no oficial: a spec usa as duas grafias
+        para o mesmo media type. Não analisado.
+   N.22 /{notificationTarget} COMO PATH VOLTOU. Na sonda, a 182 emitiu path_operation em
+        /{notificationTarget} e o corpo dele saiu XX (3 tentativas de references). Não saiu no run
+-       de 02/nov: varia. A definição de path_operation ainda não diz que esse placeholder é o
++       de 02/nov: varia. A definição de path_operation não dizia que esse placeholder é o
+        endereço do consumidor (LEIA-ME dos callbacks, item b).
++       CONSERTADO em 07/nov, SEM MEDIÇÃO: rule_type_definitions.py, em path_operation e
++       path_parameter: uma URI que é só o placeholder do endereço do consumidor, carregado por
++       uma requisição desta API, não é path nem parâmetro de path; é onde o callback é entregue.
++       Um path concreto no consumidor continua path (caso PerfMnS). Verificado nos 8 YAMLs:
++       nenhum path é só um placeholder, nenhum tem {notificationTarget}.
++       SONDA DE 5 SEÇÕES INCONCLUSIVA: a 182 não emitiu o path, mas também nada mais, porque sem
++       o PUT (148/172) a âncora do callback não se resolve, e a 158 errou os 5 callbacks pelo
++       mesmo motivo. Medir no run completo.
+ 
+ 
+ =============================================================================
+diff --git a/src/openapi_rulesbank/config/settings.py b/src/openapi_rulesbank/config/settings.py
+index b0f0200..ab41153 100644
+--- a/src/openapi_rulesbank/config/settings.py
++++ b/src/openapi_rulesbank/config/settings.py
+@@ -177,7 +177,11 @@ MAX_CONTEXT_QUERIES     = 2   # gap queries run per section per attempt
+ # lower to match, keeping what reaches the prompt about the same.
+ CONTEXT_RETRIEVE_CHUNKS = 4   # chunks reaching the prompt per collection searched
+ 
+-VALIDATION_ERROR_THRESHOLD = 0.10  # Loop back to Extractor if error rate exceeds 10%
++# Loop back to the Extractor when the error rate exceeds this. 0.0: any correction
++# sends the section back. At 0.10 a section of 40 rules let a correction drop out of
++# the bank (1/40 = 2.5%): not retried, and force-include waits for the last attempt
++# (Problems N.17).
++VALIDATION_ERROR_THRESHOLD = 0.0
+ MAX_ITERATIONS = 3                  # Maximum Extractor → Validator loops before forcing forward
+ # A $ref target completed by code is accepted when the Reflector's check scores it at
+ # least this; below, the Validator confirms or refuses the completion.
+diff --git a/src/openapi_rulesbank/graph/rule_bank_flow.py b/src/openapi_rulesbank/graph/rule_bank_flow.py
+index 0b97b86..545b8a5 100644
+--- a/src/openapi_rulesbank/graph/rule_bank_flow.py
++++ b/src/openapi_rulesbank/graph/rule_bank_flow.py
+@@ -166,7 +166,7 @@ NODE DESCRIPTIONS
+   │                                                                             │
+   │ Conditional routing (conditions.should_retry_section_or_build):            │
+   │   error_rate = len(validation_errors) / len(reflected_rules)               │
+-  │   if error_rate > VALIDATION_ERROR_THRESHOLD (10%)                          │
++  │   if error_rate > VALIDATION_ERROR_THRESHOLD (0: any)                      │
+   │      AND section_iteration_count < MAX_ITERATIONS (3) → retry section       │
+   │   otherwise → proceed to Builder                                            │
+   └─────────────────────────────────────────────────────────────────────────────┘
+diff --git a/src/openapi_rulesbank/nodes/builder.py b/src/openapi_rulesbank/nodes/builder.py
+index 8dec915..ebc0d31 100644
+--- a/src/openapi_rulesbank/nodes/builder.py
++++ b/src/openapi_rulesbank/nodes/builder.py
+@@ -162,15 +162,22 @@ def _canonical_rule_key(rule: dict) -> tuple:
+ 
+ 
+ def _dedupe_rules(rules: list[dict]) -> list[dict]:
+-    """Keep the first rule for each canonical key, dropping later repeats."""
+-    seen: set[tuple] = set()
++    """Keep one rule per canonical key, in the place of the first one.
++
++    The one kept is the first VALIDATED rule for the key: a rule force-included as
++    not validated (validation_passed=False) never takes the place of a validated
++    one that comes later. Among rules alike in that, the first.
++    """
+     unique: list[dict] = []
++    position: dict[tuple, int] = {}
+     for r in rules:
+         key = _canonical_rule_key(r)
+-        if key in seen:
+-            continue
+-        seen.add(key)
+-        unique.append(r)
++        if key not in position:
++            position[key] = len(unique)
++            unique.append(r)
++        elif (r.get("validation_passed", True)
++              and not unique[position[key]].get("validation_passed", True)):
++            unique[position[key]] = r
+     dropped = len(rules) - len(unique)
+     if dropped:
+         logger.info(f"Deduplicated {dropped} rule(s) — {len(unique)} unique rule(s) kept.")
+diff --git a/src/openapi_rulesbank/prompts/extractor_prompts.py b/src/openapi_rulesbank/prompts/extractor_prompts.py
+index 45d0661..56661be 100644
+--- a/src/openapi_rulesbank/prompts/extractor_prompts.py
++++ b/src/openapi_rulesbank/prompts/extractor_prompts.py
+@@ -386,28 +386,29 @@ RULE TYPES — for each rule, assign exactly one rule_type and fill openapi_mapp
+                     OR a schema-level keyword that constrains the whole schema:
+                     "enum" | "required" | "oneOf" | "anyOf" | "allOf" | "items" |
+                     "additionalProperties"
+-                    WHEN A PROPERTY IS AN ARRAY OR AN OPEN MAP, address the element
+-                    schema by NESTING ONE keyword under the property — never emit a
+-                    bare "properties.<name>" with value "array", which drops the
+-                    element type:
+-                    - array        : "properties.<name>.items"
+-                    - open map     : "properties.<name>.additionalProperties"
+-                    This is the only nesting allowed. A deeper path
+-                    ("properties.<name>.description", "...type") is WRONG — that
+-                    detail is the value of the property's schema, carried in
+-                    openapi_value, not part of the address.
++                    AN ARRAY PROPERTY IS ONE RULE on "properties.<name>": the spec
++                    gives the attribute one type, "array(<T>)", and the YAML writes
++                    `type: array` and its `items` together in the property. The
++                    element goes in the VALUE (below), never in a second rule and
++                    never in the address. Never a bare value "array", which drops
++                    the element type. No nesting is allowed in the address:
++                    "properties.<name>.items", ".description", ".type" are WRONG —
++                    that detail is the value of the property's schema.
++                    [Verified: the 25 array properties of the TS 28.532 YAMLs in
++                    data/inputs/yamls all write type and items together in the
++                    property.]
+    openapi_value  : depends on openapi_field:
+                     - for "properties.<name>": the JSON Schema type ("string" |
+                       "integer" | "boolean" | "object"), or, for a named type, a
+                       $ref in the form the REFERENCE CASES below give it (internal
+                       for a local type, external with the file for an imported one,
+                       pending when not settled)
+-                    - for "properties.<name>.items" (array element) and
+-                      "properties.<name>.additionalProperties" (map value): the
+-                      element/value schema. WHAT DISTINGUISHES THE CASES IS THIS
+-                      VALUE — a $ref when the element is a named type (form per the
+-                      REFERENCE CASES), or a plain type ("string" | "integer" | ...)
+-                      when it is not. Prefer a $ref whenever the element is a named
++                    - for an ARRAY property ("properties.<name>"): "array of "
++                      followed by the element — a $ref when the element is a named
++                      type, in its REFERENCE CASES form ("array of $ref:
++                      '#/components/schemas/<T>'"), or a plain type when it is not
++                      ("array of string"). A named element type also goes in
++                      `references`. Prefer a $ref whenever the element is a named
+                       schema, rather than restating it inline.
+                     - for "enum"      : the allowed values, e.g. "[add, remove, replace]"
+                     - for "required"  : the required property name(s), e.g. "[id]"
+diff --git a/src/openapi_rulesbank/prompts/rule_type_definitions.py b/src/openapi_rulesbank/prompts/rule_type_definitions.py
+index 92f37cd..1ae1fc3 100644
+--- a/src/openapi_rulesbank/prompts/rule_type_definitions.py
++++ b/src/openapi_rulesbank/prompts/rule_type_definitions.py
+@@ -75,7 +75,16 @@ path_operation
+       supplies there is the server root, not the path. [Verified: TS 28.532
+       PerfMnS — table 12.3.1.2.2.1-1 maps notifyThresholdCrossing to POST
+       /notificationSink; its YAML has paths: /notificationSink and a server root
+-      "located in the consumer side".]""",
++      "located in the consumer side".]
++    - A URI that is ONLY a placeholder for the consumer's runtime address — a
++      variable in braces with no resource part, whose value a request of this API
++      carries (a subscription) — is not a path of this API. It is where a callback
++      is delivered: write the callback (see callback), never a path_operation on
++      it. A concrete path, even on the consumer side, stays a path (above).
++      [Verified: TS 28.532 notification-mapping tables 12.1.1.2.1-1 and
++      12.6.1.2.1-1 map notifications to POST {notificationTarget}; none of the
++      eight TS 28.532 YAMLs in data/inputs/yamls has a path made of a placeholder
++      alone, and none has '{notificationTarget}'.]""",
+ 
+ "path_parameter": """\
+ path_parameter
+@@ -103,7 +112,11 @@ path_parameter
+       inside the resource part of the URI is a path_parameter. [Verified: TS
+       28.532 ProvMnS YAML — MnSRoot, MnSVersion and URI-LDN-first-part, defined by
+       pointing at TS 32.158, are server variables; className and id are path
+-      parameters.]""",
++      parameters.]
++    - The variable of a URI that is only the consumer's runtime address (see
++      path_operation) is not a path parameter: there is no path to hold it.
++      [Verified: no TS 28.532 YAML in data/inputs/yamls declares a path parameter
++      notificationTarget.]""",
+ 
+ "query_parameter": """\
+ query_parameter
+@@ -184,7 +197,16 @@ response
+       Registry."
+     - Media Types: "The media type definitions SHOULD be in compliance with
+       RFC6838."
+-  3GPP CONVENTION (observed, not in the reference): none recorded.""",
++  3GPP CONVENTION (observed, not in the reference):
++    - A clause that gives a response BODY with no status code (an operation's
++      mapping table: "<parameter> | response body | <Type>") does not decide the
++      response: its status codes are given by the clause of the resource's HTTP
++      method. Write no response rule from it — never under `default`, which holds
++      what the codes leave uncovered: in these specs, the error body. [Verified:
++      the 46 `default` responses of the eight TS 28.532 YAMLs in data/inputs/yamls
++      are all error schemas; TS 28.532 table 12.1.1.1.2-2 gives "attributeListOut
++      | response body | Resource" with no code, and the ProvMnS YAML carries that
++      body in the PUT's 200 and 201, which 12.1.1.3.2.1.3.1 HTTP PUT gives.]""",
+ 
+ "schema_property": """\
+ schema_property
+diff --git a/src/openapi_rulesbank/utils/parsers.py b/src/openapi_rulesbank/utils/parsers.py
+index d56c853..e963ad9 100644
+--- a/src/openapi_rulesbank/utils/parsers.py
++++ b/src/openapi_rulesbank/utils/parsers.py
+@@ -313,6 +313,47 @@ def _normalize_setext_headings(md_text: str) -> str:
+     return _SETEXT_H2_RE.sub(lambda m: f"## {m.group('title').strip()}", md_text)
+ 
+ 
++# A clause heading the source document left as plain text: the converter dropped
++# its heading style, so the line reads like a paragraph ("12.1.1.4.1a.10 Type X").
++_NUMBERED_ATX_RE = re.compile(r'^(#{1,6})[ \t]+(\d+(?:\.\d+[a-z]?)*[a-z]?)[ \t]', re.MULTILINE)
++_PLAIN_CLAUSE_RE = re.compile(r'^(\d+(?:\.\d+[a-z]?)+)[ \t]+\S.*$')
++
++
++def _promote_plain_clause_headings(md_text: str) -> str:
++    """Rewrites as headings the clause titles the document left as plain text.
++
++    A line is taken as a clause heading only when all of these hold, so a paragraph
++    or a table-of-contents entry is never taken:
++      - it is a clause number with a title, alone between blank lines;
++      - that number is not a heading already (a table-of-contents line repeats
++        a real heading's number);
++      - its previous sibling or its parent IS a heading. It gets the sibling's
++        level, or one below the parent's.
++    Without this, the clause's content falls into the section before it and the
++    rules it defines are judged as another clause's.
++    """
++    levels = {m.group(2): len(m.group(1)) for m in _NUMBERED_ATX_RE.finditer(md_text)}
++    lines = md_text.split("\n")
++    for i, line in enumerate(lines):
++        m = _PLAIN_CLAUSE_RE.match(line)
++        if not m or "](#" in line or m.group(1) in levels:
++            continue
++        if (i > 0 and lines[i - 1].strip()) or (i + 1 < len(lines) and lines[i + 1].strip()):
++            continue
++        number = m.group(1)
++        parent, _, last = number.rpartition(".")
++        sibling = f"{parent}.{int(last) - 1}" if last.isdigit() and int(last) > 1 else ""
++        if sibling in levels:
++            level = levels[sibling]
++        elif parent in levels:
++            level = min(levels[parent] + 1, 6)
++        else:
++            continue
++        lines[i] = f"{'#' * max(level, 2)} {line.strip()}"
++        levels[number] = max(level, 2)
++    return "\n".join(lines)
++
++
+ def parse_sections(md_text: str) -> tuple[list[dict], list[dict]]:
+     """
+     Splits a Markdown document into sections and separates relevant from excluded.
+@@ -343,6 +384,7 @@ def parse_sections(md_text: str) -> tuple[list[dict], list[dict]]:
+             reason     (str) — "symbolic_title" | "keyword_filter"
+     """
+     md_text = _normalize_setext_headings(md_text)
++    md_text = _promote_plain_clause_headings(md_text)
+     raw_sections = [s.strip() for s in md_text.split('## ') if s.strip()]
+ 
+     sections: list[dict] = []
+diff --git a/src/openapi_rulesbank/utils/rules_check.py b/src/openapi_rulesbank/utils/rules_check.py
+index c2e754c..c5450c3 100644
+--- a/src/openapi_rulesbank/utils/rules_check.py
++++ b/src/openapi_rulesbank/utils/rules_check.py
+@@ -77,16 +77,24 @@ _VALID_SECURITY_TYPES = {"oauth2", "http", "apiKey", "openIdConnect"}
+ _VALID_SCHEMA_KEYWORDS = {
+     "enum", "required", "oneOf", "anyOf", "allOf", "items", "additionalProperties",
+ }
+-# A schema_property field names ONE property: "properties.<name>". When that
+-# property is itself a composite, the OpenAPI Schema Object nests exactly one
+-# keyword under it — ".items" (the element schema of an array) or
+-# ".additionalProperties" (the value schema of an open map). No other suffix is a
+-# valid address: ".description", ".type" etc. are data that live INSIDE the
+-# property's schema (carried in openapi_value), not a path to it. This is the
+-# OpenAPI reference's rule (a property IS a Schema Object, and items /
+-# additionalProperties are Schema Object fields), so it holds for any spec, not
+-# just this one.
+-_PROP_FIELD = re.compile(r"properties\.[^.]+(?:\.(?:items|additionalProperties))?$")
++# A schema_property field names ONE property: "properties.<name>". No suffix is a
++# valid address: ".items", ".description", ".type" etc. are data INSIDE the
++# property's schema (carried in openapi_value), not a path to it. An array property
++# is one rule: the spec gives the attribute one type ("array(T)") and the YAML
++# writes type and items together in the property (all 25 array properties of the
++# TS 28.532 YAMLs). Until 07/nov/2026 a nested ".items" / ".additionalProperties"
++# was accepted, which split one attribute into two rules.
++_PROP_FIELD = re.compile(r"properties\.[^.]+$")
++# A property name as JSON Schema 'required' lists it: an identifier, no spaces or "/".
++_PROPERTY_NAME = re.compile(r"[A-Za-z_$][\w\-]*")
++
++
++def _list_items(value: str) -> list[str]:
++    """The items of a list written as '[a, b, c]' (quotes allowed); [] for anything else."""
++    v = value.strip()
++    if not (v.startswith("[") and v.endswith("]")):
++        return []
++    return [x.strip().strip("'\"") for x in v[1:-1].split(",") if x.strip()]
+ # Accepts 3-digit codes ("200", "404"), OpenAPI wildcards ("1XX"–"5XX"), and the
+ # OpenAPI "default" keyword (the response for all undeclared status codes).
+ # Rejects combined forms ("4XX/5XX") and "n/a". A lowercase wildcard ("4xx") is
+@@ -150,18 +158,26 @@ def check_mapping_for_type(rule_type: str, mapping: dict) -> list[str]:
+                 f"got '{obj}'. Use 'components/schemas/<Name>' and put the property or "
+                 "keyword in openapi_field."
+             )
+-        # The field is a named property — "properties.<name>", optionally with a
+-        # single nested ".items" / ".additionalProperties" when that property is an
+-        # array or an open map — OR a schema-level keyword applying to the whole
+-        # schema (enum, required, oneOf, anyOf, allOf, items, additionalProperties).
+-        # A deeper path ("properties.<name>.description") is address noise: that
+-        # detail belongs in openapi_value, not in the field.
++        # The field is a named property — "properties.<name>", an array one
++        # included — OR a schema-level keyword applying to the whole schema (enum,
++        # required, oneOf, anyOf, allOf, items, additionalProperties). Anything
++        # nested ("properties.<name>.items") belongs in openapi_value.
+         if not (_PROP_FIELD.fullmatch(field) or field in _VALID_SCHEMA_KEYWORDS):
+             errors.append(
+-                "openapi_field must be 'properties.<name>' (optionally "
+-                "'.items' / '.additionalProperties' for an array or open map) or "
+-                f"one of {sorted(_VALID_SCHEMA_KEYWORDS)}, got '{field}'."
++                "openapi_field must be 'properties.<name>' — an array property "
++                "included, its element written in openapi_value as 'array of ...' — "
++                f"or one of {sorted(_VALID_SCHEMA_KEYWORDS)}, got '{field}'."
+             )
++        # 'required' lists property names. A table cell such as "n/a" read into the
++        # list is not one, and would require a property no object can have.
++        if field == "required":
++            not_names = [x for x in _list_items(str(mapping.get("openapi_value", "")))
++                         if not _PROPERTY_NAME.fullmatch(x)]
++            if not_names:
++                errors.append(
++                    "a 'required' list holds property names only; remove "
++                    f"{not_names} — not property names."
++                )
+ 
+     elif rule_type in ("path_parameter", "query_parameter"):
+         param_in = "path" if rule_type == "path_parameter" else "query"
+diff --git a/tests/investigation/provmns/test_held_emission_provmns.py b/tests/investigation/provmns/test_held_emission_provmns.py
+index 1526245..e69cece 100644
+--- a/tests/investigation/provmns/test_held_emission_provmns.py
++++ b/tests/investigation/provmns/test_held_emission_provmns.py
+@@ -12,8 +12,11 @@ between are not here. This shows the mechanism; the coverage number is the full
+ 
+     uv run python tests/investigation/provmns/test_held_emission_provmns.py \
+         > data/outputs/diagnostic/held_emission_provmns_<date>.log 2>&1
++
++Pass section title prefixes to run only those, e.g. "12.1.1.4.1 General".
+ """
+ 
++import sys
+ from collections import Counter
+ 
+ from openapi_rulesbank.config.llm_config import usage_tracker
+@@ -53,7 +56,8 @@ def main():
+     state.update(reader_node(state))
+     state.update(contract_builder_node(state))
+     secs = state["parsed_sections"]
+-    chosen = [next(s for s in secs if s["title"].startswith(p)) for p in PREFIXES]
++    chosen = [next(s for s in secs if s["title"].startswith(p))
++              for p in (sys.argv[1:] or PREFIXES)]
+     state["extraction_plan"] = {"sections_to_extract": [
+         {"section_id": s["section_id"], "title": s["title"], "priority": "high",
+          "extraction_focus": "Extract all concrete rules this section defines.",

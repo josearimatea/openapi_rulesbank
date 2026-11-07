@@ -1,0 +1,3744 @@
+{
+ "schema_version": 1,
+ "kind": "rulesbank",
+ "evaluated_at": "2026-11-07T20:30:36-03:00",
+ "official": {
+  "label": "data/inputs/reference/ProvMnS/TS28532_ProvMnS_v18.2.0.yaml",
+  "version": "18.2.0",
+  "model": "",
+  "generated_at": ""
+ },
+ "bank": {
+  "label": "/home/arimatea/Documents/Pessoal/Mestrado/0-Mestrado_Unicamp_2025/5-Projeto_mestrado_ericsson/openapi_multiagents/workspace/openapi_rulesbank/docs/run_provmns_20261107/banco.json",
+  "version": "",
+  "model": "openai/gpt-5.6-luna",
+  "generated_at": "2026-11-07T19:03:12.920243-03:00"
+ },
+ "bank_invalid_rules": 2,
+ "totals": {
+  "expected": 107,
+  "covered": 95,
+  "value_equal": 73,
+  "value_different": 14,
+  "value_not_comparable": 8,
+  "bank_rules": 123,
+  "bank_duplicates": 1,
+  "bank_ranges": 8,
+  "bank_extra": 19,
+  "missing": 12,
+  "coverage": 0.8879,
+  "fidelity": 0.8391
+ },
+ "by_rule_type": {
+  "callback": {
+   "expected": 5,
+   "covered": 5,
+   "value_equal": 0,
+   "value_different": 5,
+   "value_not_comparable": 0,
+   "bank_rules": 5,
+   "bank_duplicates": 0,
+   "bank_ranges": 0,
+   "bank_extra": 0,
+   "missing": 0,
+   "coverage": 1.0,
+   "fidelity": 0.0
+  },
+  "path_operation": {
+   "expected": 4,
+   "covered": 4,
+   "value_equal": 4,
+   "value_different": 0,
+   "value_not_comparable": 0,
+   "bank_rules": 4,
+   "bank_duplicates": 0,
+   "bank_ranges": 0,
+   "bank_extra": 0,
+   "missing": 0,
+   "coverage": 1.0,
+   "fidelity": 1.0
+  },
+  "path_parameter": {
+   "expected": 2,
+   "covered": 2,
+   "value_equal": 2,
+   "value_different": 0,
+   "value_not_comparable": 0,
+   "bank_rules": 4,
+   "bank_duplicates": 0,
+   "bank_ranges": 0,
+   "bank_extra": 2,
+   "missing": 0,
+   "coverage": 1.0,
+   "fidelity": 1.0
+  },
+  "query_parameter": {
+   "expected": 5,
+   "covered": 5,
+   "value_equal": 5,
+   "value_different": 0,
+   "value_not_comparable": 0,
+   "bank_rules": 8,
+   "bank_duplicates": 0,
+   "bank_ranges": 0,
+   "bank_extra": 3,
+   "missing": 0,
+   "coverage": 1.0,
+   "fidelity": 1.0
+  },
+  "request_body": {
+   "expected": 11,
+   "covered": 10,
+   "value_equal": 10,
+   "value_different": 0,
+   "value_not_comparable": 0,
+   "bank_rules": 12,
+   "bank_duplicates": 0,
+   "bank_ranges": 0,
+   "bank_extra": 2,
+   "missing": 1,
+   "coverage": 0.9091,
+   "fidelity": 1.0
+  },
+  "response": {
+   "expected": 21,
+   "covered": 18,
+   "value_equal": 8,
+   "value_different": 5,
+   "value_not_comparable": 5,
+   "bank_rules": 33,
+   "bank_duplicates": 1,
+   "bank_ranges": 8,
+   "bank_extra": 6,
+   "missing": 3,
+   "coverage": 0.8571,
+   "fidelity": 0.6154
+  },
+  "schema_property": {
+   "expected": 59,
+   "covered": 51,
+   "value_equal": 44,
+   "value_different": 4,
+   "value_not_comparable": 3,
+   "bank_rules": 57,
+   "bank_duplicates": 0,
+   "bank_ranges": 0,
+   "bank_extra": 6,
+   "missing": 8,
+   "coverage": 0.8644,
+   "fidelity": 0.9167
+  }
+ },
+ "matches": [
+  {
+   "expected": {
+    "rule_type": "path_parameter",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "parameters[in=path,name=className]",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 4,
+     "rule_type": "path_parameter",
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "parameters[in=path,name=className]",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "path_parameter",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "parameters[in=path,name=id]",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 5,
+     "rule_type": "path_parameter",
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "parameters[in=path,name=id]",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "path_operation",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "get",
+     "openapi_value": "GET",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 1,
+     "rule_type": "path_operation",
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "get",
+     "openapi_value": "GET",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "query_parameter",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=scope]",
+     "openapi_value": "$ref: '#/components/schemas/Scope'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Scope"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 13,
+     "rule_type": "query_parameter",
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=scope]",
+     "openapi_value": "$ref: '#/components/schemas/Scope'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Scope"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "query_parameter",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=filter]",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Filter'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Filter"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 14,
+     "rule_type": "query_parameter",
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=filter]",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Filter'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Filter"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "query_parameter",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=attributes]",
+     "openapi_value": "array",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 11,
+     "rule_type": "query_parameter",
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=attributes]",
+     "openapi_value": "array of string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "query_parameter",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=fields]",
+     "openapi_value": "array",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 12,
+     "rule_type": "query_parameter",
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=fields]",
+     "openapi_value": "array of string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "query_parameter",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=dataNodeSelector]",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Filter'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Filter"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 15,
+     "rule_type": "query_parameter",
+     "openapi_object": "paths./{className}={id}.get",
+     "openapi_field": "parameters[in=query,name=dataNodeSelector]",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Filter'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Filter"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.get.responses",
+     "openapi_field": "200",
+     "openapi_value": "[$ref: '#/components/schemas/Resource', array]",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 39,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.get.responses",
+     "openapi_field": "200",
+     "openapi_value": "$ref: '#/components/schemas/Resource'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.get.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseGet'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponseGet"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 40,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.get.responses",
+     "openapi_field": "4XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 41,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.get.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "default covered by 4XX, 5XX — 4XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseGet')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]; 5XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseGet')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]",
+   "ranges": true
+  },
+  {
+   "expected": {
+    "rule_type": "path_operation",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "put",
+     "openapi_value": "PUT",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 0,
+     "rule_type": "path_operation",
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "put",
+     "openapi_value": "PUT",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 6,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.put.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "200",
+     "openapi_value": "$ref: '#/components/schemas/Resource'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 8,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "200",
+     "openapi_value": "$ref: '#/components/schemas/Resource'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "201",
+     "openapi_value": "$ref: '#/components/schemas/Resource'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 9,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "201",
+     "openapi_value": "$ref: '#/components/schemas/Resource'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "204",
+     "openapi_value": "",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 7,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "204",
+     "openapi_value": "No Content; no response body",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "not_comparable",
+   "note": "the official YAML has no value to compare here",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseDefault'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponseDefault"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 10,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: '#/components/schemas/ErrorResponseDefault'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "ErrorResponseDefault"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 38,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 37,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "4XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "default covered by 5XX, 4XX — 5XX: §3.23 external $ref lost its file: ['ErrorResponseDefault']; 4XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseDefault')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]",
+   "ranges": true
+  },
+  {
+   "expected": {
+    "rule_type": "callback",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationRecipientAddress}",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 27,
+     "rule_type": "callback",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationTarget}",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "expression '{request.body#/notificationTarget}'",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyMoiCreation"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 32,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyMoiCreation"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses",
+     "openapi_field": "204",
+     "openapi_value": "",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 52,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses",
+     "openapi_field": "204",
+     "openapi_value": "No Content; no response body",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "not_comparable",
+   "note": "the official YAML has no value to compare here",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 56,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses",
+     "openapi_field": "4XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 57,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOICreation.post.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": true
+  },
+  {
+   "expected": {
+    "rule_type": "callback",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationRecipientAddress}",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 28,
+     "rule_type": "callback",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationTarget}",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "expression '{request.body#/notificationTarget}'",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyMoiDeletion"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 33,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyMoiDeletion"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.responses",
+     "openapi_field": "204",
+     "openapi_value": "",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 53,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.responses",
+     "openapi_field": "204",
+     "openapi_value": "No Content; no response body",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "not_comparable",
+   "note": "the official YAML has no value to compare here",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 58,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.responses",
+     "openapi_field": "4XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 59,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIDeletion.post.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": true
+  },
+  {
+   "expected": {
+    "rule_type": "callback",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationRecipientAddress}",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 29,
+     "rule_type": "callback",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationTarget}",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "expression '{request.body#/notificationTarget}'",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyMoiAttributeValueChanges"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 34,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyMoiAttributeValueChanges"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses",
+     "openapi_field": "204",
+     "openapi_value": "",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 54,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses",
+     "openapi_field": "204",
+     "openapi_value": "No Content; no response body",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "not_comparable",
+   "note": "the official YAML has no value to compare here",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 60,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses",
+     "openapi_field": "4XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 61,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIAttributeValueChanges.post.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": true
+  },
+  {
+   "expected": {
+    "rule_type": "callback",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationRecipientAddress}",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 31,
+     "rule_type": "callback",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationTarget}",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "expression '{request.body#/notificationTarget}'",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyEvent"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 36,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyMoiEvent"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.responses",
+     "openapi_field": "204",
+     "openapi_value": "",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 55,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.responses",
+     "openapi_field": "204",
+     "openapi_value": "No Content; no response body",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "not_comparable",
+   "note": "the official YAML has no value to compare here",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 64,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.responses",
+     "openapi_field": "4XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 65,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyEvent.post.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": true
+  },
+  {
+   "expected": {
+    "rule_type": "callback",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationRecipientAddress}",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 30,
+     "rule_type": "callback",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges",
+     "openapi_field": "post",
+     "openapi_value": "{request.body#/notificationTarget}",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "expression '{request.body#/notificationTarget}'",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyMoiChanges"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 35,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "NotifyMoiChanges"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 62,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses",
+     "openapi_field": "4XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 63,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": true
+  },
+  {
+   "expected": {
+    "rule_type": "path_operation",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "delete",
+     "openapi_value": "DELETE",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 3,
+     "rule_type": "path_operation",
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "delete",
+     "openapi_value": "DELETE",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.delete.responses",
+     "openapi_field": "200",
+     "openapi_value": "",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 50,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.delete.responses",
+     "openapi_field": "200",
+     "openapi_value": "array of $ref: 'TS28623_ComDefs.yaml#/components/schemas/Uri'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Uri"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "bank has $ref [('TS28623_ComDefs.yaml', 'Uri')] where the YAML has none",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.delete.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseDefault'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponseDefault"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 21,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.delete.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: '#/components/schemas/ErrorResponseDefault'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "ErrorResponseDefault"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "§3.23 external $ref lost its file: ['ErrorResponseDefault']",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "path_operation",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "patch",
+     "openapi_value": "PATCH",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 2,
+     "rule_type": "path_operation",
+     "openapi_object": "paths./{className}={id}",
+     "openapi_field": "patch",
+     "openapi_value": "PATCH",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.patch.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/merge-patch+json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 16,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.patch.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/merge-patch+json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.patch.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/3gpp-merge-patch+json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 42,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.patch.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/3gpp-merge-patch+json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.patch.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json-patch+json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "PatchItem"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 18,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.patch.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/json-patch+json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "PatchItem"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "request_body",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.patch.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/3gpp-json-patch+json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "PatchItem"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 43,
+     "rule_type": "request_body",
+     "openapi_object": "paths./{className}={id}.patch.requestBody",
+     "openapi_field": "content",
+     "openapi_value": "application/3gpp-json-patch+json",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Resource"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.patch.responses",
+     "openapi_field": "default",
+     "openapi_value": "oneOf: [$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseDefault', $ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponsePatch']",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponseDefault"
+      },
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponsePatch"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 44,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.patch.responses",
+     "openapi_field": "4XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 45,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.patch.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "default covered by 4XX, 5XX — 4XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseDefault'), ('TS28623_ComDefs.yaml', 'ErrorResponsePatch')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]; 5XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseDefault'), ('TS28623_ComDefs.yaml', 'ErrorResponsePatch')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]",
+   "ranges": true
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/CmNotificationTypes",
+     "openapi_field": "enum",
+     "openapi_value": "[notifyMOICreation, notifyMOIDeletion, notifyMOIAttributeValueChanges, notifyEvent, notifyMOIChanges]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 117,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/CmNotificationTypes",
+     "openapi_field": "enum",
+     "openapi_value": "[notifyMOICreation, notifyMOIDeletion, notifyMOIAttributeValueChanges, notifyMOIChanges, notifyEvent]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/SourceIndicator",
+     "openapi_field": "enum",
+     "openapi_value": "[RESOURCE_OPERATION, MANAGEMENT_OPERATION, SON_OPERATION, UNKNOWN]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 118,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/SourceIndicator",
+     "openapi_field": "enum",
+     "openapi_value": "[RESOURCE_OPERATION, MANAGEMENT_OPERATION, SON_OPERATION, UNKNOWN]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/ScopeType",
+     "openapi_field": "enum",
+     "openapi_value": "[BASE_ONLY, BASE_NTH_LEVEL, BASE_SUBTREE, BASE_ALL]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 119,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/ScopeType",
+     "openapi_field": "enum",
+     "openapi_value": "[BASE_ONLY, BASE_ALL, BASE_NTH_LEVEL, BASE_SUBTREE]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/Operation",
+     "openapi_field": "enum",
+     "openapi_value": "[add, remove, replace]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 120,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/Operation",
+     "openapi_field": "enum",
+     "openapi_value": "[add, remove, replace]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/Insert",
+     "openapi_field": "enum",
+     "openapi_value": "[before, after]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 122,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/Insert",
+     "openapi_field": "enum",
+     "openapi_value": "[before, after]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/PatchOperation",
+     "openapi_field": "enum",
+     "openapi_value": "[add, replace, remove, copy, move, test]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 121,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/PatchOperation",
+     "openapi_field": "enum",
+     "openapi_value": "[add, replace, remove, copy, move, test]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "required",
+     "openapi_value": "[id]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 70,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "required",
+     "openapi_value": "[id, attributes]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "missing [] extra ['attributes']",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "properties.id",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 66,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "properties.id",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "properties.objectClass",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 67,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "properties.objectClass",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "properties.objectInstance",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Dn"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 68,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "properties.objectInstance",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Dn"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "properties.attributes",
+     "openapi_value": "object",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 69,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/Resource",
+     "openapi_field": "properties.attributes",
+     "openapi_value": "object",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/Scope",
+     "openapi_field": "properties.scopeType",
+     "openapi_value": "$ref: '#/components/schemas/ScopeType'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "ScopeType"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 71,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/Scope",
+     "openapi_field": "properties.scopeType",
+     "openapi_value": "$ref: '#/components/schemas/ScopeType'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "ScopeType"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/Scope",
+     "openapi_field": "properties.scopeLevel",
+     "openapi_value": "integer",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 72,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/Scope",
+     "openapi_field": "properties.scopeLevel",
+     "openapi_value": "integer",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/CorrelatedNotification",
+     "openapi_field": "required",
+     "openapi_value": "[source, notificationIds]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 76,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/CorrelatedNotification",
+     "openapi_field": "required",
+     "openapi_value": "[source, notificationIds]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/CorrelatedNotification",
+     "openapi_field": "properties.source",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Dn"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 74,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/CorrelatedNotification",
+     "openapi_field": "properties.source",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Dn'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Dn"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/CorrelatedNotification",
+     "openapi_field": "properties.notificationIds",
+     "openapi_value": "array",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationId"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 75,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/CorrelatedNotification",
+     "openapi_field": "properties.notificationIds",
+     "openapi_value": "array of $ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationId'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationId"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "required",
+     "openapi_value": "[notificationId, op, path]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 85,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "required",
+     "openapi_value": "[notificationId, op, path, value]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "missing [] extra ['value']",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.notificationId",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationId'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationId"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 77,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.notificationId",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationId'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationId"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.correlatedNotifications",
+     "openapi_value": "array",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "CorrelatedNotification"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 78,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.correlatedNotifications",
+     "openapi_value": "array of $ref: '#/components/schemas/CorrelatedNotification'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "CorrelatedNotification"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.additionalText",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 79,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.additionalText",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.sourceIndicator",
+     "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "SourceIndicator"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 80,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.sourceIndicator",
+     "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "SourceIndicator"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.op",
+     "openapi_value": "$ref: '#/components/schemas/Operation'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Operation"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 81,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.op",
+     "openapi_value": "$ref: '#/components/schemas/Operation'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Operation"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.path",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Uri'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "Uri"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 82,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.path",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "refs missing [('TS28623_ComDefs.yaml', 'Uri')] extra []",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.insert",
+     "openapi_value": "$ref: '#/components/schemas/Insert'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Insert"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 83,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.insert",
+     "openapi_value": "$ref: '#/components/schemas/Insert'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "Insert"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.value",
+     "openapi_value": "",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 86,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.value",
+     "openapi_value": "{}",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "not_comparable",
+   "note": "the official YAML has no value to compare here",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.oldValue",
+     "openapi_value": "",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 84,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/MoiChange",
+     "openapi_field": "properties.oldValue",
+     "openapi_value": "any",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "not_comparable",
+   "note": "the official YAML has no value to compare here",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "allOf",
+     "openapi_value": "[$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader', object]",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 87,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "allOf",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "properties.correlatedNotifications",
+     "openapi_value": "array",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "CorrelatedNotification"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 88,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "properties.correlatedNotifications",
+     "openapi_value": "array of $ref: '#/components/schemas/CorrelatedNotification'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "CorrelatedNotification"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "properties.additionalText",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 91,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "properties.additionalText",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "properties.sourceIndicator",
+     "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "SourceIndicator"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 89,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "properties.sourceIndicator",
+     "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "SourceIndicator"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "properties.attributeList",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "AttributeNameValuePairSet"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 90,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiCreation",
+     "openapi_field": "properties.attributeList",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "AttributeNameValuePairSet"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "allOf",
+     "openapi_value": "[$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader', object]",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 92,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "allOf",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "properties.correlatedNotifications",
+     "openapi_value": "array",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "CorrelatedNotification"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 93,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "properties.correlatedNotifications",
+     "openapi_value": "array of $ref: '#/components/schemas/CorrelatedNotification'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "CorrelatedNotification"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "properties.additionalText",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 94,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "properties.additionalText",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "properties.sourceIndicator",
+     "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "SourceIndicator"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 95,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "properties.sourceIndicator",
+     "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "SourceIndicator"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "properties.attributeList",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "AttributeNameValuePairSet"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 96,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiDeletion",
+     "openapi_field": "properties.attributeList",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "AttributeNameValuePairSet"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "allOf",
+     "openapi_value": "[$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader', object]",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 97,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "allOf",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "required",
+     "openapi_value": "[attributeListValueChanges]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 102,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "required",
+     "openapi_value": "[attributeListValueChanges]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "properties.correlatedNotifications",
+     "openapi_value": "array",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "CorrelatedNotification"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 98,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "properties.correlatedNotifications",
+     "openapi_value": "array of $ref: '#/components/schemas/CorrelatedNotification'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "CorrelatedNotification"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "properties.additionalText",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 99,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "properties.additionalText",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "properties.sourceIndicator",
+     "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "SourceIndicator"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 100,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "properties.sourceIndicator",
+     "openapi_value": "$ref: '#/components/schemas/SourceIndicator'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "SourceIndicator"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "properties.attributeListValueChanges",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeValueChangeSet'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "AttributeValueChangeSet"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 101,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiAttributeValueChanges",
+     "openapi_field": "properties.attributeListValueChanges",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeValueChangeSet'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "AttributeValueChangeSet"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyEvent",
+     "openapi_field": "allOf",
+     "openapi_value": "[$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader', object]",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 116,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyEvent",
+     "openapi_field": "allOf",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ],
+     "validation_passed": false
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiChanges",
+     "openapi_field": "allOf",
+     "openapi_value": "[$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader', object]",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 103,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiChanges",
+     "openapi_field": "allOf",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "NotificationHeader"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiChanges",
+     "openapi_field": "required",
+     "openapi_value": "[moiChanges]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 105,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiChanges",
+     "openapi_field": "required",
+     "openapi_value": "[moiChanges]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/NotifyMoiChanges",
+     "openapi_field": "properties.moiChanges",
+     "openapi_value": "array",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "MoiChange"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 104,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/NotifyMoiChanges",
+     "openapi_field": "properties.moiChanges",
+     "openapi_value": "array of $ref: '#/components/schemas/MoiChange'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "MoiChange"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "required",
+     "openapi_value": "[op, path]",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 109,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "required",
+     "openapi_value": "[op, from, path, value]",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "missing [] extra ['from', 'value']",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "properties.op",
+     "openapi_value": "$ref: '#/components/schemas/PatchOperation'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "PatchOperation"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 106,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "properties.op",
+     "openapi_value": "$ref: '#/components/schemas/PatchOperation'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "PatchOperation"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "properties.from",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 107,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "properties.from",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "properties.path",
+     "openapi_value": "string",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 108,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "properties.path",
+     "openapi_value": "string",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "equal",
+   "note": "",
+   "ranges": false
+  },
+  {
+   "expected": {
+    "rule_type": "schema_property",
+    "openapi_mapping": {
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "properties.value",
+     "openapi_value": "",
+     "references": []
+    }
+   },
+   "bank": [
+    {
+     "index": 110,
+     "rule_type": "schema_property",
+     "openapi_object": "components/schemas/PatchItem",
+     "openapi_field": "properties.value",
+     "openapi_value": "{}",
+     "references": [],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "not_comparable",
+   "note": "the official YAML has no value to compare here",
+   "ranges": false
+  }
+ ],
+ "missing": [
+  {
+   "rule_type": "request_body",
+   "openapi_mapping": {
+    "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.requestBody",
+    "openapi_field": "content",
+    "openapi_value": "application/yang-data+json",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "NotifyMoiChanges"
+     }
+    ]
+   }
+  },
+  {
+   "rule_type": "response",
+   "openapi_mapping": {
+    "openapi_object": "paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses",
+    "openapi_field": "204",
+    "openapi_value": "",
+    "references": []
+   }
+  },
+  {
+   "rule_type": "response",
+   "openapi_mapping": {
+    "openapi_object": "paths./{className}={id}.patch.responses",
+    "openapi_field": "200",
+    "openapi_value": "$ref: '#/components/schemas/Resource'",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "Resource"
+     }
+    ]
+   }
+  },
+  {
+   "rule_type": "response",
+   "openapi_mapping": {
+    "openapi_object": "paths./{className}={id}.patch.responses",
+    "openapi_field": "204",
+    "openapi_value": "",
+    "references": []
+   }
+  },
+  {
+   "rule_type": "schema_property",
+   "openapi_mapping": {
+    "openapi_object": "components/schemas/Resource",
+    "openapi_field": "oneOf",
+    "openapi_value": "[object, anyOf: [$ref: 'TS28623_GenericNrm.yaml#/components/schemas/resources-genericNrm', $ref: 'TS28541_NrNrm.yaml#/components/schemas/resources-nrNrm', $ref: 'TS28541_5GcNrm.yaml#/components/schemas/resources-5gcNrm', $ref: 'TS28541_SliceNrm.yaml#/components/schemas/resources-sliceNrm', $ref: 'TS28536_CoslaNrm.yaml#/components/schemas/resources-coslaNrm', $ref: 'TS28312_IntentNrm.yaml#/components/schemas/resources-intentNrm', $ref: 'TS28104_MdaNrm.yaml#/components/schemas/resources-mdaNrm', $ref: 'TS28105_AiMlNrm.yaml#/components/schemas/resources-AiMlNrm', $ref: 'TS28538_EdgeNrm.yaml#/components/schemas/resources-edgeNrm', $ref: 'TS28317_RanScNrm.yaml#/components/schemas/resources-RanScNrm', $ref: 'TS28623_FileManagementNrm.yaml#/components/schemas/resources-fileMgmtNrm', $ref: 'TS28623_ManagementDataCollectionNrm.yaml#/components/schemas/resources-mgmtDataCollectionNrm', $ref: 'TS28623_MnSRegistryNrm.yaml#/components/schemas/resources-mnSRegistryNrm', $ref: 'TS28623_PmControlNrm.yaml#/components/schemas/resources-pmControlNrm', $ref: 'TS28623_QoEMeasurementCollectionNrm.yaml#/components/schemas/resources-qoEMeasuremetCollectionNrm', $ref: 'TS28623_SubscriptionControlNrm.yaml#/components/schemas/resources-subscriptionControlNrm', $ref: 'TS28623_ThresholdMonitorNrm.yaml#/components/schemas/resources-thresholdMonitorNrm', $ref: 'TS28623_TraceControlNrm.yaml#/components/schemas/resources-traceControlNrm', $ref: 'TS28319_MsacNrm.yaml#/components/schemas/resources-msacNrm']]",
+    "references": []
+   }
+  },
+  {
+   "rule_type": "schema_property",
+   "openapi_mapping": {
+    "openapi_object": "components/schemas/Resource",
+    "openapi_field": "additionalProperties",
+    "openapi_value": "array",
+    "references": []
+   }
+  },
+  {
+   "rule_type": "schema_property",
+   "openapi_mapping": {
+    "openapi_object": "components/schemas/Resource",
+    "openapi_field": "items",
+    "openapi_value": "object",
+    "references": []
+   }
+  },
+  {
+   "rule_type": "schema_property",
+   "openapi_mapping": {
+    "openapi_object": "components/schemas/Resource",
+    "openapi_field": "anyOf",
+    "openapi_value": "[$ref: 'TS28623_GenericNrm.yaml#/components/schemas/resources-genericNrm', $ref: 'TS28541_NrNrm.yaml#/components/schemas/resources-nrNrm', $ref: 'TS28541_5GcNrm.yaml#/components/schemas/resources-5gcNrm', $ref: 'TS28541_SliceNrm.yaml#/components/schemas/resources-sliceNrm', $ref: 'TS28536_CoslaNrm.yaml#/components/schemas/resources-coslaNrm', $ref: 'TS28312_IntentNrm.yaml#/components/schemas/resources-intentNrm', $ref: 'TS28104_MdaNrm.yaml#/components/schemas/resources-mdaNrm', $ref: 'TS28105_AiMlNrm.yaml#/components/schemas/resources-AiMlNrm', $ref: 'TS28538_EdgeNrm.yaml#/components/schemas/resources-edgeNrm', $ref: 'TS28317_RanScNrm.yaml#/components/schemas/resources-RanScNrm', $ref: 'TS28623_FileManagementNrm.yaml#/components/schemas/resources-fileMgmtNrm', $ref: 'TS28623_ManagementDataCollectionNrm.yaml#/components/schemas/resources-mgmtDataCollectionNrm', $ref: 'TS28623_MnSRegistryNrm.yaml#/components/schemas/resources-mnSRegistryNrm', $ref: 'TS28623_PmControlNrm.yaml#/components/schemas/resources-pmControlNrm', $ref: 'TS28623_QoEMeasurementCollectionNrm.yaml#/components/schemas/resources-qoEMeasuremetCollectionNrm', $ref: 'TS28623_SubscriptionControlNrm.yaml#/components/schemas/resources-subscriptionControlNrm', $ref: 'TS28623_ThresholdMonitorNrm.yaml#/components/schemas/resources-thresholdMonitorNrm', $ref: 'TS28623_TraceControlNrm.yaml#/components/schemas/resources-traceControlNrm', $ref: 'TS28319_MsacNrm.yaml#/components/schemas/resources-msacNrm']",
+    "references": [
+     {
+      "file": "TS28623_GenericNrm.yaml",
+      "schema_name": "resources-genericNrm"
+     },
+     {
+      "file": "TS28541_NrNrm.yaml",
+      "schema_name": "resources-nrNrm"
+     },
+     {
+      "file": "TS28541_5GcNrm.yaml",
+      "schema_name": "resources-5gcNrm"
+     },
+     {
+      "file": "TS28541_SliceNrm.yaml",
+      "schema_name": "resources-sliceNrm"
+     },
+     {
+      "file": "TS28536_CoslaNrm.yaml",
+      "schema_name": "resources-coslaNrm"
+     },
+     {
+      "file": "TS28312_IntentNrm.yaml",
+      "schema_name": "resources-intentNrm"
+     },
+     {
+      "file": "TS28104_MdaNrm.yaml",
+      "schema_name": "resources-mdaNrm"
+     },
+     {
+      "file": "TS28105_AiMlNrm.yaml",
+      "schema_name": "resources-AiMlNrm"
+     },
+     {
+      "file": "TS28538_EdgeNrm.yaml",
+      "schema_name": "resources-edgeNrm"
+     },
+     {
+      "file": "TS28317_RanScNrm.yaml",
+      "schema_name": "resources-RanScNrm"
+     },
+     {
+      "file": "TS28623_FileManagementNrm.yaml",
+      "schema_name": "resources-fileMgmtNrm"
+     },
+     {
+      "file": "TS28623_ManagementDataCollectionNrm.yaml",
+      "schema_name": "resources-mgmtDataCollectionNrm"
+     },
+     {
+      "file": "TS28623_MnSRegistryNrm.yaml",
+      "schema_name": "resources-mnSRegistryNrm"
+     },
+     {
+      "file": "TS28623_PmControlNrm.yaml",
+      "schema_name": "resources-pmControlNrm"
+     },
+     {
+      "file": "TS28623_QoEMeasurementCollectionNrm.yaml",
+      "schema_name": "resources-qoEMeasuremetCollectionNrm"
+     },
+     {
+      "file": "TS28623_SubscriptionControlNrm.yaml",
+      "schema_name": "resources-subscriptionControlNrm"
+     },
+     {
+      "file": "TS28623_ThresholdMonitorNrm.yaml",
+      "schema_name": "resources-thresholdMonitorNrm"
+     },
+     {
+      "file": "TS28623_TraceControlNrm.yaml",
+      "schema_name": "resources-traceControlNrm"
+     },
+     {
+      "file": "TS28319_MsacNrm.yaml",
+      "schema_name": "resources-msacNrm"
+     }
+    ]
+   }
+  },
+  {
+   "rule_type": "schema_property",
+   "openapi_mapping": {
+    "openapi_object": "components/schemas/NotifyEvent",
+    "openapi_field": "required",
+    "openapi_value": "[specificProblem]",
+    "references": []
+   }
+  },
+  {
+   "rule_type": "schema_property",
+   "openapi_mapping": {
+    "openapi_object": "components/schemas/NotifyEvent",
+    "openapi_field": "properties.specificProblem",
+    "openapi_value": "$ref: 'TS28532_FaultMnS.yaml#/components/schemas/SpecificProblem'",
+    "references": [
+     {
+      "file": "TS28532_FaultMnS.yaml",
+      "schema_name": "SpecificProblem"
+     }
+    ]
+   }
+  },
+  {
+   "rule_type": "schema_property",
+   "openapi_mapping": {
+    "openapi_object": "components/schemas/NotifyEvent",
+    "openapi_field": "properties.additionalText",
+    "openapi_value": "string",
+    "references": []
+   }
+  },
+  {
+   "rule_type": "schema_property",
+   "openapi_mapping": {
+    "openapi_object": "components/schemas/NotifyEvent",
+    "openapi_field": "properties.additionalInformation",
+    "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'",
+    "references": [
+     {
+      "file": "TS28623_ComDefs.yaml",
+      "schema_name": "AttributeNameValuePairSet"
+     }
+    ]
+   }
+  }
+ ],
+ "missing_notes": {},
+ "extra": [
+  {
+   "rule": {
+    "index": 17,
+    "rule_type": "request_body",
+    "openapi_object": "paths./{className}={id}.patch.requestBody",
+    "openapi_field": "content",
+    "openapi_value": "application/vnd.3gpp.merge-patch+json",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "Resource"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 19,
+    "rule_type": "request_body",
+    "openapi_object": "paths./{className}={id}.patch.requestBody",
+    "openapi_field": "content",
+    "openapi_value": "application/vnd.3gpp.json-patch+json",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "PatchItem"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 20,
+    "rule_type": "response",
+    "openapi_object": "paths./{className}={id}.patch.responses",
+    "openapi_field": "400",
+    "openapi_value": "oneOf: [$ref: '#/components/schemas/ErrorResponseDefault', $ref: '#/components/schemas/ErrorResponsePatch']",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "ErrorResponseDefault"
+     },
+     {
+      "file": "",
+      "schema_name": "ErrorResponsePatch"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 22,
+    "rule_type": "response",
+    "openapi_object": "paths./{className}={id}.delete.responses",
+    "openapi_field": "4XX",
+    "openapi_value": "$ref: '#/components/schemas/ErrorResponseDefault'",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "ErrorResponseDefault"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 23,
+    "rule_type": "response",
+    "openapi_object": "paths./{className}={id}.delete.responses",
+    "openapi_field": "5XX",
+    "openapi_value": "$ref: '#/components/schemas/ErrorResponseDefault'",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "ErrorResponseDefault"
+     }
+    ],
+    "validation_passed": false
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 24,
+    "rule_type": "path_parameter",
+    "openapi_object": "paths./{className}={id}.patch",
+    "openapi_field": "parameters[in=path,name=className]",
+    "openapi_value": "string",
+    "references": [],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 25,
+    "rule_type": "path_parameter",
+    "openapi_object": "paths./{className}={id}.patch",
+    "openapi_field": "parameters[in=path,name=id]",
+    "openapi_value": "string",
+    "references": [],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 26,
+    "rule_type": "query_parameter",
+    "openapi_object": "paths./{className}={id}.patch",
+    "openapi_field": "parameters[in=query,name=modificationsIn]",
+    "openapi_value": "Resource or array of $ref: '#/components/schemas/PatchItem'; required: true",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "Resource"
+     },
+     {
+      "file": "",
+      "schema_name": "PatchItem"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 46,
+    "rule_type": "response",
+    "openapi_object": "paths./{className}={id}.delete.responses",
+    "openapi_field": "204",
+    "openapi_value": "no response body",
+    "references": [],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 47,
+    "rule_type": "response",
+    "openapi_object": "paths./{className}={id}.delete.responses",
+    "openapi_field": "5XX",
+    "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+    "references": [
+     {
+      "file": "TS28623_ComDefs.yaml",
+      "schema_name": "ErrorResponse"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 48,
+    "rule_type": "query_parameter",
+    "openapi_object": "paths./{className}={id}.delete",
+    "openapi_field": "parameters[in=query,name=scope]",
+    "openapi_value": "$ref: '#/components/schemas/Scope'",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "Scope"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 49,
+    "rule_type": "query_parameter",
+    "openapi_object": "paths./{className}={id}.delete",
+    "openapi_field": "parameters[in=query,name=filter]",
+    "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/Filter'",
+    "references": [
+     {
+      "file": "TS28623_ComDefs.yaml",
+      "schema_name": "Filter"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 51,
+    "rule_type": "response",
+    "openapi_object": "paths./{className}={id}.delete.responses",
+    "openapi_field": "4XX",
+    "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+    "references": [
+     {
+      "file": "TS28623_ComDefs.yaml",
+      "schema_name": "ErrorResponse"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 73,
+    "rule_type": "schema_property",
+    "openapi_object": "components/schemas/Scope",
+    "openapi_field": "required",
+    "openapi_value": "[scopeType, scopeLevel]",
+    "references": [],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 111,
+    "rule_type": "schema_property",
+    "openapi_object": "components/schemas/NotifyMoiEvent",
+    "openapi_field": "properties.additionalText",
+    "openapi_value": "string",
+    "references": [],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 112,
+    "rule_type": "schema_property",
+    "openapi_object": "components/schemas/NotifyMoiEvent",
+    "openapi_field": "properties.additionalInformation",
+    "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/AttributeNameValuePairSet'",
+    "references": [
+     {
+      "file": "TS28623_ComDefs.yaml",
+      "schema_name": "AttributeNameValuePairSet"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 113,
+    "rule_type": "schema_property",
+    "openapi_object": "components/schemas/NotifyMoiEvent",
+    "openapi_field": "required",
+    "openapi_value": "[specificProblem]",
+    "references": [],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 114,
+    "rule_type": "schema_property",
+    "openapi_object": "components/schemas/NotifyMoiEvent",
+    "openapi_field": "properties.specificProblem",
+    "openapi_value": "$ref: '#/components/schemas/SpecificProblem'",
+    "references": [
+     {
+      "file": "",
+      "schema_name": "SpecificProblem"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  },
+  {
+   "rule": {
+    "index": 115,
+    "rule_type": "schema_property",
+    "openapi_object": "components/schemas/NotifyMoiEvent",
+    "openapi_field": "allOf",
+    "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/NotificationHeader'",
+    "references": [
+     {
+      "file": "TS28623_ComDefs.yaml",
+      "schema_name": "NotificationHeader"
+     }
+    ],
+    "validation_passed": true
+   },
+   "reason": "not_in_official_yaml",
+   "note": ""
+  }
+ ],
+ "shared_addresses": [
+  {
+   "expected": {
+    "rule_type": "response",
+    "openapi_mapping": {
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "default",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponseDefault'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponseDefault"
+      }
+     ]
+    }
+   },
+   "bank": [
+    {
+     "index": 10,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: '#/components/schemas/ErrorResponseDefault'",
+     "references": [
+      {
+       "file": "",
+       "schema_name": "ErrorResponseDefault"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 38,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "5XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    },
+    {
+     "index": 37,
+     "rule_type": "response",
+     "openapi_object": "paths./{className}={id}.put.responses",
+     "openapi_field": "4XX",
+     "openapi_value": "$ref: 'TS28623_ComDefs.yaml#/components/schemas/ErrorResponse'",
+     "references": [
+      {
+       "file": "TS28623_ComDefs.yaml",
+       "schema_name": "ErrorResponse"
+      }
+     ],
+     "validation_passed": true
+    }
+   ],
+   "value_status": "different",
+   "note": "default covered by 5XX, 4XX — 5XX: §3.23 external $ref lost its file: ['ErrorResponseDefault']; 4XX: refs missing [('TS28623_ComDefs.yaml', 'ErrorResponseDefault')] extra [('TS28623_ComDefs.yaml', 'ErrorResponse')]",
+   "ranges": true
+  }
+ ]
+}
