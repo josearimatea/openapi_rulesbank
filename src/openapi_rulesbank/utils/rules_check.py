@@ -77,16 +77,24 @@ _VALID_SECURITY_TYPES = {"oauth2", "http", "apiKey", "openIdConnect"}
 _VALID_SCHEMA_KEYWORDS = {
     "enum", "required", "oneOf", "anyOf", "allOf", "items", "additionalProperties",
 }
-# A schema_property field names ONE property: "properties.<name>". When that
-# property is itself a composite, the OpenAPI Schema Object nests exactly one
-# keyword under it — ".items" (the element schema of an array) or
-# ".additionalProperties" (the value schema of an open map). No other suffix is a
-# valid address: ".description", ".type" etc. are data that live INSIDE the
-# property's schema (carried in openapi_value), not a path to it. This is the
-# OpenAPI reference's rule (a property IS a Schema Object, and items /
-# additionalProperties are Schema Object fields), so it holds for any spec, not
-# just this one.
-_PROP_FIELD = re.compile(r"properties\.[^.]+(?:\.(?:items|additionalProperties))?$")
+# A schema_property field names ONE property: "properties.<name>". No suffix is a
+# valid address: ".items", ".description", ".type" etc. are data INSIDE the
+# property's schema (carried in openapi_value), not a path to it. An array property
+# is one rule: the spec gives the attribute one type ("array(T)") and the YAML
+# writes type and items together in the property (all 25 array properties of the
+# TS 28.532 YAMLs). Until 07/nov/2026 a nested ".items" / ".additionalProperties"
+# was accepted, which split one attribute into two rules.
+_PROP_FIELD = re.compile(r"properties\.[^.]+$")
+# A property name as JSON Schema 'required' lists it: an identifier, no spaces or "/".
+_PROPERTY_NAME = re.compile(r"[A-Za-z_$][\w\-]*")
+
+
+def _list_items(value: str) -> list[str]:
+    """The items of a list written as '[a, b, c]' (quotes allowed); [] for anything else."""
+    v = value.strip()
+    if not (v.startswith("[") and v.endswith("]")):
+        return []
+    return [x.strip().strip("'\"") for x in v[1:-1].split(",") if x.strip()]
 # Accepts 3-digit codes ("200", "404"), OpenAPI wildcards ("1XX"–"5XX"), and the
 # OpenAPI "default" keyword (the response for all undeclared status codes).
 # Rejects combined forms ("4XX/5XX") and "n/a". A lowercase wildcard ("4xx") is
@@ -150,18 +158,26 @@ def check_mapping_for_type(rule_type: str, mapping: dict) -> list[str]:
                 f"got '{obj}'. Use 'components/schemas/<Name>' and put the property or "
                 "keyword in openapi_field."
             )
-        # The field is a named property — "properties.<name>", optionally with a
-        # single nested ".items" / ".additionalProperties" when that property is an
-        # array or an open map — OR a schema-level keyword applying to the whole
-        # schema (enum, required, oneOf, anyOf, allOf, items, additionalProperties).
-        # A deeper path ("properties.<name>.description") is address noise: that
-        # detail belongs in openapi_value, not in the field.
+        # The field is a named property — "properties.<name>", an array one
+        # included — OR a schema-level keyword applying to the whole schema (enum,
+        # required, oneOf, anyOf, allOf, items, additionalProperties). Anything
+        # nested ("properties.<name>.items") belongs in openapi_value.
         if not (_PROP_FIELD.fullmatch(field) or field in _VALID_SCHEMA_KEYWORDS):
             errors.append(
-                "openapi_field must be 'properties.<name>' (optionally "
-                "'.items' / '.additionalProperties' for an array or open map) or "
-                f"one of {sorted(_VALID_SCHEMA_KEYWORDS)}, got '{field}'."
+                "openapi_field must be 'properties.<name>' — an array property "
+                "included, its element written in openapi_value as 'array of ...' — "
+                f"or one of {sorted(_VALID_SCHEMA_KEYWORDS)}, got '{field}'."
             )
+        # 'required' lists property names. A table cell such as "n/a" read into the
+        # list is not one, and would require a property no object can have.
+        if field == "required":
+            not_names = [x for x in _list_items(str(mapping.get("openapi_value", "")))
+                         if not _PROPERTY_NAME.fullmatch(x)]
+            if not_names:
+                errors.append(
+                    "a 'required' list holds property names only; remove "
+                    f"{not_names} — not property names."
+                )
 
     elif rule_type in ("path_parameter", "query_parameter"):
         param_in = "path" if rule_type == "path_parameter" else "query"

@@ -386,28 +386,29 @@ RULE TYPES — for each rule, assign exactly one rule_type and fill openapi_mapp
                     OR a schema-level keyword that constrains the whole schema:
                     "enum" | "required" | "oneOf" | "anyOf" | "allOf" | "items" |
                     "additionalProperties"
-                    WHEN A PROPERTY IS AN ARRAY OR AN OPEN MAP, address the element
-                    schema by NESTING ONE keyword under the property — never emit a
-                    bare "properties.<name>" with value "array", which drops the
-                    element type:
-                    - array        : "properties.<name>.items"
-                    - open map     : "properties.<name>.additionalProperties"
-                    This is the only nesting allowed. A deeper path
-                    ("properties.<name>.description", "...type") is WRONG — that
-                    detail is the value of the property's schema, carried in
-                    openapi_value, not part of the address.
+                    AN ARRAY PROPERTY IS ONE RULE on "properties.<name>": the spec
+                    gives the attribute one type, "array(<T>)", and the YAML writes
+                    `type: array` and its `items` together in the property. The
+                    element goes in the VALUE (below), never in a second rule and
+                    never in the address. Never a bare value "array", which drops
+                    the element type. No nesting is allowed in the address:
+                    "properties.<name>.items", ".description", ".type" are WRONG —
+                    that detail is the value of the property's schema.
+                    [Verified: the 25 array properties of the TS 28.532 YAMLs in
+                    data/inputs/yamls all write type and items together in the
+                    property.]
    openapi_value  : depends on openapi_field:
                     - for "properties.<name>": the JSON Schema type ("string" |
                       "integer" | "boolean" | "object"), or, for a named type, a
                       $ref in the form the REFERENCE CASES below give it (internal
                       for a local type, external with the file for an imported one,
                       pending when not settled)
-                    - for "properties.<name>.items" (array element) and
-                      "properties.<name>.additionalProperties" (map value): the
-                      element/value schema. WHAT DISTINGUISHES THE CASES IS THIS
-                      VALUE — a $ref when the element is a named type (form per the
-                      REFERENCE CASES), or a plain type ("string" | "integer" | ...)
-                      when it is not. Prefer a $ref whenever the element is a named
+                    - for an ARRAY property ("properties.<name>"): "array of "
+                      followed by the element — a $ref when the element is a named
+                      type, in its REFERENCE CASES form ("array of $ref:
+                      '#/components/schemas/<T>'"), or a plain type when it is not
+                      ("array of string"). A named element type also goes in
+                      `references`. Prefer a $ref whenever the element is a named
                       schema, rather than restating it inline.
                     - for "enum"      : the allowed values, e.g. "[add, remove, replace]"
                     - for "required"  : the required property name(s), e.g. "[id]"
