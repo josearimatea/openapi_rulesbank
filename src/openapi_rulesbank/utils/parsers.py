@@ -98,60 +98,18 @@ def format_section_verdict(verdict: dict | None) -> str:
             "as a reported gap, not as a rule to invent an anchor for."
         )
 
-    # Types whose $ref this section could not write yet (origin not stated, or
-    # external with no filename). Their rules were HELD ON PURPOSE — kept, and
-    # emitted by the section that settles the type. Not missing, not wrong.
-    deferred = verdict.get("defer_external_refs", []) or []
-    if deferred:
+    # Types whose $ref target this section could not write yet (origin not stated,
+    # or external with no filename). Their rules are here and judged like any rule;
+    # only that $ref target waits for the section that settles the type.
+    pending = verdict.get("pending_ref_types", []) or []
+    if pending:
         lines.append(
-            f"held $refs (withheld on purpose, NOT missing): {deferred}. A rule "
-            "whose $ref points at one of these types was held, not emitted here: "
-            "where the type is defined is not settled yet. It is kept and emitted by "
-            "the section that settles it. Do NOT report such a rule as missing and "
-            "do NOT correct this section for its absence. Conversely, a rule that DOES "
-            "appear among this section's rules with a $ref to one of these types "
-            "(unless listed below as a held rule completed here) was emitted when it "
-            "should have been held: its $ref form asserts an origin nothing states."
-        )
-
-    # The final review of the rules this section held and no section settled. They
-    # are judged once here; holding them again would only send them back to wait.
-    review = verdict.get("held_review")
-    if review:
-        lines.append(
-            f"FINAL REVIEW OF HELD RULES (types never settled: {review}). The rules "
-            "judged now were written by this section and held because where their "
-            "$ref type is defined was not stated — and no section of the document "
-            "stated it. This is their review, and they are not held again: never "
-            "instruct to move one to deferred_rules. Judge each as any rule of this "
-            "section. If it must not exist — an inherited field the allOf base "
-            "already provides, a rule another section owns, a duplicate of a rule "
-            "already validated — discard it and say why. Otherwise correct what is "
-            "wrong in it. Where its $ref type is defined is still unstated: do not "
-            "invent an origin, and do not fail the rule for that alone — the $ref "
-            "stands as written unless a source you were given states the type's origin."
-        )
-
-    # Held rules emitted HERE: written in an earlier section, emitted now because
-    # this section settled where their type is defined. They are not in this
-    # section's text, and that is expected.
-    carried = verdict.get("completed_held_rules", []) or []
-    if carried:
-        items = "; ".join(
-            f"{c.get('rule_type')} {c.get('source_name')!r} "
-            f"(object={c.get('openapi_object', '?')} field={c.get('openapi_field', '?')}) "
-            f"written in section {c.get('from_section')} -> {c.get('type')} settled "
-            f"as {c.get('settled_as')}"
-            for c in carried
-        )
-        lines.append(
-            f"held rules completed and emitted in this section: {items}. Each was "
-            "written by the section named, held there because the origin of its $ref "
-            "type was not stated, and emitted ONCE here, by the code, because this "
-            "section states it; it now carries this section's id. Its type is "
-            "SETTLED here, so it is never held again. Judge it by the earlier "
-            "section's statement and this one's settling of the type — do NOT reject "
-            "it for not appearing in this section's text."
+            f"pending $ref types (target pending on purpose, NOT wrong): {pending}. A "
+            "rule of this section whose $ref points at one of these types is judged "
+            "like any other rule. Only the target of that $ref is pending: where the "
+            "type is defined is not settled yet, and the section that settles it "
+            "completes the target. Do NOT fail, flag or correct a rule for that "
+            "target, and do not report it as missing."
         )
 
     # Filenames built by the naming convention (no source gave them).

@@ -119,11 +119,12 @@ class RulesBankMetadata(BaseModel):
         ),
         default_factory=list,
     )
-    held_rules_discarded: list[dict] = Field(
+    rules_never_completed: list[dict] = Field(
         description=(
-            "Held rules (their $ref type never settled) that the final review "
-            "discarded: section, rule type, source name, object, field and the "
-            "Validator's reason. They are not in `rules`; this is their trace."
+            "Rules whose $ref target stayed pending: no section stated where the type "
+            "is defined, or the completion was refused. They are in `rules` as "
+            "validated in their own section, with the reason in validation_notes; "
+            "this lists them: section, rule type, source name, object, field, reason."
         ),
         default_factory=list,
     )

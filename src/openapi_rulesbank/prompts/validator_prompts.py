@@ -89,10 +89,7 @@ For each rule in previous_missing_rules:
     this section's allOf base (already provided by the base $ref — NOT missing), or
     a rule the verdict shows belongs to ANOTHER section. Keeping such a rule only
     makes the Extractor re-emit what the per-rule check then discards.
-  - ALSO remove it when its $ref type is listed in the verdict as HELD: the rule was
-    held on purpose because where the type is defined is not settled in this
-    section; it is kept and emitted by the section that settles it. Not missing here.
-  - If still genuinely absent (not inherited / not owned elsewhere / not held): keep it.
+  - If still genuinely absent (not inherited / not owned elsewhere): keep it.
 
 Do NOT add new rules at this stage. Only filter what was previously identified.
 Do NOT list rules about the absence of a construct (e.g. 'no query parameters').
@@ -479,35 +476,15 @@ DUPLICATES ACROSS SECTIONS — discard ONLY a true duplicate; when unsure, KEEP:
   rule — dropping a distinct rule loses coverage, which is worse than a duplicate
   the deterministic dedup can still catch later.
 
-A RULE THAT SHOULD HAVE BEEN HELD:
-  Applies ONLY to a type listed under "held $refs" in THIS section's verdict. When
-  this rule's value — or, for a request_body, its `references` — refers to one of
-  those types — in any position: a body, a
-  parameter, a property, an items element, a map value, an allOf/oneOf/anyOf
-  member — it was emitted when it should have been held: its $ref form asserts
-  where the type is defined, and nothing has stated that. Set valid=False,
-  error_type='correction', and an instruction naming the type: "Its $ref points at
-  <Type>, which is held in this section (origin not stated yet): move this rule to
-  deferred_rules, written the same way." Do not discard it and do not change its
-  $ref target yourself — the rule is right; only where it goes is wrong.
-  NEVER give this instruction for a type the verdict does not list as held — in
-  particular a type of a held rule completed in this section: that type is SETTLED
-  here, and sending its rule to deferred_rules makes it wait for a section that
-  will never come.
-
-HELD RULES EMITTED IN THIS SECTION:
-  When the pre-analysis verdict lists "held rules completed and emitted in this
-  section" and this rule is one of them (same rule type, object and field), it was
-  written by the EARLIER section named there, held because the origin of its $ref
-  type was not stated in that section, and emitted here ONCE, by the code, because
-  THIS section states where the type is defined. It is expected NOT to appear in
-  this section's text. Do NOT discard it as "owned by another section" or as
-  unsupported by this section's text, and do not correct its $ref target — the
-  code set it from this section's settling of the type.
-  - Correct everywhere else → valid=True.
-  - Wrong in some other field → error_type='correction', and the instruction names
-    that field and the exact value to write ("Set <field> to <value>"). Never
-    instruct to move it to deferred_rules, to hold it, or to emit it again.
+A PENDING $ref:
+  When the pre-analysis verdict lists "pending $ref types" and this rule's value —
+  or, for a request_body, its `references` — refers to one of those types, in any
+  position, the target of that $ref is pending ON PURPOSE: no section has stated yet
+  where the type is defined, and the section that states it will complete the
+  target. Validate the rest of the rule as for any rule — it may be corrected or
+  discarded for any other reason. Do NOT fail it for that $ref target, and do not
+  instruct to change it: the internal form it carries is a placeholder, not a claim
+  that the type is local.
 
 A REQUEST BODY WITHOUT ITS TYPE:
   A request_body's value is the media type; the body's schema — the data type it
@@ -666,13 +643,6 @@ For each entry in reflector_missing_rules AND current_missing_rules:
     rule the verdict shows belongs to ANOTHER section. This overrides the "do not
     remove" caution below — an inherited or foreign rule must never survive as
     missing, or the Extractor loops re-emitting what gets discarded.
-  - If its $ref type is listed in the verdict as HELD → exclude: the rule was held
-    on purpose (where the type is defined is not settled here) and is emitted by the
-    section that settles it. It must never survive as missing — also overrides the
-    "do not remove" caution.
-  - If it is one of the held rules the verdict lists as completed and emitted in
-    this section → exclude: the code emitted it here, so it EXISTS. Asking for it
-    again only makes the Extractor write a copy. Also overrides the caution.
   - If its target is already being CORRECTED this iteration (see the corrections
     list) → exclude: that rule EXISTS and the correction covers it. A target is one
     thing — correction OR missing, never both. Never keep as missing a target that

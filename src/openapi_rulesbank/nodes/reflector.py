@@ -45,7 +45,9 @@ from openapi_rulesbank.config.llm_config import llm
 from openapi_rulesbank.config.settings import (
     CONTEXT_RETRIEVE_CHUNKS, MAX_CONTEXT_QUERIES, MAX_ITERATIONS,
 )
-from openapi_rulesbank.graph.state import RuleBankState, in_held_review
+from openapi_rulesbank.graph.state import RuleBankState
+from openapi_rulesbank.prompts.ref_completion_check_prompts import ref_completion_reflector_prompt
+from openapi_rulesbank.utils.pending_refs import format_settled
 from openapi_rulesbank.prompts.reflector_prompts import (
     ReflectionResult, SectionReflection,
     reflector_prompt, reflector_section_prompt,
@@ -156,6 +158,44 @@ def _retrieve_missing_context(
     return "\n\n".join(blocks)
 
 
+def _check_ref_completion(rule: dict, chain, sections_index: dict, i: int, n: int) -> dict:
+    """The Reflector's check of a $ref target completed by code in this section.
+
+    The rule was judged in its own section; only the change is checked here, with
+    the facts it was built from and the text of the section that settled them. No
+    retrieval: nothing about the rule itself is open.
+    """
+    c = rule["completes"]
+    logger.debug(
+        f"Checking completion {i + 1}/{n} [{c['section_id']}] of a rule from "
+        f"[{rule.get('section_id', '')}]: {rule.get('rule_text', '')}"
+    )
+    result: ReflectionResult = chain.invoke({
+        "section_id":        c["section_id"],
+        "section_title":     c["section_title"],
+        "settled":           format_settled(c),
+        "origin_section_id": rule.get("section_id", ""),
+        "before":            format_rule(c["before"]),
+        "after":             format_rule(rule),
+        "section_content":   sections_index.get(c["section_id"], {}).get(
+            "content", "Section content not available."),
+    })
+    logger.debug(
+        f"  → completion score={result.reflector_score:.2f}  "
+        f"flagged={result.reflection_flagged}\n"
+        f"    reasoning: {result.reflection_reasoning}"
+    )
+    return {
+        **rule,
+        "reflector_score":        result.reflector_score,
+        "reflection_reasoning":   result.reflection_reasoning,
+        "reflection_flagged":     result.reflection_flagged,
+        "reflection_rag_context": "",
+        "split_suggestion":       "",
+        "discard_suggestion":     False,
+    }
+
+
 def reflector_node(state: RuleBankState) -> dict:
     """
     Fase 1: CoT self-reflection for each raw rule → reflected_rules.
@@ -207,9 +247,13 @@ def reflector_node(state: RuleBankState) -> dict:
     # flagging 5XX as absent. On retries (iterations 2–3) the Extractor emits only a
     # few rules, so the already-validated set is what carries the section's context.
     # The rule being judged is excluded from its own sibling list below.
+    # A rule completed here (r["completes"]) belongs to its own section, where it was
+    # judged: it is no sibling of this section's rules.
     rules_by_section: dict[str, list[dict]] = {}
     for r in raw_rules:
-        rules_by_section.setdefault(r.get("section_id", ""), []).append(r)
+        if not r.get("completes"):
+            rules_by_section.setdefault(r.get("section_id", ""), []).append(r)
+    check_chain = ref_completion_reflector_prompt | structured_llm
     validated_by_section = state.get("validated_rules_by_section", {}) or {}
 
     def _siblings_str(current: dict) -> str:
@@ -221,6 +265,10 @@ def reflector_node(state: RuleBankState) -> dict:
         return "\n".join(lines) or "None — this is the only rule from this section."
 
     for i, rule in enumerate(raw_rules):
+        if rule.get("completes"):
+            reflected_rules.append(_check_ref_completion(
+                rule, check_chain, sections_index, i, len(raw_rules)))
+            continue
         mapping = rule.get("openapi_mapping", {})
         section_id = rule.get("section_id", "")
         section_content = sections_index.get(section_id, {}).get(
@@ -322,11 +370,6 @@ def reflector_node(state: RuleBankState) -> dict:
             "acted on before the Builder)."
         )
         return {"reflected_rules": reflected_rules, "section_reflection": []}
-    # The final review of held rules judges only those rules; the section's other
-    # rules were settled when it was extracted, so nothing here can be missing.
-    if in_held_review(state):
-        logger.info("Reflector Fase 2 skipped — final review of held rules.")
-        return {"reflected_rules": reflected_rules, "section_reflection": []}
 
     already_validated_by_section: dict[str, list[dict]] = (
         state.get("validated_rules_by_section", {}) or {}
@@ -341,8 +384,10 @@ def reflector_node(state: RuleBankState) -> dict:
 
     # Build compact summaries of rules reflected in this iteration, per section
     sections_in_this_iteration: dict[str, list[str]] = {}
+    # A rule completed here belongs to its own section: never this one's to complete.
     for r in reflected_rules:
-        sections_in_this_iteration.setdefault(r.get("section_id", ""), []).append(format_rule(r))
+        if not r.get("completes"):
+            sections_in_this_iteration.setdefault(r.get("section_id", ""), []).append(format_rule(r))
 
     section_chain = reflector_section_prompt | llm.with_structured_output(SectionReflection)
 

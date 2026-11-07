@@ -45,18 +45,19 @@ class SectionRules(BaseModel):
             "Return an empty list if no concrete rules are found."
         )
     )
-    deferred_rules: list[RawRule] = Field(
+    pending_rules: list[RawRule] = Field(
         default_factory=list,
         description=(
             "Rules that MUST be in the final YAML — this section states them and they "
-            "belong to it — and wait only for where their $ref type is defined: the "
-            "type is HELD (origin not stated yet, or external with no filename — see "
-            "the Section analysis and the reference memory). Never a place for a rule "
-            "that must not exist (an inherited field, another section's rule, a "
-            "skipped one): such a rule is written nowhere. Write each completely, with "
-            "the $ref as \"$ref: '#/components/schemas/<Type>'\" and the type in "
-            "`references` (file empty); the code completes the target when a "
-            "section states where the type is defined. Empty when nothing is held."
+            "belong to it — whose $ref points at a PENDING type: origin not stated "
+            "yet, or external with no filename (see the Section analysis and the "
+            "reference memory). They are judged now, like every other rule; only the "
+            "target of that $ref waits, and a later section that states where the "
+            "type is defined completes it. Never a place for a rule that must not "
+            "exist (an inherited field, another section's rule, a skipped one): such "
+            "a rule is written nowhere. Write each completely, with the $ref as "
+            "\"$ref: '#/components/schemas/<Type>'\" and the type in `references` "
+            "(file empty). Empty when nothing is pending."
         ),
     )
     missing_context: list[str] = Field(
@@ -400,7 +401,7 @@ RULE TYPES — for each rule, assign exactly one rule_type and fill openapi_mapp
                       "integer" | "boolean" | "object"), or, for a named type, a
                       $ref in the form the REFERENCE CASES below give it (internal
                       for a local type, external with the file for an imported one,
-                      held when not settled)
+                      pending when not settled)
                     - for "properties.<name>.items" (array element) and
                       "properties.<name>.additionalProperties" (map value): the
                       element/value schema. WHAT DISTINGUISHES THE CASES IS THIS
@@ -437,7 +438,7 @@ RULE TYPES — for each rule, assign exactly one rule_type and fill openapi_mapp
    openapi_field  : "parameters[in=path,name=<paramName>]"
    openapi_value  : the parameter schema type ("string" | "integer" | "boolean" |
                     "array"), or, for a named type, a $ref in its REFERENCE CASES
-                    form (internal / external with the file / held)
+                    form (internal / external with the file / pending)
 
 4. query_parameter — one rule per query string parameter
    rule_type      : "query_parameter"
@@ -457,7 +458,7 @@ RULE TYPES — for each rule, assign exactly one rule_type and fill openapi_mapp
    openapi_field  : "parameters[in=query,name=<paramName>]"
    openapi_value  : the parameter schema type ("string" | "integer" | "boolean" |
                     "array"), or, for a named type, a $ref in its REFERENCE CASES
-                    form (internal / external with the file / held)
+                    form (internal / external with the file / pending)
 
 5. response        — one rule per HTTP response code or range for an operation
    rule_type      : "response"
@@ -483,7 +484,7 @@ RULE TYPES — for each rule, assign exactly one rule_type and fill openapi_mapp
                        "4xx or 5xx" — each rule names ONLY its own single range.
    openapi_value  : "$ref: '#/components/responses/<Name>'", or a $ref to the body's
                     named type in its REFERENCE CASES form (internal / external with
-                    the file / held), or a brief schema description
+                    the file / pending), or a brief schema description
 
 6. request_body    — one rule per operation that accepts a request body
    rule_type      : "request_body"
@@ -594,8 +595,8 @@ REFERENCES — structure every schema reference so the YAML builder needs no par
   in the same {{file, schema_name}} form. Every 3GPP $ref has the
   shape `[file]#/components/schemas/<schema>`, so each entry is {{file, schema_name}}.
   Which of the two a type takes is decided by the REFERENCE CASES below — never by
-  habit (a HELD rule in `deferred_rules` also leaves file empty: there it means "not
-  settled yet", and the code fills it in):
+  habit (a PENDING rule in `pending_rules` also leaves file empty: there it means
+  "not settled yet", and a later section completes it):
     - INTERNAL reference (a schema defined in THIS same YAML): file is "" (empty).
       e.g. value "$ref: '#/components/schemas/PerfMetricValue'"
            → references: [{{"file": "", "schema_name": "PerfMetricValue"}}]
@@ -638,8 +639,9 @@ MISSING CONTEXT — report what the spec did not give you, in `missing_context`:
   A section is extracted alone, so a fact it depends on may live in a clause no
   context reached. Always emit the best rule you can — then report what was
   missing. One exception: WHERE A $ref TYPE IS DEFINED is never guessed and never
-  reported here — a rule whose $ref type is not settled goes to `deferred_rules`
-  (REFERENCE CASES), and a later section settles it. The Reflector reads these, checks whether the spec really is silent,
+  reported here — a rule whose $ref type is not settled goes to `pending_rules`
+  (REFERENCE CASES), and the section that settles the type completes its $ref. The
+  Reflector reads these, checks whether the spec really is silent,
   and retrieves the clause when it is not, so the next attempt maps it right.
   Reporting is how a wrong mapping gets found: a fact you keep to yourself is one
   nobody can check.
@@ -740,8 +742,8 @@ these specific rules; they belong elsewhere):
   skip entry covers only the rule it names: if it names this operation's path or
   request_body but NOT a given response code, that response is still produced (each
   status code is its own rule). Every candidate not skipped is produced — in `rules`,
-  or in `deferred_rules` when its $ref points at a HELD type (REFERENCE CASES below).
-  Holding a rule is producing it, not skipping it.
+  or in `pending_rules` when its $ref points at a PENDING type (REFERENCE CASES
+  below). Writing a rule as pending is producing it, not skipping it.
 
 HOW EACH RULE IS PRODUCED — three questions, in this order, for every rule. A later
 question is never asked for a rule an earlier one rejected:
@@ -752,10 +754,10 @@ question is never asked for a rule an earlier one rejected:
       - it is NOT an inherited field (the pre-analysis inherited list): the base's
         single allOf $ref already provides that field, so the allOf rule is its
         rule;
-      - it is NOT in "Rules to SKIP", NOT a held rule the code already emitted
-        here, NOT listed as already validated or discarded.
+      - it is NOT in "Rules to SKIP", NOT listed as already validated or
+        discarded.
       If any of these fails, write the rule NOWHERE — not in `rules`, not in
-      `deferred_rules`. `deferred_rules` never holds a rule that must not exist.
+      `pending_rules`. `pending_rules` never holds a rule that must not exist.
 
   Q2. WHAT DOES IT WRITE? Its rule type and mapping, by RULE TYPE DEFINITIONS and
       "WHERE EVERY FIELD'S VALUE COMES FROM".
@@ -763,15 +765,15 @@ question is never asked for a rule an earlier one rejected:
   Q3. WHERE DOES IT GO? Look at every schema it points at — the $ref in its value,
       or a request_body's `references`:
       - no schema, or every schema settled (REFERENCE CASES 1 or 2) -> `rules`;
-      - any schema not settled (REFERENCE CASES 3)                   -> `deferred_rules`.
+      - any schema not settled (REFERENCE CASES 3)                   -> `pending_rules`.
 
-  A held type never brings back a rule Q1 rejected: a type built on a base may list
-  a base field whose data type is held — Q1 rejects that field as inherited, so it
+  A pending type never brings back a rule Q1 rejected: a type built on a base may
+  list a base field whose data type is pending — Q1 rejects that field as inherited, so it
   is written nowhere, whatever its data type.
 
 REFERENCE CASES — every $ref to a named type, in any rule type. Where the type is
 defined decides the form: INTERNAL for a type of this document, EXTERNAL (with the
-YAML file) for a type of another spec, HELD when that is not settled yet. The
+YAML file) for a type of another spec, PENDING when that is not settled yet. The
 reference memory below records what earlier sections settled — read which case each
 type is in:
 
@@ -783,19 +785,20 @@ type is in:
      section defines it): "$ref: '#/components/schemas/<Type>'", `file` empty.
 
   3. NOT SETTLED — the memory says "ORIGIN NOT STATED" or "filename not known yet",
-     the Section analysis lists the type under HOLD, or the type is not in the
+     the Section analysis lists the type as PENDING, or the type is not in the
      memory and nothing in this section says where it is defined. Do NOT write it in
      `rules`: the internal form would assert it is local, which nothing states. Put
-     the rule in `deferred_rules` instead, written completely, with
-     "$ref: '#/components/schemas/<Type>'" and the type in `references`; the code
-     completes the target when a section states where the type is defined.
+     the rule in `pending_rules` instead, written completely, with
+     "$ref: '#/components/schemas/<Type>'" and the type in `references`. It is judged
+     now like any rule; a later section that states where the type is defined
+     completes the target.
 
-     Types held in this section: {held_types}
+     Types pending in this section: {pending_ref_types}
 
      This applies wherever OpenAPI expects a schema — a $ref can stand in any of
      those places, so check every rule you write, not only the obvious ones. EVERY
      rule that passed Q1 and whose value — or, for a request_body, whose
-     `references` — refers to one of the held types goes to `deferred_rules`,
+     `references` — refers to one of the pending types goes to `pending_rules`,
      never to `rules`, whatever its position, for example: a response body or a
      request body; a parameter or a response header; a schema property; an array
      element (items); a map value (additionalProperties); a member of

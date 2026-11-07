@@ -72,6 +72,7 @@ from openapi_rulesbank.tools.rag_tools import (
     drop_target_spec_collection,
 )
 from openapi_rulesbank.utils.diagnostic import _diagnostic
+from openapi_rulesbank.utils.pending_refs import apply_to_bank, register_awaiting
 
 logger = get_logger(__name__)
 
@@ -195,6 +196,10 @@ def builder_node(state: RuleBankState) -> dict:
         if current_section_idx < len(plan_sections) else "?"
     )
 
+    memory = state.get("other_spec_ref_memory", {}) or {}
+    memory_updates: dict = {}
+    is_last_section = (current_section_idx + 1) >= len(plan_sections)
+
     # Force-include semantic errors when the section exhausted its retry budget.
     # Structural errors are not force-included — they indicate a malformed rule.
     if section_iteration_count >= MAX_ITERATIONS and validation_errors:
@@ -231,6 +236,11 @@ def builder_node(state: RuleBankState) -> dict:
                     )
                     validated_rules.append(forced.model_dump())
                     validated_identity.add(key)
+                    # Included by force, its pending $ref target still waits for
+                    # the section that settles the type.
+                    if rule_dict.get("pending_ref_types"):
+                        register_awaiting(memory, memory_updates, forced.model_dump(),
+                                          list(rule_dict["pending_ref_types"]))
                     force_count += 1
                     logger.debug(
                         f"  Force-included [{rule_dict.get('section_id', '?')}]: "
@@ -240,66 +250,6 @@ def builder_node(state: RuleBankState) -> dict:
                     logger.warning(f"  Skipped malformed rule (could not construct ValidatedRule): {e}")
             if force_count:
                 logger.info(f"Force-included {force_count} semantic rule(s).")
-
-    # Final review of held rules: when the plan is done and some held rules were
-    # never settled, one entry per section that held them is appended to the plan,
-    # flagged "held_review". The graph goes on to the Extractor as for any section;
-    # the rules are judged, corrected or discarded there (see in_held_review).
-    plan_update: dict = {}
-    if (current_section_idx + 1) >= len(plan_sections) \
-            and not any(s.get("held_review") for s in plan_sections):
-        holding: dict[str, str] = {}
-        for entry in (state.get("other_spec_ref_memory", {}) or {}).values():
-            for held in (entry or {}).get("pending_rules", []) or []:
-                if not held.get("completed_in"):
-                    holding.setdefault(held.get("section_id", ""), held.get("section_title", ""))
-        by_id = {s["section_id"]: s for s in plan_sections}
-        review = [
-            {**by_id.get(sid, {"section_id": sid, "title": title, "priority": "low",
-                               "extraction_focus": ""}),
-             "held_review": True}
-            for sid, title in holding.items() if sid
-        ]
-        if review:
-            plan_sections = plan_sections + review
-            plan_update = {**state.get("extraction_plan", {}), "sections_to_extract": plan_sections}
-            logger.info(f"Held rules never settled in section(s) {sorted(holding)} — "
-                        "queued for a final review.")
-
-    # Held rules never settled (piece 5): a rule held because the origin of its
-    # $ref type was not stated, and that no later section settled, is emitted at the
-    # end of the run — marked as not validated — so it does not vanish. The final
-    # review takes them first, so this only catches one it never reached.
-    if (current_section_idx + 1) >= len(plan_sections):
-        orphan_count = 0
-        for type_name, entry in (state.get("other_spec_ref_memory", {}) or {}).items():
-            for held in (entry or {}).get("pending_rules", []) or []:
-                if held.get("completed_in"):
-                    continue
-                rule_dict = dict(held.get("rule") or {})
-                try:
-                    orphan = ValidatedRule(
-                        **{k: v for k, v in rule_dict.items()
-                           if k not in _FORCE_EXCLUDE_FIELDS},
-                        reflector_score=0.0,
-                        reflection_reasoning=(
-                            "Not reviewed: held because no section stated where "
-                            f"{type_name!r} is defined."
-                        ),
-                        reflection_flagged=True,
-                        validation_notes=(
-                            f"Held rule never settled: no section stated whether "
-                            f"{type_name!r} is local or imported; its $ref target "
-                            "was left as written."
-                        ),
-                        validation_passed=False,
-                    )
-                    validated_rules.append(orphan.model_dump())
-                    orphan_count += 1
-                except Exception as e:
-                    logger.warning(f"  Skipped held rule (could not construct ValidatedRule): {e}")
-        if orphan_count:
-            logger.info(f"Emitted {orphan_count} held rule(s) never settled, marked not validated.")
 
     # Final safety net: drop rules that say the same thing. The Validator already
     # discards cross-section duplicates it recognises, but variants can still slip
@@ -321,8 +271,7 @@ def builder_node(state: RuleBankState) -> dict:
 
     sections_total       = len(parsed_sections) + len(excluded_by_reader)
     sections_for_planner = len(parsed_sections)
-    # Final-review entries re-visit planned sections; they are not planned ones.
-    planned_sections     = [s for s in plan_sections if not s.get("held_review")]
+    planned_sections     = plan_sections
     planner_accounted    = len(planned_sections) + len(excluded_by_planner)
 
     if planner_accounted == sections_for_planner:
@@ -341,9 +290,14 @@ def builder_node(state: RuleBankState) -> dict:
 
     now = datetime.now().astimezone()
 
+    # The $ref completions accepted so far are applied here: validated_rules only
+    # accumulates, so the rule there keeps the form it was validated with. A pending
+    # target refused, or never settled by the end of the run, leaves a note.
+    memory_now = {**memory, **memory_updates}
+    bank_rules, never_completed = apply_to_bank(validated_rules, memory_now, is_last_section)
     rule_outputs = [
         RuleOutput(**{k: v for k, v in r.items() if k in RULE_OUTPUT_FIELDS})
-        for r in validated_rules
+        for r in bank_rules
     ]
 
     rules_bank = RulesBank(
@@ -364,7 +318,7 @@ def builder_node(state: RuleBankState) -> dict:
             excluded_by_planner_count= len(excluded_by_planner),
             excluded_by_reader=        excluded_by_reader_clauses,
             excluded_by_planner=       excluded_by_planner_clauses,
-            held_rules_discarded=      state.get("held_review_discards", []) or [],
+            rules_never_completed=     never_completed,
         ),
         summary=RulesBankSummary(
             rules_validated_count= len([r for r in rule_outputs if r.validation_passed]),
@@ -410,7 +364,6 @@ def builder_node(state: RuleBankState) -> dict:
 
     # The diagnostic report is rewritten after each section, always the same file, so
     # a run that stops halfway keeps the rejected rules it had.
-    is_last_section = (current_section_idx + 1) >= len(plan_sections)
     if DIAGNOSTIC_MODE and _diagnostic is not None:
         doc_stem = os.path.splitext(os.path.basename(main_doc_path))[0]
         diag_path = _diagnostic.save(doc_stem, state.get("target_yaml", "") or "")
@@ -461,6 +414,6 @@ def builder_node(state: RuleBankState) -> dict:
     }
     if force_included:
         result["validated_rules"] = force_included
-    if plan_update:
-        result["extraction_plan"] = plan_update
+    if memory_updates:
+        result["other_spec_ref_memory"] = memory_updates
     return result

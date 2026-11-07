@@ -252,7 +252,8 @@ FIRST THAT ANSWERS:
   Then its origin is NOT KNOWN. Do not presume either way — it may be defined later
   in this document or imported from another spec. Put it in `references` with
   source_spec = "" (empty = origin not stated). A rule whose $ref points at it is
-  held until a later section states where the type is defined: a clause of this
+  written as pending, and its $ref target completed once a later section states
+  where the type is defined: a clause of this
   document defining it (local), or a row/sentence pairing it with a spec (import).
 
   None of the four (a primitive, or a type that is not used here): leave it out.
@@ -439,11 +440,12 @@ class SectionAnalysis(BaseModel):
         )
     )
 
-    defer_external_refs: list[str] = Field(
+    pending_ref_types: list[str] = Field(
         default_factory=list,
         description=(
-            "Names of types whose $ref this section CANNOT write yet; the Extractor "
-            "holds those rules instead of emitting them here. List every type whose "
+            "Names of types whose $ref target this section CANNOT write yet; the "
+            "Extractor writes those rules as pending (judged here, $ref completed by "
+            "the section that settles the type). List every type whose "
             "origin is not stated (Phase 1 CHECK 4, empty spec). Also list an "
             "external type when ALL of: (1) it is imported from another spec (in "
             "references/memory), (2) NO "
@@ -453,9 +455,9 @@ class SectionAnalysis(BaseModel):
             "section would "
             "otherwise emit a $ref to it (a response body, a property, an allOf base). "
             "Do NOT list a type whose filename is known (write it now) or a local one. "
-            "Empty when nothing is deferred. This is the signal the Extractor, "
-            "Reflector and Validator read to know the rule was withheld on purpose, "
-            "not lost."
+            "Empty when nothing is pending. This is the signal the Extractor, "
+            "Reflector and Validator read to know the $ref target waits on purpose, "
+            "not that it is wrong."
         )
     )
 
@@ -576,7 +578,7 @@ A. UPDATE THE REFERENCE MEMORY. For each external type this section references,
      - Phase 1 referenced it with an EMPTY source_spec (CHECK 4 — origin not
        stated): nothing says whether it is local or imported. Write an entry with
        source_spec = "" (never invent one), do NOT go on to Q2 — a filename is only
-       sought once the type is known to be imported — and defer it in Q3. A later
+       sought once the type is known to be imported — and list it as pending in Q3. A later
        section that pairs it with a spec, or shows it defined in this document,
        settles this same entry.
 
@@ -607,24 +609,25 @@ A. UPDATE THE REFERENCE MEMORY. For each external type this section references,
    reported gap beats guessing the wrong file. Choose ONLY from the listed options;
    never type a file that is not among them, and never derive one from a number.
 
-   Q3 — MUST THE EXTRACTOR DEFER THIS TYPE'S $ref? Every type whose ORIGIN IS NOT
-   STATED (Phase 1 CHECK 4, source_spec empty) is deferred — add it to
-   `defer_external_refs`. Also add a type when ALL of these hold:
+   Q3 — IS THIS TYPE'S $ref TARGET PENDING? Every type whose ORIGIN IS NOT
+   STATED (Phase 1 CHECK 4, source_spec empty) is pending — add it to
+   `pending_ref_types`. Also add a type when ALL of these hold:
      - it is EXTERNAL — it answered Q1 with a spec, AND
      - its filename is unknown to you here: Phase 1's filename-presence list says
        "filename NOT in this section" for it, Q2 found none, AND the reference
        memory shows none for it. The memory already carries any filename the
        lookup found for an imported type (helper context, annex, corpus, or the
        naming convention as a last resort); if the memory shows "[<file>]" for the
-       type, it is NOT deferred, AND
+       type, it is NOT pending, AND
      - THIS section would otherwise write a $ref to it (a response body, a property,
        an allOf base).
-   That name tells the Extractor to HOLD the rule instead of emitting it here: a
-   $ref to a type of unknown origin, or an external one with no filename, would be
-   written in the internal form, asserting the type is local. The held rule is
-   kept and emitted by the section that settles the type. Do NOT defer a type whose
-   origin is stated and whose filename you have (write it in full now), or a local
-   type (internal $ref). Leave `defer_external_refs` empty when nothing is deferred.
+   That name tells the Extractor to write the rule as PENDING: a $ref to a type of
+   unknown origin, or an external one with no filename, would otherwise be written
+   in the internal form, asserting the type is local. The pending rule is judged
+   here like any rule, and the section that settles the type completes its $ref.
+   Do NOT list a type whose origin is stated and whose filename you have (write it
+   in full now), or a local type (internal $ref). Leave `pending_ref_types` empty
+   when nothing is pending.
    Read the property names out of the fetched definition — they are the
    members the type declares, NOT the schema keywords that structure them (allOf,
    type, properties, required, items, $ref are structure, never property names).

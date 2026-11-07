@@ -179,6 +179,9 @@ CONTEXT_RETRIEVE_CHUNKS = 4   # chunks reaching the prompt per collection search
 
 VALIDATION_ERROR_THRESHOLD = 0.10  # Loop back to Extractor if error rate exceeds 10%
 MAX_ITERATIONS = 3                  # Maximum Extractor → Validator loops before forcing forward
+# A $ref target completed by code is accepted when the Reflector's check scores it at
+# least this; below, the Validator confirms or refuses the completion.
+REF_COMPLETION_MIN_SCORE = 0.7
 
 # ContractBuilder — semantic scope contract for the target service
 # CONTRACT_LOCATOR_PREVIEW_CHARS: chars of each section's content sent in the

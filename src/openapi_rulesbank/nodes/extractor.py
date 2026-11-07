@@ -52,7 +52,7 @@ from openapi_rulesbank.config.settings import (
     SPEC_SIBLING_RETRIEVE_CHUNKS,
     RULES_EXTRACTOR_RETRIEVE_CHUNKS,
 )
-from openapi_rulesbank.graph.state import RuleBankState, in_held_review
+from openapi_rulesbank.graph.state import RuleBankState
 from openapi_rulesbank.prompts.extractor_prompts import SectionRules, extractor_prompt
 from openapi_rulesbank.prompts.section_analyzer_prompts import (
     SectionImports,
@@ -66,7 +66,8 @@ from openapi_rulesbank.schemas.contract import format_contract_summary
 # The sibling summary is shared: the triage resolves an anchor from it, and the
 # Reflector and Validator need the same clause titles to check a name against its
 # defining heading rather than against its shape.
-from openapi_rulesbank.utils.parsers import build_sibling_summary, format_section_verdict
+from openapi_rulesbank.utils.parsers import build_sibling_summary
+from openapi_rulesbank.utils.pending_refs import latest_form
 from openapi_rulesbank.tools.rag_tools import (
     search_openapi_reference,
     search_target_spec,
@@ -105,10 +106,10 @@ def _format_ref_memory(ref_memory: dict) -> str:
             lines.append(f"{t} -> LOCAL (defined in this document)")
             continue
         # Used earlier, but nothing has stated where it is defined yet — neither
-        # local nor imported may be assumed; rules that $ref it are held.
+        # local nor imported may be assumed; rules that $ref it have that target pending.
         if not spec:
             lines.append(f"{t} -> [ORIGIN NOT STATED yet — rules that $ref it are "
-                         f"held until a section states where it is defined]{f}")
+                         f"pending until a section states where it is defined]{f}")
             continue
         # The YAML filename a retrieval revealed. The spec number alone does not
         # supply it — one specification publishes several files. But the clause
@@ -260,7 +261,7 @@ def _analyze_section(
         # Serialize Phase 1's per-type filename presence (its own output) for the
         # Phase 2 prompt — same transport as phase1_explanation just above. Phase 2
         # uses it to tell a type it can reference completely now from one whose rule
-        # must be deferred. No decision here: filename_in_section is Phase 1's call.
+        # target stays pending. No decision here: filename_in_section is Phase 1's call.
         filename_presence = "\n".join(
             f"  - {p.type_name}: "
             + (f"filename in THIS section = {p.filename}" if p.filename_in_section
@@ -322,7 +323,7 @@ def _analyze_section(
                     note = (note + " | " if note else "") + \
                         f"filename AMBIGUOUS via {src}; choose by context among: " \
                         + ", ".join(options)
-            # Start from what the entry already holds (origin, held rules), so the
+            # Start from what the entry already holds (origin, rules awaiting completion), so the
             # right-wins reducer does not drop it when this section rewrites it.
             new_refs[e.type_name] = {
                 **was,
@@ -343,11 +344,11 @@ def _analyze_section(
                 f"filename '{found}' resolved via {src}"
             new_refs[t] = was
 
-        # Origin of each type, as this section's text settles it — the fact a held
+        # Origin of each type, as this section's text settles it — the fact a pending
         # rule waits for, and the one later sections read. External: paired with a
         # spec. Local: the text shows it is defined in this document (always
         # recorded — a later section that uses the type needs to know). Not stated:
-        # tracked so its rules are held, never presumed either way.
+        # tracked so its $ref targets stay pending, never presumed either way.
         def _entry(t: str) -> dict:
             return dict(new_refs.get(t) or prev.get(t) or {})
 
@@ -369,12 +370,12 @@ def _analyze_section(
             entry.update({"origin": "local", "spec": "", "file": ""})
             new_refs[t] = entry
 
-        # Every type whose origin is still not stated is deferred, whatever Phase 2
+        # Every type whose origin is still not stated is pending, whatever Phase 2
         # wrote — the decision is the text's, and here the text said nothing.
         unknown = [t for t, v in new_refs.items() if (v or {}).get("origin") == "unknown"]
         if unknown:
-            analysis.defer_external_refs = sorted(
-                set(analysis.defer_external_refs or []) | set(unknown)
+            analysis.pending_ref_types = sorted(
+                set(analysis.pending_ref_types or []) | set(unknown)
             )
         new_cross_refs = {
             c.subject: {"fact": c.fact, "source": c.source}
@@ -517,23 +518,22 @@ def _format_analysis_guidance(analysis: SectionAnalysis | None) -> str:
             "report the missing anchor in missing_context — never a placeholder."
         )
 
-    # Types whose $ref cannot be written yet: origin not stated in the text, or
-    # external with no filename. A rule pointing at one would come out in the
-    # internal form, asserting the type is local. The Extractor HOLDS those rules
-    # (deferred_rules); the code keeps them and the section that settles the type
-    # emits them, with the $ref completed.
-    if analysis.defer_external_refs:
-        names = ", ".join(analysis.defer_external_refs)
+    # Types whose $ref target cannot be written yet: origin not stated in the text,
+    # or external with no filename. A rule pointing at one is still written and
+    # judged here, in pending_rules; the section that settles the type completes
+    # its $ref.
+    if analysis.pending_ref_types:
+        names = ", ".join(analysis.pending_ref_types)
         lines.append(
-            f"HOLD THESE $refs — where these types are defined is not settled yet: "
+            f"PENDING $refs — where these types are defined is not settled yet: "
             f"[{names}]. A rule that belongs to this section (Q1 — never an inherited "
             f"field) and whose $ref points at one of them goes in "
-            f"`deferred_rules`, NOT in `rules`. Write it completely, exactly as you "
+            f"`pending_rules`, NOT in `rules`. Write it completely, exactly as you "
             f"would otherwise, with the $ref written as "
             f"\"$ref: '#/components/schemas/<Type>'\" and the type in `references` "
-            f"(file empty): the code completes the target (internal, or the external "
-            f"file) once a section states where the type is defined, and emits the "
-            f"rule then. Emit every OTHER rule in `rules` as normal."
+            f"(file empty). It is judged now, like every rule; a later section that "
+            f"states where the type is defined completes the target (internal, or "
+            f"the external file). Emit every OTHER rule in `rules` as normal."
         )
     return "\n".join(lines)
 
@@ -596,9 +596,6 @@ def _build_correction_task(
         "Where an instruction names NO value — it asks you to apply a fact, resolve",
         "a gap or consult a source — there is nothing new to write: keep the rule as",
         "it stands and report in missing_context that the correction named no value.",
-        "Where an instruction says to MOVE a rule to deferred_rules (its $ref points",
-        "at a held type), put that rule in deferred_rules, written the same way, and",
-        "leave it out of rules — that is the correction.",
         "",
     ]
 
@@ -680,17 +677,18 @@ def _build_correction_task(
     lines += [
         "",
         f"EXPECTED OUTPUT: {n_fix} corrected rule(s) and {n_missing} new rule(s) — "
-        "a corrected or new rule whose $ref points at a held type goes in "
-        "deferred_rules, the rest in rules. "
+        "a corrected or new rule whose $ref points at a pending type goes in "
+        "pending_rules, the rest in rules. "
         "Anything already listed as validated above must not appear in your output.",
     ]
     return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
-# Held rules — a rule whose $ref points at a type whose origin is not settled yet
-# is kept under that type in other_spec_ref_memory ("pending_rules") and emitted
-# by the section that settles it, with the $ref target completed by code.
+# Pending $refs — a rule whose $ref points at a type whose origin is not settled
+# yet is created and judged in its own section. Once validated it waits under that
+# type in other_spec_ref_memory ("awaiting_completion"); the section that settles
+# the type completes its $ref by code (utils/pending_refs.py).
 # ---------------------------------------------------------------------------
 
 _SCHEMA_TARGET = re.compile(r"#/components/schemas/([A-Za-z0-9_\-]+)")
@@ -704,7 +702,7 @@ def _ref_targets(rule: dict) -> list[str]:
 
 
 def _settled_file(entry: dict) -> str | None:
-    """Where a held type's $ref now points: "" for local, the YAML file for an
+    """Where a pending type's $ref now points: "" for local, the YAML file for an
     import whose file is known, None while its origin (or file) is still open."""
     if (entry or {}).get("origin") == "local":
         return ""
@@ -713,9 +711,9 @@ def _settled_file(entry: dict) -> str | None:
     return None
 
 
-def _complete_held_rule(rule: dict, type_name: str, file: str,
+def _expected_completion(rule: dict, type_name: str, file: str,
                         settled_name: str = "") -> dict:
-    """The held rule with its $ref to `type_name` pointed at the settled target.
+    """The rule with its $ref to `type_name` pointed at the settled target.
 
     settled_name is the spelling under which the type was settled, when it differs
     from the one the rule was written with (Error-Response vs ErrorResponse); the
@@ -745,10 +743,10 @@ def _name_key(name: str) -> str:
 
 
 def _settled_as(type_name: str, mem: dict) -> tuple[str, str] | None:
-    """(name, file) a held type resolves to now, or None while it is still open.
+    """(name, file) a pending type resolves to now, or None while it is still open.
 
     The entry under the exact name first; else a settled entry whose name differs
-    only in separators or case — the spec writes one type two ways, and a rule held
+    only in separators or case — the spec writes one type two ways, and a rule written
     under one spelling must not wait forever for a type settled under the other.
     """
     file = _settled_file(mem.get(type_name, {}))
@@ -761,145 +759,6 @@ def _settled_as(type_name: str, mem: dict) -> tuple[str, str] | None:
             if file is not None:
                 return other, file
     return None
-
-
-def _format_held_emitted(completed: list[dict]) -> str:
-    """The Extractor's block naming the held rules the code emitted in this section.
-
-    The code writes these rules; the Extractor is told so in every attempt, or it
-    writes them again (in rules, or held again in deferred_rules) and the section
-    ends with copies of one rule.
-    """
-    if not completed:
-        return ""
-    lines = [
-        ">>>>> HELD RULES ALREADY EMITTED BY THE CODE IN THIS SECTION — DO NOT WRITE THEM <<<<<",
-        "Each rule below was written by the EARLIER section named, held there until a",
-        "section stated where its $ref type is defined, and THIS section stated it. The",
-        "code has already emitted each one here, with its $ref completed. It EXISTS.",
-        "Do NOT produce any of them again — not in `rules`, not in `deferred_rules`, not",
-        "reworded, split or renamed. Its type is settled in this section, so it is never",
-        "held again. If one of them appears under RULES TO CORRECT, return only the",
-        "corrected rule, in `rules`, with exactly the value the instruction names.",
-    ]
-    for i, c in enumerate(completed, start=1):
-        lines.append(
-            f"  {i}. [{c.get('rule_type', '?')}] {c.get('source_name', '?')!r} "
-            f"object={c.get('openapi_object', '?')} field={c.get('openapi_field', '?')} "
-            f"(from section {c.get('from_section', '?')}; {c.get('type', '?')} "
-            f"settled as {c.get('settled_as', '?')})"
-        )
-    lines += [
-        ">>>>> END HELD RULES ALREADY EMITTED — none of the above may appear in your output <<<<<",
-        "",
-    ]
-    return "\n".join(lines)
-
-
-# Marks a held rule taken by the final review, so it is not emitted again as never
-# settled (Builder, piece 5).
-HELD_REVIEW = "final-review"
-
-
-def _review_held_rules(
-    state: RuleBankState,
-    plan_section: dict,
-    section: dict,
-    correction_task: str,
-    chain,
-    helper_context: str,
-    contract_summary: str,
-) -> dict:
-    """The final review of the rules a section held and no section settled.
-
-    First attempt: no extraction call. The held rules go to the Reflector and Validator as written —
-    each $ref completed when the type got settled after all — and are marked as
-    taken by the review. The verdict gets "held_review" and no held types, so they
-    review them once, never send them back to be held, and discard one only
-    when it must not exist.
-    Later attempts: the Extractor rewrites the rules the Validator asked to correct,
-    with the section's text and the stored verdict. Nothing is held any more —
-    whatever it writes goes to the Reflector and Validator.
-    """
-    section_id    = plan_section["section_id"]
-    section_title = plan_section["title"]
-    iteration     = state.get("section_iteration_count", 0) or 0
-    mem = {k: dict(v or {}) for k, v in (state.get("other_spec_ref_memory", {}) or {}).items()}
-    verdict = dict((state.get("section_analysis_by_id", {}) or {}).get(section_id) or {})
-
-    if iteration == 0:
-        rules: list[dict] = []
-        seen: set[tuple] = set()
-        updates: dict = {}
-        for t, entry in mem.items():
-            pend = [dict(p) for p in entry.get("pending_rules", [])]
-            taken = False
-            for p in pend:
-                if p.get("completed_in") or p.get("section_id") != section_id:
-                    continue
-                p["completed_in"], taken = HELD_REVIEW, True
-                key = tuple(p.get("key") or [])
-                if key in seen:
-                    continue  # held under two types: one rule, reviewed once
-                seen.add(key)
-                r = copy.deepcopy(p["rule"])
-                for target in _ref_targets(r):
-                    settled = _settled_as(target, mem)
-                    if settled is not None:
-                        r = _complete_held_rule(r, target, settled[1], settled[0])
-                rules.append(r)
-            if taken:
-                entry["pending_rules"] = pend
-                updates[t] = entry
-        logger.info(
-            f"[held review {section_id}] {len(rules)} held rule(s) never settled, "
-            "sent to the Reflector and Validator:"
-            + "".join(f"\n  {r.get('rule_type', ''):16} {str(r.get('source_name', ''))[:40]:40} "
-                      f"$ref: {', '.join(_ref_targets(r)) or '—'}" for r in rules)
-        )
-        verdict.update({
-            "held_review": sorted({t for r in rules for t in _ref_targets(r)}),
-            "defer_external_refs": [],
-        })
-        return {
-            "raw_rules":               rules,
-            "section_iteration_count": 1,
-            "other_spec_ref_memory":   updates,
-            "section_analysis_by_id":  {section_id: verdict},
-            "missing_context":         [],
-        }
-
-    result: SectionRules = chain.invoke({
-        "section_id":                 section_id,
-        "section_title":              section_title,
-        "extraction_focus":           plan_section.get("extraction_focus", ""),
-        "section_analysis":           format_section_verdict(verdict),
-        "section_content":            section["content"],
-        "openapi_reference_overview": search_openapi_reference(
-            f"{section_title} — {plan_section.get('extraction_focus', '')}"),
-        "cross_ref_context":          _format_cross_refs(state.get("cross_ref_facts", {}) or {}),
-        "ref_memory":                 _format_ref_memory(mem),
-        "held_types":                 "none — this is the final review, nothing is held",
-        "stage2_context":             "Not retrieved for the final review of held rules.",
-        "stage3_context":             "Not retrieved for the final review of held rules.",
-        "candidate_rules":            "None — return only what the CORRECTION TASK asks.",
-        "skip_rules":                 "None.",
-        "helper_context":             helper_context,
-        "contract_summary":           contract_summary,
-        "correction_task":            correction_task,
-    })
-    rules = [r.model_dump() for r in result.rules] \
-        + [r.model_dump() for r in (result.deferred_rules or [])]
-    logger.info(
-        f"[held review {section_id} try {iteration}] {len(rules)} rule(s) rewritten"
-        + (f" ({len(result.deferred_rules)} written as held, judged as rules)"
-           if result.deferred_rules else "")
-    )
-    return {
-        "raw_rules":               rules,
-        "section_iteration_count": iteration + 1,
-        "missing_context":         list(result.missing_context or []),
-    }
 
 
 def extractor_node(state: RuleBankState) -> dict:
@@ -986,10 +845,6 @@ def extractor_node(state: RuleBankState) -> dict:
             "raw_rules":               [],
             "section_iteration_count": section_iteration_count + 1,
         }
-
-    if in_held_review(state):
-        return _review_held_rules(state, plan_section, section, correction_task, chain,
-                                  helper_context, contract_summary)
 
     section_title = plan_section["title"]
     focus         = plan_section["extraction_focus"]
@@ -1082,24 +937,24 @@ def extractor_node(state: RuleBankState) -> dict:
         contract_summary,
     )
 
-    # --- Held rules settled here (piece 4), before the extraction call ---
-    # A held rule whose type this section settles is completed and emitted by the
-    # code, ONCE: the section that settles the type takes it as its own rule (its
-    # id and title), so the Reflector and Validator judge it by this section's
-    # verdict, where the type is settled. Done before the call so the Extractor is
-    # told these rules exist and does not write them itself.
+    # --- Pending $refs settled here, before the extraction call ---
+    # A validated rule waiting for a type this section settles gets its $ref target
+    # completed now, by code, from what the pre-analysis recorded about the type.
+    # It keeps its own section's id: it was judged there. The Reflector checks only
+    # the completion; the Validator confirms it when the Reflector doubts it and
+    # marks the waiting entry either way (utils/pending_refs.py).
     # The memory as it stands after this section's own findings.
     mem_now = {k: dict(v or {}) for k, v in
                {**(state.get("other_spec_ref_memory", {}) or {}), **new_refs}.items()}
     annex_text = state.get("annex_text", "") or ""
-    held_emitted: list[dict] = []
-    completed_held: list[dict] = []
+    to_complete: dict[tuple, dict] = {}
     for t, entry in mem_now.items():
-        pend = [dict(p) for p in entry.get("pending_rules", [])]
-        if all(p.get("completed_in") for p in pend):
+        waiting = [w for w in entry.get("awaiting_completion", []) or []
+                   if not w.get("completed_in") and not w.get("completion_failed_in")]
+        if not waiting:
             continue
         settled = _settled_as(t, mem_now)
-        # A held type with a known spec but no filename yet gets the cascade
+        # A type with a known spec but no filename yet gets the cascade
         # (helper > annex > corpus > convention fallback) first.
         if settled is None and entry.get("spec"):
             found, _opts, src = resolve_external_filename(
@@ -1109,38 +964,41 @@ def extractor_node(state: RuleBankState) -> dict:
                 entry["file"] = found
                 entry["note"] = (entry.get("note", "") + " | " if entry.get("note") else "") \
                     + f"filename '{found}' resolved via {src}"
+                new_refs[t] = entry
                 settled = (t, found)
         if settled is None:
             continue
         name, file = settled
         if name != t:
-            logger.info(f"[held {section_id}] {t!r} settled under the spelling {name!r}")
-        for p in pend:
-            if p.get("completed_in"):
-                continue  # emitted once, by the section that settled its type
-            rule = _complete_held_rule(p["rule"], t, file, name)
-            rule["section_id"], rule["section_title"] = section_id, section_title
-            held_emitted.append(rule)
-            p["completed_in"] = section_id
-            m = rule.get("openapi_mapping") or {}
-            completed_held.append({
-                "type": name, "rule_type": rule.get("rule_type", ""),
-                "source_name": rule.get("source_name", ""),
-                "openapi_object": m.get("openapi_object", ""),
-                "openapi_field": m.get("openapi_field", ""),
-                "from_section": p.get("section_id", ""),
-                "settled_as": "local" if file == "" else f"external ({file})",
-            })
-        entry["pending_rules"] = pend
-        new_refs[t] = entry
-    if completed_held:
-        logger.info(f"[held {section_id}] emitted here: {completed_held}")
-    # The ones emitted on an earlier attempt of this section stay known on every
-    # retry: they exist, and the Extractor and the Reflector and Validator must keep being told so.
-    if section_iteration_count > 0:
-        completed_held = ((state.get("section_analysis_by_id", {}) or {})
-                          .get(section_id, {}) or {}).get("completed_held_rules", []) \
-                         + completed_held
+            logger.info(f"[pending {section_id}] {t!r} settled under the spelling {name!r}")
+        for w in waiting:
+            c = to_complete.setdefault(tuple(w["key"]), {"entry": w, "settled": {}})
+            c["settled"][t] = (name, file)
+    completed_rules: list[dict] = []
+    for key, c in to_complete.items():
+        before = latest_form(mem_now, list(key), c["entry"]["rule"])
+        rule = copy.deepcopy(before)
+        for t, (name, file) in c["settled"].items():
+            rule = _expected_completion(rule, t, file, name)
+        rule["completes"] = {
+            "key":   list(key),
+            "types": sorted(c["settled"]),
+            "settled": {t: {"name": n, "origin": "local" if f == "" else "imported", "file": f}
+                        for t, (n, f) in c["settled"].items()},
+            "before": before,
+            "section_id": section_id, "section_title": section_title,
+        }
+        completed_rules.append(rule)
+    if completed_rules:
+        logger.info(
+            f"[pending {section_id}] {len(completed_rules)} $ref(s) completed here:"
+            + "".join(
+                f"\n  from {r.get('section_id', '')} {r.get('rule_type', ''):16} "
+                f"{str(r.get('source_name', ''))[:40]:40} "
+                f"{r['completes']['types']} -> "
+                f"{[v['file'] or 'local' for v in r['completes']['settled'].values()]}"
+                for r in completed_rules)
+        )
 
     logger.debug(
         f"Extracting [{section_id}] '{section_title}' "
@@ -1165,27 +1023,27 @@ def extractor_node(state: RuleBankState) -> dict:
         }),
         # The types this section must hold, named where the $ref form is decided
         # (REFERENCE CASES, case 3) — filled per section from its own analysis.
-        "held_types":                 ", ".join(
-            (analysis.defer_external_refs or []) if analysis else []) or "none",
+        "pending_ref_types":                 ", ".join(
+            (analysis.pending_ref_types or []) if analysis else []) or "none",
         "stage2_context":             stage2_context,
         "stage3_context":             stage3_context,
         "candidate_rules":            candidate_rules,
         "skip_rules":                 skip_rules,
         "helper_context":             helper_context,
         "contract_summary":           contract_summary,
-        "correction_task":            _format_held_emitted(completed_held) + correction_task,
+        "correction_task":            correction_task,
     })
 
     raw_rules = [rule.model_dump() for rule in result.rules]
 
     # What the Extractor returned, list by list, before any code acts on it: a
-    # held rule without a $ref has no type to wait for and is not stored below,
-    # so this line is the only trace it was ever produced.
+    # pending rule without a $ref waits for nothing and goes back to rules below,
+    # so this line is the only trace of how it was written.
     returned = ([("rule", r) for r in raw_rules]
-                + [("deferred", h.model_dump()) for h in (result.deferred_rules or [])])
+                + [("pending", h.model_dump()) for h in (result.pending_rules or [])])
     logger.info(
         f"[extractor {section_id} try {state.get('section_iteration_count', 0)}] "
-        f"rules={len(result.rules)} deferred={len(result.deferred_rules or [])}"
+        f"rules={len(result.rules)} pending={len(result.pending_rules or [])}"
         + "".join(
             f"\n  {where:8} {r.get('rule_type', ''):16} "
             f"{str(r.get('source_name', ''))[:40]:40} "
@@ -1193,61 +1051,45 @@ def extractor_node(state: RuleBankState) -> dict:
             for where, r in returned)
     )
 
-    # Piece 1 — store each rule the Extractor held under the type it waits for.
-    # Only a rule with a $ref to a type still open is held. Without a $ref it waits
-    # for nothing, and with every type settled there is nothing to wait for: both go
-    # back to the normal flow, or they would vanish here.
-    for held in (result.deferred_rules or []):
-        r = held.model_dump()
-        m = r.get("openapi_mapping") or {}
+    # Pending rules: written here and judged here like any rule; only the target of
+    # their $ref waits for the section that settles the type. The code keeps the
+    # lists honest: a pending rule without a $ref waits for nothing, and one whose
+    # types are all settled is completed now — both go back to rules; a rule in
+    # `rules` whose $ref points at a type still pending here is pending too. The
+    # Validator registers each pending rule it validates (utils/pending_refs.py).
+    pending_here = {t for t in ((analysis.pending_ref_types or []) if analysis else [])
+                    if _settled_as(t, mem_now) is None}
+    for r in raw_rules:
+        open_types = [t for t in _ref_targets(r) if t in pending_here]
+        if open_types:
+            r["pending_ref_types"] = open_types
+            logger.info(f"[pending {section_id}] {r.get('rule_type')} "
+                        f"{r.get('source_name')!r} written in rules with its $ref to "
+                        f"{open_types} pending — marked pending")
+    for written in (result.pending_rules or []):
+        r = written.model_dump()
         all_targets = _ref_targets(r)
         if not all_targets:
             raw_rules.append(r)
-            logger.info(f"[held {section_id}] {r.get('rule_type')} "
+            logger.info(f"[pending {section_id}] {r.get('rule_type')} "
                         f"{r.get('source_name')!r} has no $ref — returned to rules")
             continue
-        targets = [t for t in all_targets if _settled_as(t, mem_now) is None]
-        if not targets:
+        open_types = [t for t in all_targets if _settled_as(t, mem_now) is None]
+        if not open_types:
             for t in all_targets:
                 name, file = _settled_as(t, mem_now)
-                r = _complete_held_rule(r, t, file, name)
+                r = _expected_completion(r, t, file, name)
             raw_rules.append(r)
-            logger.info(f"[held {section_id}] {r.get('rule_type')} "
+            logger.info(f"[pending {section_id}] {r.get('rule_type')} "
                         f"{r.get('source_name')!r}: {all_targets} already settled — "
                         "completed and returned to rules")
             continue
-        key = (section_id, r.get("rule_type", ""),
-               m.get("openapi_object", ""), m.get("openapi_field", ""))
-        for t in targets:
-            entry = mem_now.setdefault(t, {"spec": "", "file": "", "origin": "unknown"})
-            pend = [dict(p) for p in entry.get("pending_rules", [])]
-            if not any(p.get("key") == list(key) for p in pend):
-                pend.append({"key": list(key), "rule": r, "section_id": section_id,
-                             "section_title": section_title, "completed_in": ""})
-            entry["pending_rules"] = pend
-            new_refs[t] = entry
-            logger.info(f"[held {section_id}] {r.get('rule_type')} "
-                        f"{r.get('source_name')!r} waits for {t!r}")
-
-    # A rule the Extractor wrote that repeats a held rule the code emitted in this
-    # section (same type, object, field) is a copy, and only the code knows which
-    # one is its own — so the copy is dropped here, not left to the Reflector and Validator. The
-    # exception is the Extractor's answer to a correction of that very rule.
-    def _slot(r: dict) -> tuple:
-        m = r.get("openapi_mapping") or {}
-        return (r.get("rule_type", ""), m.get("openapi_object", ""), m.get("openapi_field", ""))
-    emitted_slots = {(c.get("rule_type", ""), c.get("openapi_object", ""),
-                      c.get("openapi_field", "")) for c in completed_held}
-    under_correction = {_slot(e.get("rule", {}) or {}) for e in validation_errors}
-    kept = []
-    for r in raw_rules:
-        if _slot(r) in emitted_slots and _slot(r) not in under_correction:
-            logger.info(f"[held {section_id}] dropped a copy of the held rule already "
-                        f"emitted here: {r.get('rule_type')} {r.get('source_name')!r}")
-            continue
-        kept.append(r)
-    # The held rules piece 4 completed before the call join this section's rules.
-    raw_rules = kept + held_emitted
+        r["pending_ref_types"] = open_types
+        raw_rules.append(r)
+        logger.info(f"[pending {section_id}] {r.get('rule_type')} "
+                    f"{r.get('source_name')!r} judged here, $ref to {open_types} pending")
+    # The completions made above join this section's rules for the check.
+    raw_rules = raw_rules + completed_rules
 
     # Types whose filename was built by the naming convention, not read anywhere —
     # the Reflector scores their rules at the acceptance floor and says why.
@@ -1301,17 +1143,15 @@ def extractor_node(state: RuleBankState) -> dict:
             # Phase-3 skip list — rules another section already owns. Handed to the
             # Reflector so it never lists one of these as "missing" here.
             "skip_rules":              skip_rules,
-            # External types Phase 2 says to DEFER (external, filename unknown here).
-            # Read by the Extractor (do not emit their $ref, park the rule) and by the
-            # Reflector/Validator (a deferred $ref is withheld on purpose, not missing).
-            "defer_external_refs":     list(analysis.defer_external_refs or []),
+            # Types whose $ref target is pending in this section (origin not stated,
+            # or external with no filename). Read by the Reflector and Validator: such
+            # a target waits on purpose and is not an error.
+            "pending_ref_types":     list(analysis.pending_ref_types or []),
         }}
-    # Held rules emitted HERE (written in an earlier section, settled by this one)
-    # and filenames built by convention. The Reflector and Validator read them so a
-    # carried rule is judged by why it is emitted here, not by this section's text.
-    if completed_held or fallback_files:
+    # Filenames built by convention: the Reflector and Validator read them so a
+    # rule using one is scored at the acceptance floor and says why.
+    if fallback_files:
         verdict_update.setdefault(section_id, {}).update({
-            "completed_held_rules": completed_held,
             "fallback_filenames":   fallback_files,
         })
 

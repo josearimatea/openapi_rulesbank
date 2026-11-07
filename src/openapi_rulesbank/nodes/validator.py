@@ -44,8 +44,11 @@ from pydantic import ValidationError as PydanticValidationError
 
 from openapi_rulesbank.config import get_logger
 from openapi_rulesbank.config.llm_config import llm
-from openapi_rulesbank.config.settings import DIAGNOSTIC_MODE, MAX_ITERATIONS
-from openapi_rulesbank.graph.state import RuleBankState, in_held_review
+from openapi_rulesbank.config.settings import (
+    DIAGNOSTIC_MODE, MAX_ITERATIONS, REF_COMPLETION_MIN_SCORE,
+)
+from openapi_rulesbank.graph.state import RuleBankState
+from openapi_rulesbank.prompts.ref_completion_check_prompts import ref_completion_validator_prompt
 from openapi_rulesbank.prompts.validator_prompts import (
     SectionAnalysisResult, ValidationVerdict, ReflectorReviewResult,
     validator_section_init_prompt, validator_prompt, validator_reflector_review_prompt,
@@ -57,6 +60,9 @@ from openapi_rulesbank.utils.diagnostic import _diagnostic
 from openapi_rulesbank.utils.parsers import (
     format_section_verdict, format_corrections, build_sibling_summary,
     format_references as _format_references, format_rule, format_rules,
+)
+from openapi_rulesbank.utils.pending_refs import (
+    format_settled, mark_awaiting, pending_key, register_awaiting,
 )
 from openapi_rulesbank.utils.rules_check import check_mapping_for_type
 
@@ -328,6 +334,63 @@ def _run_reflector_review(
 
 
 # ---------------------------------------------------------------------------
+# $ref targets completed by code in this section
+# ---------------------------------------------------------------------------
+
+def _settle_ref_completions(
+    completions: list[dict],
+    chain,
+    sections_index: dict,
+    memory: dict,
+    updates: dict,
+) -> None:
+    """Accept or refuse each $ref completion, and mark its waiting entry.
+
+    The Reflector checked each one. A score at or above REF_COMPLETION_MIN_SCORE is
+    accepted as is; below it, the Validator confirms or refuses. Refused, the rule
+    stays as validated in its own section, and the reason is kept for the bank. No
+    retry: the completion is computed from the type's recorded facts, so another
+    attempt would compute the same.
+    """
+    for rule in completions:
+        c = rule["completes"]
+        key, types = c["key"], c["types"]
+        verdict = None
+        if (rule.get("reflector_score") or 0.0) < REF_COMPLETION_MIN_SCORE:
+            verdict = chain.invoke({
+                "section_id":           c["section_id"],
+                "section_title":        c["section_title"],
+                "settled":              format_settled(c),
+                "origin_section_id":    rule.get("section_id", ""),
+                "before":               format_rule(c["before"]),
+                "after":                format_rule(rule),
+                "section_content":      sections_index.get(c["section_id"], {}).get(
+                    "content", "Section content not available."),
+                "reflector_score":      f"{rule.get('reflector_score', 0.0):.2f}",
+                "reflection_reasoning": rule.get("reflection_reasoning", ""),
+            })
+        if verdict is None or verdict.valid:
+            done = {t for e in (memory or {}).values()
+                    for w in (e or {}).get("awaiting_completion", []) or []
+                    if w.get("key") == key for t in (w.get("completed_types") or [])}
+            mapping = rule.get("openapi_mapping", {}) or {}
+            mark_awaiting(memory, updates, key, types,
+                          completed_in=c["section_id"],
+                          completed_mapping={"openapi_value": mapping.get("openapi_value", ""),
+                                             "references": mapping.get("references", [])},
+                          completed_types=sorted(done | set(types)))
+            logger.debug(f"    → COMPLETED [{c['section_id']}] $ref to {types} of a rule "
+                         f"from [{rule.get('section_id', '')}]"
+                         + ("" if verdict is None else " (confirmed by the Validator)"))
+        else:
+            mark_awaiting(memory, updates, key, types,
+                          completion_failed_in=c["section_id"],
+                          failure_reason=verdict.instruction or "")
+            logger.debug(f"    → COMPLETION REFUSED [{c['section_id']}] $ref to {types} of "
+                         f"a rule from [{rule.get('section_id', '')}]: {verdict.instruction}")
+
+
+# ---------------------------------------------------------------------------
 # Main node
 # ---------------------------------------------------------------------------
 
@@ -366,16 +429,41 @@ def validator_node(state: RuleBankState) -> dict:
         f"  - {g}" for g in (state.get("missing_context", []) or [])
     ) or "None declared."
 
+    # $ref targets completed by code in this section are settled first, apart from
+    # the section's own rules: they belong to the section that wrote them, so no
+    # stage below — structure, verdict, missing rules — is theirs.
+    memory = state.get("other_spec_ref_memory", {}) or {}
+    memory_updates: dict = {}
+    completions = [r for r in reflected_rules if r.get("completes")]
+    if completions:
+        _settle_ref_completions(
+            completions,
+            ref_completion_validator_prompt | llm.with_structured_output(ValidationVerdict),
+            sections_index, memory, memory_updates,
+        )
+    reflected_rules_input = reflected_rules
+    reflected_rules = [r for r in reflected_rules if not r.get("completes")]
+
     if not reflected_rules:
-        logger.warning("Validator received no reflected_rules — returning empty results.")
-        return {
+        logger.warning("Validator received no section rules — returning empty results.")
+        # Still recorded: a section with only completions has no other trace there.
+        if DIAGNOSTIC_MODE and _diagnostic is not None:
+            _diagnostic.record_iteration(
+                iteration_num=state.get("section_iteration_count", 1),
+                reflected_rules=reflected_rules_input, validation_errors=[],
+                validated_rules=[], section_feedback=[],
+                reflector_section_reflection=reflector_section_reflection,
+                validator_section_reflection=[], error_rate=0.0,
+            )
+        result = {
             "validated_rules":              [],
             "validation_errors":            [],
             "validator_section_reflection": [],
             "validated_rules_by_section":   {},
         }
-
-    reflected_rules_input = reflected_rules
+        if memory_updates:
+            result["other_spec_ref_memory"] = memory_updates
+        return result
 
     # Build LLM chains
     chain_init   = validator_section_init_prompt   | llm.with_structured_output(SectionAnalysisResult)
@@ -383,13 +471,9 @@ def validator_node(state: RuleBankState) -> dict:
     chain_review = validator_reflector_review_prompt | llm.with_structured_output(ReflectorReviewResult)
 
     # Keys of rules already validated in prior iterations (deduplication guard)
-    existing_keys: set[tuple] = {
-        (r.get("section_id",  ""),
-         r.get("rule_type",   ""),
-         r.get("source_name", ""),
-         r.get("openapi_mapping", {}).get("openapi_field", ""))
-        for r in prior_validated_rules
-    }
+    # With the object and the value: the media types of one request body share the
+    # field, and a second one must not be taken for the first.
+    existing_keys: set[tuple] = {tuple(pending_key(r)) for r in prior_validated_rules}
 
     # Discards from EARLIER iterations of this same section. validation_errors holds
     # only the last iteration's errors, so a rule discarded in iteration 1 would be
@@ -405,10 +489,7 @@ def validator_node(state: RuleBankState) -> dict:
     # back to the Extractor. On that last pass we stop accumulating discards (see
     # _with_prior_discards) so they are not force-included into the final output.
     is_last_iteration = (state.get("section_iteration_count", 0) or 0) >= MAX_ITERATIONS
-    # The final review of held rules judges only those rules: the missing-rule
-    # stages are skipped, as on the last attempt, and its discards are recorded.
-    held_review = in_held_review(state)
-    skip_missing = is_last_iteration or held_review
+    skip_missing = is_last_iteration
 
     def _discard_key(e: dict) -> tuple:
         r = e.get("rule", {})
@@ -511,12 +592,15 @@ def validator_node(state: RuleBankState) -> dict:
 
     if not structurally_valid:
         # Nothing to semantically validate — skip LLM stages
-        return {
+        result = {
             "validated_rules":              [],
             "validation_errors":            _with_prior_discards(validation_errors),
             "validator_section_reflection": [],
             "validated_rules_by_section":   _build_validated_by_section(prior_validated_rules, []),
         }
+        if memory_updates:
+            result["other_spec_ref_memory"] = memory_updates
+        return result
 
     # Group structurally valid rules by section for staged processing
     sections_with_rules: dict[str, list[dict]] = {}
@@ -580,12 +664,7 @@ def validator_node(state: RuleBankState) -> dict:
         section_errors: list[dict] = []
 
         for i, rule in enumerate(section_rules):
-            rule_key = (
-                section_id,
-                rule.get("rule_type",   ""),
-                rule.get("source_name", ""),
-                rule.get("openapi_mapping", {}).get("openapi_field", ""),
-            )
+            rule_key = tuple(pending_key(rule))
 
             logger.debug(
                 f"  Validating rule {i + 1}/{len(section_rules)} [{section_id}]: "
@@ -656,6 +735,11 @@ def validator_node(state: RuleBankState) -> dict:
                 validated_this_section.append(valid_dict)
                 validated_rules.append(valid_dict)
                 existing_keys.add(rule_key)
+                # A rule whose $ref target is pending now waits for the section that
+                # settles its type (utils/pending_refs.py).
+                if rule.get("pending_ref_types"):
+                    register_awaiting(memory, memory_updates, valid_dict,
+                                      list(rule["pending_ref_types"]))
                 # Index it so later sections are checked against this rule too.
                 index_validated_rule(valid_dict, rules_collection_name)
 
@@ -670,7 +754,7 @@ def validator_node(state: RuleBankState) -> dict:
         # which will not happen.
         if skip_missing:
             final_missing = []
-            logger.debug("  Stage 3 skipped — last attempt or final held review.")
+            logger.debug("  Stage 3 skipped — last attempt.")
         else:
             # Corrections decided for this section in this iteration — a target
             # under correction EXISTS, so it must not survive as a missing rule.
@@ -732,22 +816,8 @@ def validator_node(state: RuleBankState) -> dict:
         "validator_section_reflection": new_section_reflection,
         "validated_rules_by_section":   validated_rules_by_section,
     }
-    # A held rule the final review discards leaves the bank; its trace stays.
-    if held_review:
-        discards = [
-            {"section_id": _discard_key(e)[0], "rule_type": _discard_key(e)[1],
-             "source_name": _discard_key(e)[2],
-             "openapi_object": (e.get("rule", {}).get("openapi_mapping", {}) or {})
-                               .get("openapi_object", ""),
-             "openapi_field": _discard_key(e)[3],
-             "reason": e.get("instruction", "")}
-            for e in validation_errors if e.get("error_type") == "discard"
-        ]
-        for d in discards:
-            logger.info(f"[held review {d['section_id']}] discarded {d['rule_type']} "
-                        f"{d['source_name']!r} {d['openapi_field']!r}: {d['reason']}")
-        if discards:
-            result["held_review_discards"] = discards
+    if memory_updates:
+        result["other_spec_ref_memory"] = memory_updates
     return result
 
 
