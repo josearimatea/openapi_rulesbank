@@ -21,6 +21,7 @@ from openapi_rulesbank.graph.rule_bank_flow import _build_graph, build_initial_s
 from openapi_rulesbank.nodes.contract_builder import contract_builder_node
 from openapi_rulesbank.nodes.reader import reader_node
 from openapi_rulesbank.utils.diagnostic import _diagnostic
+from openapi_rulesbank.utils.pending_refs import apply_to_bank
 
 DOC = "data/inputs/3gpp/md/28532-i20.md"
 TARGET = "ProvMnS"
@@ -62,25 +63,29 @@ def main():
     graph = _build_graph("extractor")
     result = graph.invoke(state, config={"recursion_limit": 500})
 
-    final = result.get("validated_rules", [])
+    # The bank as the Builder writes it: the accepted completions applied.
+    final, never = apply_to_bank(result.get("validated_rules", []),
+                                 result.get("other_spec_ref_memory") or {}, finished=True)
     in_bank = {_address(r) for r in final}
     held = {
         k: e for k, e in (result.get("other_spec_ref_memory") or {}).items()
-        if e.get("pending_rules")
+        if e.get("awaiting_completion")
     }
     print("\n" + "=" * 78)
-    print("HELD RULES, BY WHERE THEY ENDED")
+    print("RULES WITH A PENDING $ref, BY WHERE THEY ENDED")
     wrote, lost = 0, set()
     for type_name, entry in held.items():
-        for p in entry["pending_rules"]:
+        for p in entry["awaiting_completion"]:
             wrote += 1
             addr = _address(p.get("rule", {}))
             status = "in bank" if addr in in_bank else "LOST"
             if addr not in in_bank:
                 lost.add(addr)
+            done = p.get("completed_in") or (
+                f"refused {p['completion_failed_in']}" if p.get("completion_failed_in") else "open")
             print(f"  {status:8} {type_name:22} from {p.get('section_id'):>4} -> "
-                  f"{str(p.get('completed_in')):>12} | {addr[0]} | {addr[1]}")
-    print(f"\n{wrote} held rule(s); {len(lost)} address(es) not in the bank.")
+                  f"{done:>12} | {addr[0]} | {addr[1]}")
+    print(f"\n{wrote} waiting entr(ies); {len(lost)} address(es) not in the bank.")
 
     print("\nVERDICTS OF EVERY ATTEMPT")
     if _diagnostic is None:
@@ -105,7 +110,7 @@ def main():
         print(f"  {ok} [{r.get('section_id')}] {r['rule_type']:15} "
               f"{m['openapi_object'][:58]:58} {m['openapi_field'][:32]:32} "
               f"{str(m['openapi_value'])[:50]}")
-    print(f"\nDISCARDED BY THE FINAL REVIEW: {result.get('held_review_discards', [])}")
+    print(f"\nNEVER COMPLETED: {never}")
 
     u = usage_tracker.as_dict()
     print(f"\nUSAGE — {u['llm_calls']} call(s), {u['total_tokens']} tokens, "

@@ -72,9 +72,7 @@ def main():
         print(f"[{s['section_id']}] {s['title'][:50]}")
         print(f"    kind={v.get('section_kind')} base_ref={v.get('base_ref')!r}")
         print(f"    inherited={v.get('inherited_fields')}")
-        print(f"    held={v.get('defer_external_refs')}")
-        for c in v.get("completed_held_rules", []) or []:
-            print(f"    emitted here: {c}")
+        print(f"    pending $ref types={v.get('pending_ref_types')}")
 
     print("\nREFERENCE MEMORY AT THE END (watched types)")
     mem = result.get("other_spec_ref_memory") or {}
@@ -83,12 +81,14 @@ def main():
         if e is None:
             print(f"  {t:22} — not in memory")
             continue
-        pend = [(p.get("section_id"), p["rule"].get("source_name"), p.get("completed_in") or "OPEN")
-                for p in e.get("pending_rules", [])]
+        pend = [(p.get("section_id"), p["rule"].get("source_name"),
+                 p.get("completed_in") or (f"REFUSED in {p['completion_failed_in']}"
+                                           if p.get("completion_failed_in") else "OPEN"))
+                for p in e.get("awaiting_completion", [])]
         print(f"  {t:22} origin={e.get('origin')} spec={e.get('spec')!r} "
               f"file={e.get('file')!r} fields={e.get('fields')}")
         if pend:
-            print(f"  {'':22} held rules (from, name, completed_in): {pend}")
+            print(f"  {'':22} rules awaiting completion (from, name, completed_in): {pend}")
 
     print("\nFINAL RULES")
     for r in result.get("validated_rules", []):
