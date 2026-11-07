@@ -60,6 +60,7 @@ from openapi_rulesbank.utils.diagnostic import _diagnostic
 from openapi_rulesbank.utils.parsers import (
     format_section_verdict, format_corrections, build_sibling_summary,
     format_references as _format_references, format_rule, format_rules,
+    validated_elsewhere,
 )
 from openapi_rulesbank.utils.pending_refs import (
     format_settled, mark_awaiting, pending_key, register_awaiting,
@@ -173,6 +174,7 @@ def _run_section_init(
     section_verdict: str = "",
     helper_context: str = "",
     contract_summary: str = "",
+    validated_elsewhere: str = "",
 ) -> list[str]:
     """
     Filters previous_missing_rules against current coverage.
@@ -193,6 +195,7 @@ def _run_section_init(
         "already_validated_rules": _format_rules_compact(already_validated),
         "previous_missing_rules":  _format_missing_rules(previous_missing),
         "section_verdict":         section_verdict or "No pre-analysis verdict for this section.",
+        "validated_elsewhere":     validated_elsewhere or "None",
     })
     return result.missing_rules or []
 
@@ -304,6 +307,7 @@ def _run_reflector_review(
     corrections: str = "",
     helper_context: str = "",
     contract_summary: str = "",
+    validated_elsewhere: str = "",
 ) -> list[str]:
     """
     Incorporates the Reflector's section analysis into the final missing_rules.
@@ -329,6 +333,7 @@ def _run_reflector_review(
         "corrections":                    corrections or "None",
         "helper_context":                 helper_context or "None provided.",
         "contract_summary":               contract_summary or "No service contract available.",
+        "validated_elsewhere":            validated_elsewhere or "None",
     })
     return result.missing_rules or []
 
@@ -629,6 +634,12 @@ def validator_node(state: RuleBankState) -> dict:
             r for r in prior_validated_rules if r.get("section_id") == section_id
         ]
         previous_missing = previous_missing_by_section.get(section_id, [])
+        # Rules validated in OTHER sections on a path or schema this section uses:
+        # they exist, so none of them is missing here (Problems N.23). The stages
+        # that decide the missing list (1 and 3) read it.
+        elsewhere_str = format_rules(validated_elsewhere(
+            section_rules + already_validated_for_section, prior_validated_rules,
+            section_id))
 
         logger.debug(
             f"Semantic validation — section [{section_id}]: "
@@ -653,6 +664,7 @@ def validator_node(state: RuleBankState) -> dict:
                 section_verdict=   section_verdict,
                 helper_context=    helper_context_str,
                 contract_summary=  contract_summary_str,
+                validated_elsewhere= elsewhere_str,
             )
         logger.debug(
             f"  Stage 1: {len(current_missing)} missing rule(s) carried forward "
@@ -772,6 +784,7 @@ def validator_node(state: RuleBankState) -> dict:
                 corrections=                  corrections_str,
                 helper_context=               helper_context_str,
                 contract_summary=            contract_summary_str,
+                validated_elsewhere=          elsewhere_str,
             )
             logger.debug(
                 f"  Stage 3: final missing_rules = {len(final_missing)} rule(s)."

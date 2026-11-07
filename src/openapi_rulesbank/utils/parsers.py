@@ -112,6 +112,16 @@ def format_section_verdict(verdict: dict | None) -> str:
             "target, and do not report it as missing."
         )
 
+    # The rules the pre-analysis (Phase 3) found another section already owns. The
+    # Extractor skipped them on purpose, so they are never missing here — every stage
+    # that lists missing rules reads this, not only the Reflector.
+    skip = (verdict.get("skip_rules") or "").strip()
+    if skip and not skip.startswith("None"):
+        lines.append(
+            "rules another section already owns (pre-analysis, Phase 3) — skipped here "
+            "on purpose, NEVER missing in this section:\n" + skip
+        )
+
     # Filenames built by the naming convention (no source gave them).
     fallback = verdict.get("fallback_filenames", {}) or {}
     if fallback:
@@ -217,6 +227,34 @@ def format_rule(rule: dict) -> str:
     )
 
 
+_PATH_ROOT = re.compile(r"^paths\.(/[^.]*)")
+
+
+def _address_root(rule: dict) -> str:
+    """The path or the schema a rule's address belongs to: 'paths./x' or 'components/schemas/X'."""
+    obj = (rule.get("openapi_mapping", {}) or {}).get("openapi_object", "") or ""
+    m = _PATH_ROOT.match(obj)
+    if m:
+        return f"paths.{m.group(1)}"
+    if obj.startswith("components/schemas/"):
+        return "/".join(obj.split("/")[:3])
+    return ""
+
+
+def validated_elsewhere(section_rules: list[dict], validated_rules: list[dict],
+                        section_id: str) -> list[dict]:
+    """Rules validated in OTHER sections on a path or schema this section's rules use.
+
+    The stages that list missing rules see only the section's own rules. A rule that
+    exists elsewhere is not missing here — a parameter at the path level applies to
+    every operation of that path — and asking for it again only brings it back as a
+    duplicate, or at another address, as a redundant rule.
+    """
+    roots = {r for r in (_address_root(x) for x in section_rules) if r}
+    return [r for r in validated_rules
+            if r.get("section_id") != section_id and _address_root(r) in roots]
+
+
 def format_rules(rules: list[dict], empty: str = "None") -> str:
     """Several rules, each whole (format_rule); `empty` when there are none."""
     return "\n".join(format_rule(r) for r in (rules or [])) or empty
@@ -313,6 +351,47 @@ def _normalize_setext_headings(md_text: str) -> str:
     return _SETEXT_H2_RE.sub(lambda m: f"## {m.group('title').strip()}", md_text)
 
 
+# A clause heading the source document left as plain text: the converter dropped
+# its heading style, so the line reads like a paragraph ("12.1.1.4.1a.10 Type X").
+_NUMBERED_ATX_RE = re.compile(r'^(#{1,6})[ \t]+(\d+(?:\.\d+[a-z]?)*[a-z]?)[ \t]', re.MULTILINE)
+_PLAIN_CLAUSE_RE = re.compile(r'^(\d+(?:\.\d+[a-z]?)+)[ \t]+\S.*$')
+
+
+def _promote_plain_clause_headings(md_text: str) -> str:
+    """Rewrites as headings the clause titles the document left as plain text.
+
+    A line is taken as a clause heading only when all of these hold, so a paragraph
+    or a table-of-contents entry is never taken:
+      - it is a clause number with a title, alone between blank lines;
+      - that number is not a heading already (a table-of-contents line repeats
+        a real heading's number);
+      - its previous sibling or its parent IS a heading. It gets the sibling's
+        level, or one below the parent's.
+    Without this, the clause's content falls into the section before it and the
+    rules it defines are judged as another clause's.
+    """
+    levels = {m.group(2): len(m.group(1)) for m in _NUMBERED_ATX_RE.finditer(md_text)}
+    lines = md_text.split("\n")
+    for i, line in enumerate(lines):
+        m = _PLAIN_CLAUSE_RE.match(line)
+        if not m or "](#" in line or m.group(1) in levels:
+            continue
+        if (i > 0 and lines[i - 1].strip()) or (i + 1 < len(lines) and lines[i + 1].strip()):
+            continue
+        number = m.group(1)
+        parent, _, last = number.rpartition(".")
+        sibling = f"{parent}.{int(last) - 1}" if last.isdigit() and int(last) > 1 else ""
+        if sibling in levels:
+            level = levels[sibling]
+        elif parent in levels:
+            level = min(levels[parent] + 1, 6)
+        else:
+            continue
+        lines[i] = f"{'#' * max(level, 2)} {line.strip()}"
+        levels[number] = max(level, 2)
+    return "\n".join(lines)
+
+
 def parse_sections(md_text: str) -> tuple[list[dict], list[dict]]:
     """
     Splits a Markdown document into sections and separates relevant from excluded.
@@ -343,6 +422,7 @@ def parse_sections(md_text: str) -> tuple[list[dict], list[dict]]:
             reason     (str) — "symbolic_title" | "keyword_filter"
     """
     md_text = _normalize_setext_headings(md_text)
+    md_text = _promote_plain_clause_headings(md_text)
     raw_sections = [s.strip() for s in md_text.split('## ') if s.strip()]
 
     sections: list[dict] = []

@@ -62,7 +62,7 @@ from openapi_rulesbank.schemas.contract import format_contract_summary
 from openapi_rulesbank.utils.parsers import (
     format_section_verdict, discards_for_section, format_discards,
     corrections_for_section, format_corrections, build_sibling_summary,
-    format_references as _format_references, format_rule, format_rules,
+    format_references as _format_references, format_rule, format_rules, validated_elsewhere,
 )
 # The Extractor builds the same view of the reference memory for its own prompts;
 # rendering it identically here keeps one format for both nodes.
@@ -407,6 +407,13 @@ def reflector_node(state: RuleBankState) -> dict:
 
         already_validated = already_validated_by_section.get(section_id, [])
         already_validated_str = format_rules(already_validated)
+        # Rules validated in OTHER sections on a path or schema this section uses:
+        # they exist, so none of them is missing here (Problems N.23).
+        section_rules = [r for r in reflected_rules
+                         if r.get("section_id") == section_id and not r.get("completes")]
+        elsewhere_str = format_rules(validated_elsewhere(
+            section_rules + already_validated, state.get("validated_rules", []) or [],
+            section_id))
 
         previous_missing = previous_missing_by_section.get(section_id, [])
         previous_missing_str = "\n".join(
@@ -445,6 +452,7 @@ def reflector_node(state: RuleBankState) -> dict:
             "contract_summary":      contract_summary,
             "current_rules":         "\n".join(current_rule_lines),
             "already_validated_rules": already_validated_str,
+            "validated_elsewhere":     elsewhere_str,
             "previous_missing_rules":  previous_missing_str,
             # (1) pre-analysis verdict — inherited fields / ownership / allOf base
             "section_verdict":         format_section_verdict(analysis_by_id.get(section_id)),

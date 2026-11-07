@@ -619,6 +619,11 @@ Rules extracted and reflected in this iteration:
 Rules already validated in previous iterations (do NOT suggest these as missing):
 {already_validated_rules}
 
+Rules validated in OTHER sections on the same path or schema — they EXIST. None of
+them is missing here, not even at another level: a parameter at the path level
+applies to every operation of that path. Drop any missing rule they already cover:
+{validated_elsewhere}
+
 Rules identified as missing in the previous iteration (check if now resolved):
 {previous_missing_rules}
 

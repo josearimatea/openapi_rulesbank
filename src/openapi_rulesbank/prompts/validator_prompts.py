@@ -111,6 +111,11 @@ Rules already validated in previous iterations:
 Rules identified as missing in the previous iteration:
 {previous_missing_rules}
 
+Rules validated in OTHER sections on the same path or schema — they EXIST. None of
+them is missing here, not even at another level: a parameter at the path level
+applies to every operation of that path. Drop any missing rule they already cover:
+{validated_elsewhere}
+
 Scope contract — which Management Service these rules are being built for. A rule
 for another service, or for a capability marked "(not in this YAML)", was never
 this section's to produce: drop it from the missing list rather than carrying it
@@ -672,6 +677,11 @@ Rules already validated in previous iterations:
 
 Missing rules accumulated in Stages 1 and 2:
 {current_missing_rules}
+
+Rules validated in OTHER sections on the same path or schema — they EXIST. None of
+them is missing here, not even at another level: a parameter at the path level
+applies to every operation of that path. Drop any missing rule they already cover:
+{validated_elsewhere}
 
 Reflector's section analysis — rules it identified as missing:
 {reflector_missing_rules}
