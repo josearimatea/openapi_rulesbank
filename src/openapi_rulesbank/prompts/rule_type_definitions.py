@@ -75,7 +75,16 @@ path_operation
       supplies there is the server root, not the path. [Verified: TS 28.532
       PerfMnS — table 12.3.1.2.2.1-1 maps notifyThresholdCrossing to POST
       /notificationSink; its YAML has paths: /notificationSink and a server root
-      "located in the consumer side".]""",
+      "located in the consumer side".]
+    - A URI that is ONLY a placeholder for the consumer's runtime address — a
+      variable in braces with no resource part, whose value a request of this API
+      carries (a subscription) — is not a path of this API. It is where a callback
+      is delivered: write the callback (see callback), never a path_operation on
+      it. A concrete path, even on the consumer side, stays a path (above).
+      [Verified: TS 28.532 notification-mapping tables 12.1.1.2.1-1 and
+      12.6.1.2.1-1 map notifications to POST {notificationTarget}; none of the
+      eight TS 28.532 YAMLs in data/inputs/yamls has a path made of a placeholder
+      alone, and none has '{notificationTarget}'.]""",
 
 "path_parameter": """\
 path_parameter
@@ -103,7 +112,11 @@ path_parameter
       inside the resource part of the URI is a path_parameter. [Verified: TS
       28.532 ProvMnS YAML — MnSRoot, MnSVersion and URI-LDN-first-part, defined by
       pointing at TS 32.158, are server variables; className and id are path
-      parameters.]""",
+      parameters.]
+    - The variable of a URI that is only the consumer's runtime address (see
+      path_operation) is not a path parameter: there is no path to hold it.
+      [Verified: no TS 28.532 YAML in data/inputs/yamls declares a path parameter
+      notificationTarget.]""",
 
 "query_parameter": """\
 query_parameter
@@ -184,7 +197,16 @@ response
       Registry."
     - Media Types: "The media type definitions SHOULD be in compliance with
       RFC6838."
-  3GPP CONVENTION (observed, not in the reference): none recorded.""",
+  3GPP CONVENTION (observed, not in the reference):
+    - A clause that gives a response BODY with no status code (an operation's
+      mapping table: "<parameter> | response body | <Type>") does not decide the
+      response: its status codes are given by the clause of the resource's HTTP
+      method. Write no response rule from it — never under `default`, which holds
+      what the codes leave uncovered: in these specs, the error body. [Verified:
+      the 46 `default` responses of the eight TS 28.532 YAMLs in data/inputs/yamls
+      are all error schemas; TS 28.532 table 12.1.1.1.2-2 gives "attributeListOut
+      | response body | Resource" with no code, and the ProvMnS YAML carries that
+      body in the PUT's 200 and 201, which 12.1.1.3.2.1.3.1 HTTP PUT gives.]""",
 
 "schema_property": """\
 schema_property

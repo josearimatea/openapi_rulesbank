@@ -162,15 +162,22 @@ def _canonical_rule_key(rule: dict) -> tuple:
 
 
 def _dedupe_rules(rules: list[dict]) -> list[dict]:
-    """Keep the first rule for each canonical key, dropping later repeats."""
-    seen: set[tuple] = set()
+    """Keep one rule per canonical key, in the place of the first one.
+
+    The one kept is the first VALIDATED rule for the key: a rule force-included as
+    not validated (validation_passed=False) never takes the place of a validated
+    one that comes later. Among rules alike in that, the first.
+    """
     unique: list[dict] = []
+    position: dict[tuple, int] = {}
     for r in rules:
         key = _canonical_rule_key(r)
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(r)
+        if key not in position:
+            position[key] = len(unique)
+            unique.append(r)
+        elif (r.get("validation_passed", True)
+              and not unique[position[key]].get("validation_passed", True)):
+            unique[position[key]] = r
     dropped = len(rules) - len(unique)
     if dropped:
         logger.info(f"Deduplicated {dropped} rule(s) — {len(unique)} unique rule(s) kept.")

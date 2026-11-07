@@ -177,7 +177,11 @@ MAX_CONTEXT_QUERIES     = 2   # gap queries run per section per attempt
 # lower to match, keeping what reaches the prompt about the same.
 CONTEXT_RETRIEVE_CHUNKS = 4   # chunks reaching the prompt per collection searched
 
-VALIDATION_ERROR_THRESHOLD = 0.10  # Loop back to Extractor if error rate exceeds 10%
+# Loop back to the Extractor when the error rate exceeds this. 0.0: any correction
+# sends the section back. At 0.10 a section of 40 rules let a correction drop out of
+# the bank (1/40 = 2.5%): not retried, and force-include waits for the last attempt
+# (Problems N.17).
+VALIDATION_ERROR_THRESHOLD = 0.0
 MAX_ITERATIONS = 3                  # Maximum Extractor → Validator loops before forcing forward
 # A $ref target completed by code is accepted when the Reflector's check scores it at
 # least this; below, the Validator confirms or refuses the completion.

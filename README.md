@@ -170,7 +170,7 @@ Rules passing all stages → `validated_rules` (accumulated via `operator.add`).
 **Conditional routing** (`conditions.should_retry_section_or_build`):
 - Counts only **`correction`** errors against `MAX_ITERATIONS` (`split` and `discard` route through `validator_section_reflection`, not retry).
 - `error_rate = len(correction_errors) / len(reflected_rules)`
-- If `error_rate > VALIDATION_ERROR_THRESHOLD` (10%) AND `section_iteration_count < MAX_ITERATIONS` (3) → retry section
+- If `error_rate > VALIDATION_ERROR_THRESHOLD` (0: any correction) AND `section_iteration_count < MAX_ITERATIONS` (3) → retry section
 - Otherwise → proceed to Builder
 
 | | |

@@ -166,7 +166,7 @@ NODE DESCRIPTIONS
   │                                                                             │
   │ Conditional routing (conditions.should_retry_section_or_build):            │
   │   error_rate = len(validation_errors) / len(reflected_rules)               │
-  │   if error_rate > VALIDATION_ERROR_THRESHOLD (10%)                          │
+  │   if error_rate > VALIDATION_ERROR_THRESHOLD (0: any)                      │
   │      AND section_iteration_count < MAX_ITERATIONS (3) → retry section       │
   │   otherwise → proceed to Builder                                            │
   └─────────────────────────────────────────────────────────────────────────────┘
