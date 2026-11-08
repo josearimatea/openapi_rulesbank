@@ -1,12 +1,19 @@
 =============================================================================
-PROBLEMS — ProvMnS / PerfMnS  |  estado em 07/nov/2026
+02 — PROBLEMS ProvMnS / PerfMnS  |  LEGADO  |  criado em 20/set/2026  |  última atualização em 07/nov/2026
 =============================================================================
+LEGADO desde 07/nov/2026: não recebe mais atualização. A versão viva é 03_Problems_ProvMnS.txt.
+Fica para consultar o que já foi problema e como foi consertado, caso haja regressão. Os estados
+abaixo são os conferidos no run de 07/nov.
 
 Cada item traz seu estado. O histórico do raciocínio está em
-Problems_ProvMnS_LEGACY_ate_20260920.txt, com a MESMA numeração — um item aqui
+01_Problems_ProvMnS_LEGACY_ate_20260920.txt, com a MESMA numeração — um item aqui
 referido como §3.6 é o §3.6 de lá, continuado.
 
 EVIDÊNCIA DETALHADA dos problemas: docs/problems/finding_problems.md.
+
+SÓ O QUE RESTA (versão de 07/nov, para atacar): docs/problems/03_Problems_ProvMnS.txt.
+  Este documento continua sendo o histórico completo; os estados abaixo foram conferidos no run
+  de 07/nov item a item.
 
 BANCOS DE REFERÊNCIA desta medição:
   ProvMnS : rules_bank_28532-i20_full_20261107_180107.json   (123 regras, fluxo novo, SEM errata)
@@ -64,6 +71,12 @@ AINDA NESTE RUN: N.10 sai com o nome do título, NotifyMoiEvent (5 extras + 4 fa
   no .patch (2 extras, novo).
 VARIAÇÃO A OBSERVAR: Resource.additionalProperties e o 204 do callback notifyMOIChanges não saíram
   neste run (saíam antes); SpecificProblem não se resolveu (era interno em 15/set).
+  CAUSAS CONFERIDAS EM 07/nov (análise do run, sem rodar nada): o 204 é N.24 (o Validator o
+  descartou como duplicata de si mesmo); o additionalProperties é N.27 (linha "n/a | map(...)"
+  gerada como properties.n/a e descartada); SpecificProblem não tem origem em nenhum texto da
+  spec, só no Anexo (errata). Os 4XX/5XX do DELETE repetidos, o 5XX do PUT repetido e o 400 do
+  PATCH são N.25; as 2 XX são N.26. N.8: a coluna M foi conferida, e o oficial está certo em
+  PatchItem, MoiChange e Scope.scopeLevel (erro do banco, não spec x YAML).
 FALTANTES (12): Resource 4 (oneOf, anyOf, items: §3.10; additionalProperties, que saía antes) |
   NotifyEvent 4 (N.10, nome) | PATCH 200/204 (lacuna da fonte) | callback notifyMOIChanges: corpo
   yang-data+json e 204. EXTRAS (19): os 4XX/5XX que cobrem default saíram da conta; restam
@@ -84,12 +97,12 @@ FALTANTES (12): Resource 4 (oneOf, anyOf, items: §3.10; additionalProperties, q
 cujo $ref aponta para um tipo sem origem declarada é CRIADA E JULGADA NA ORIGEM; a seção que
 resolve o tipo completa o $ref por código, e o Reflector só verifica a complementação. A
 revisão final de regras retidas deixou de existir. Medido: PerfMnS completa (igual a 28/out) e
-sonda da ProvMnS (0 perdidas, contra 27). FALTA o run completo da ProvMnS.
+sonda da ProvMnS (0 perdidas, contra 27). CONFIRMADO no run completo da ProvMnS de 07/nov (acima).
 
 02/nov: o código não mudou; o run mediu consertos de 18/out a 29/out. A cobertura CAIU por N.6.
 Sem ele, chegaria a até ~86/113 (76%): ESTIMATIVA.
 
-RESOLVIDO EM 07/nov, medido em sonda (falta o run completo da ProvMnS):
+RESOLVIDO EM 07/nov, medido em sonda e CONFIRMADO no run completo da ProvMnS de 07/nov:
   N.6         regras com $ref pendente: 0 fora do banco na sonda (eram 27 endereços). Os
               corpos do PATCH, o 200 do PUT e do GET, scope/filter/dataNodeSelector e os
               4XX/5XX voltaram. Na PerfMnS, 6 regras pendentes completadas, 17/17 como antes.
@@ -116,42 +129,54 @@ RESOLVIDO, confirmado em run completo:
               julgada na origem, e a que nunca se completa fica no banco com nota.
   §3.19b/c    substituídos pelo openapi_analysis (mede valor e extras).
 
-ABERTO:
-  N.20 [NOVO, CONSERTADO, CONFIRMADO na sonda de 5 seções] a verificação recusou 5
-       complementações CORRETAS de tipo local na sonda de 07/nov.
-  N.21 [NOVO] media types do PATCH com duas grafias da spec: 6 corpos contra 4 no oficial. Desde
-       07/nov a errata do usuário (--aux) dá a forma correta; medir no próximo teste.
-  N.22 [VOLTOU; CONSERTADO NA DEFINIÇÃO, SEM MEDIÇÃO] /{notificationTarget} como path_operation,
-       com o corpo XX (LEIA-ME, item b).
-  N.23 [NOVO, CONSERTADO NO CÓDIGO, SEM MEDIÇÃO] faltante cobrada sem ver as regras de outras
-       seções: retentativas sem resultado e regras redundantes (175 e 176 no run de 07/nov).
-  N.7  ErrorResponseDefault/Patch nunca resolvidos: as regras ficam no banco com $ref local e
-       nota (rules_never_completed), não somem.
-  N.8  required copiado da coluna M, com lixo: Resource [id, attributes, n/a], MoiChange,
-       PatchItem, Scope. LIXO CONSERTADO em 07/nov, sem medição; coluna M A DECIDIR.
-  N.9  chave de callback {notificationTarget} x {request.body#/notificationRecipientAddress}: 5/5.
-  N.10 NotifyEvent sem seção própria: 5 itens ausentes. CONSERTADO NO READER em 07/nov, sem
-       medição (título de cláusula escrito como texto comum). O título diz NotifyMoiEvent (erro da
-       spec): a errata do usuário (--aux, desde 07/nov) dá NotifyEvent.
-  N.11 modificationsIn como query param no PATCH (extra, com oneOf): provável spec x YAML.
-  N.12 forma de array. CONSERTADO em 07/nov nos dois repos, sem medição: propriedade array é
-       uma regra (properties.<x>, valor "array of ..."), como a spec e o YAML a escrevem.
-  N.13 NotifyMoiDeletion.allOf: única XX; correção não convergiu em 3 tentativas.
-  N.14 160 e 161 usam 3 tentativas para corrigir references e rule_text (§3.28).
-  N.15 campo tratado como tipo: notificationRecipientAddress -> TS28622_ComDefs.yaml inventado.
-  N.17 [CONSERTADO NO CÓDIGO, SEM MEDIÇÃO] correção abaixo do limite de 10% sumia: o limite
-       passou a 0, qualquer correção gera nova tentativa.
-  N.19 nome de tipo com segmento faltando não converge na revisão final (finding_problems.md).
+ABERTO (estado conferido no run de 07/nov; o que resta está em 03_Problems_ProvMnS.txt):
+  N.20 [CONSERTADO, CONFIRMADO no run completo de 07/nov: 35 complementações aceitas, 0
+       recusadas] a verificação recusou 5 complementações CORRETAS de tipo local na sonda de 07/nov.
+  N.21 [ABERTO -> ERRATA] media types do PATCH com duas grafias da spec: 6 corpos contra 4 no
+       oficial, confirmado no run. Desde 07/nov a errata do usuário (--aux) dá a forma correta;
+       medir no próximo teste.
+  N.22 [CONSERTADO, CONFIRMADO no run de 07/nov: nenhum path além de /{className}={id}]
+       /{notificationTarget} como path_operation, com o corpo XX (LEIA-ME, item b).
+  N.23 [CONSERTADO NO CÓDIGO DEPOIS DO RUN, SEM MEDIÇÃO] faltante cobrada sem ver as regras de
+       outras seções: retentativas sem resultado e regras redundantes (175 e 176 no run de 07/nov).
+  N.7  [ABERTO -> ERRATA] ErrorResponseDefault/Patch nunca resolvidos: 5 regras no banco com $ref
+       local e nota (rules_never_completed). A origem não está em nenhum texto da spec, só no
+       Anexo A: vai como entrada do usuário (abertos, seção 3.2).
+  N.8  [LIXO CONSERTADO E CONFIRMADO no run: Resource [id, attributes]. COLUNA M RESPONDIDA em
+       07/nov: erro do banco em PatchItem, MoiChange e Scope.scopeLevel; ver o item N.8 abaixo]
+  N.9  [CAUSA ACHADA em 07/nov, sem conserto] chave de callback {request.body#/notificationTarget}
+       x {request.body#/notificationRecipientAddress}: 5/5. A spec dá o campo (L5928).
+  N.10 [READER CONSERTADO E CONFIRMADO no run: a definição é lida. NOME ABERTO -> ERRATA: sai
+       NotifyMoiEvent, do título errado] 5 extras + 4 faltantes; o allOf saiu XX (N.26).
+  N.11 [ABERTO, DECIDIR] modificationsIn como query param no PATCH: a spec se contradiz (12.1.1.1.8
+       diz query; 12.1.1.1.4.2 e a cláusula SS do PATCH dizem corpo). Candidato à errata.
+  N.12 [CONSERTADO, CONFIRMADO no run de 07/nov: nenhum campo .items; os arrays saem como uma
+       regra "array of ..."] forma de array.
+  N.13 [NÃO SE REPETIU em 07/nov: NotifyMoiDeletion.allOf igual ao oficial, sem XX] A OBSERVAR.
+  N.14 [MELHOROU em 07/nov: 160 e 161 com uma nova tentativa cada] A OBSERVAR (§3.28).
+  N.15 [NÃO SE REPETIU em 07/nov: nenhum TS28622_ComDefs.yaml] A OBSERVAR.
+  N.17 [CONSERTADO, CONFIRMADO no run de 07/nov] o limite passou a 0, qualquer correção gera nova
+       tentativa; custo dentro do esperado (ver ESTADO).
+  N.19 [NÃO SE REPETIU em 07/nov: o corpo do callback saiu com NotifyMoiAttributeValueChanges]
+       A OBSERVAR; a errata cobre a grafia.
   N.18 PENDÊNCIAS DOS PLANOS ANTIGOS: _dedupe_rules (CONSERTADO em 07/nov); tipo definido em tabela; score-limite do
-       fallback; origem nunca declarada x anexo. Plano: docs/plano_final_problemas_20261102.md.
-  §2.2 400 do PATCH. | §3.10 Resource.oneOf/anyOf (delegado). | §3.5 style/explode.
+       fallback; origem nunca declarada x anexo (vira errata). Plano: docs/plano_final_problemas_20261102.md.
+  N.24-N.27 [NOVOS em 07/nov, causa achada na análise do run] ver os itens abaixo.
+  N.28 [NOVO, BLOQUEIA O PRÓXIMO RUN] errata com 4.081 caracteres; o Reader corta em 2.000.
+  N.29 [NOVO] regra do título sem estilo diferente da do qdrant_3gpp_rag, que é o padrão.
+  §2.2 [ABERTO, causa em N.25] 400 do PATCH (153). | §3.10 Resource.oneOf/anyOf (delegado; errata/
+       helper_context). | §3.5 style/explode (DECIDIR escopo).
   N.3a array(Uri) do DELETE, spec x YAML. | N.5 headers de resposta. | §3.20 tempo.
-  LACUNA DA FONTE, A DECIDIR: 200/204 do PATCH (§3.19), yang-data+json (§3.19).
+  200/204 do PATCH (§3.19): a 28.532 delega à TS 32.158 cl. 6.4.2/6.4.3; conferir o corpus, senão
+       errata. yang-data+json (§3.19): NÃO é lacuna da fonte; está na 12.1.3.2.5, que o Planner
+       exclui (solution set YANG). DECIDIR o escopo.
 
-A MEDIR NO RUN COMPLETO DA ProvMnS (na sonda de 07/nov já aparecem, sem medição pelo
-  instrumento): §3.19 media types do PATCH (6 corpos, ver N.21) | §3.4/N.3b GET 200 | §1.2
-  respostas do PUT | R.7 Resource | P9 PUT default (CONSERTADO em 07/nov, sem medição) |
-  4XX/5XX dos callbacks.
+MEDIDO NO RUN COMPLETO DA ProvMnS DE 07/nov (antes "A MEDIR"):
+  §3.19 media types do PATCH: 6 corpos (N.21) | §3.4/N.3b GET 200: uma regra "$ref Resource",
+  igual pelo instrumento; os media types object-tree do oficial não estão no corpo da spec
+  (errata, se quiser) | §1.2 respostas do PUT: 149 e 174, com o 5XX repetido (N.25) | R.7
+  Resource: 9 $ref, como os 9 do oficial (RESOLVIDO) | P9: o PUT não tem default (CONFIRMADO) |
+  4XX/5XX dos callbacks: 10 de 10; 204 em 4 de 5 (o quinto é N.24).
 
 INSTRUMENTO MUDOU EM 07/nov (openapi_analysis, 1612754 e 98b7a87): (1) o items de uma propriedade
   array deixou de ser regra própria na raiz do schema (ProvMnS v18.2.0: 113 -> 107 alvos); (2) um
@@ -165,10 +190,10 @@ NÃO É DEFEITO DO BANCO: 4XX/5XX x default (convenção); noitifyMOIChanges (gr
 ERROS DE REDAÇÃO DA SPEC: lista conferida no YAML oficial em docs/RASTREIO.md ("Erros de redação da
   spec"). Desde 07/nov entram como entrada do usuário: --aux data/inputs/auxiliary/user_errata_28532.md.
 
-PRÓXIMO: rodar a ProvMnS completa, que mede N.6, N.17, N.20 e N.22 (consertados em 07/nov). O run
-  iniciado em 07/nov roda SEM a errata; os testes seguintes usam --aux. A PerfMnS já rodou com o fluxo
-  novo e com Reflector e Validator vendo regras inteiras (07/nov): sem regressão. Material do
-  run de 02/nov: docs/run_provmns_20261102/.
+PRÓXIMO (atualizado em 07/nov, depois da análise do run): a ProvMnS completa já rodou (sem
+  errata) e mediu N.6, N.17, N.20 e N.22. A lista do que resta, com a ordem de ataque, está em
+  03_Problems_ProvMnS.txt. Os testes seguintes usam --aux. Material dos runs:
+  docs/run_provmns_20261102/ e docs/run_provmns_20261107/.
 
 NOVOS (02/nov/2026, run completo ProvMnS):
   N.6  RETIDAS REPROVADAS NA SEÇÃO QUE AS EMITE. A seção 184 (12.1.1.4.1 General) resolveu os
@@ -178,8 +203,8 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        GET, filter do DELETE e 10 respostas 4XX/5XX (PUT 4XX, 5XX; GET 5XX; PATCH 4XX, 5XX;
        DELETE 4XX; callbacks: notifyMOIDeletion 4XX, notifyMOIAttributeValueChanges 4XX,
        notifyMOIChanges 4XX, notifyEvent 5XX). As outras 9 eram cópias de endereço que sobreviveu.
-       ESTADO: CONSERTADO em 07/nov (docs/plano_regra_pendente_completar.md), medido em sonda; falta
-       o run completo. A regra é criada e julgada na origem; a seção que resolve o tipo só
+       ESTADO: CONSERTADO em 07/nov (docs/plano_regra_pendente_completar.md), medido em sonda e
+       CONFIRMADO no run completo de 07/nov. A regra é criada e julgada na origem; a seção que resolve o tipo só
        completa o $ref, por código. Sonda: 0 regras pendentes fora do banco (eram 27 endereços).
        A CAUSA PRINCIPAL é julgar a regra pela seção que emite, não as cópias: finding_problems.md.
        CAUSAS (log do run, seção 184, L4611-5626):
@@ -213,10 +238,24 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        judge-v13. A DECIDIR, medindo nas duas MnS.
        LIXO CONSERTADO em 07/nov, SEM MEDIÇÃO: rules_check reprova um 'required' com item que não
        é nome de propriedade ("n/a"); a regra volta ao Extractor para correção
-       (tests/unit/test_rules_check_required.py). A decisão sobre a coluna M continua aberta.
+       (tests/unit/test_rules_check_required.py). CONFIRMADO no run de 07/nov: Resource [id, attributes].
+       COLUNA M RESPONDIDA em 07/nov, pela regra que o openapi_analysis já usa (ALIGNMENT_PLAN,
+       seção 2): M é qualificador de suporte (TS 32.156 cl. 6; TS 32.160 6.1.10), não presença no
+       JSON; required a mais é erro quando rejeita mensagem que a spec aceita. A descrição da
+       própria spec torna condicional: PatchItem.from ("Present only for copy and move"),
+       PatchItem.value (remove não leva value), MoiChange.value ("Optional old value of the
+       deleted"), Scope.scopeLevel ("shall be absent" com BASE_ONLY/BASE_ALL). Nesses, o oficial
+       está certo e o banco erra: NÃO é spec x YAML, como eu tinha classificado. Scope.scopeType
+       sozinho seria extra útil. Resource.attributes: provável erro (a linha n/a da mesma tabela
+       também é M e não é presença), a confirmar na TS 32.158. A FAZER: required = atributos M
+       cuja descrição não torna a presença condicional. Evidência: finding_problems.md.
   N.9  CHAVE DE CALLBACK. As 5 usam {notificationTarget}; o oficial usa
        {request.body#/notificationRecipientAddress}. A spec cita o campo em L5928; falta ver
        onde a informação se perde. Sem conserto.
+       CAUSA ACHADA em 07/nov (run de 07/nov: 5/5 {request.body#/notificationTarget}, da 159): a
+       12.1.1.3.2.4.2 define a variável da URI como o campo notificationRecipientAddress da
+       assinatura; o agente mantém o nome da variável em vez do campo que ela nomeia. A FAZER: na
+       definição de callback, quando a spec define a variável como um campo, a expressão usa o campo.
   N.10 NOTIFYEVENT. L7199 "12.1.1.4.1a.10 Type NotifyMoiEvent" não é título em markdown (sem
        #) e o nome difere do tipo. A definição cai na 194 (PatchItem), que só emitiu PatchItem.
        CONFIRMADO E CONSERTADO em 07/nov, SEM MEDIÇÃO: o Reader (parsers.py,
@@ -227,8 +266,15 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        seções depois de 11.1.1.4a.1 mudam (o "184" dos documentos antigos não vale em runs novos).
        Ausentes: allOf, required, 3 propriedades (em 15/set vinham da 162 como XX). Corpo do
        callback existe, com $ref local para NotifyEvent, que ninguém define.
+       RUN DE 07/nov: o Reader está CONFIRMADO (a 197 lê a definição: allOf, required, 3
+       propriedades), mas o schema sai NotifyMoiEvent, do título: 5 extras + 4 faltantes. O allOf
+       de NotifyEvent saiu XX: o Validator mandou "correcting openapi_object to NotifyMoiEvent" e
+       descartou por correção hipotética, e o Builder o incluiu à força (N.26). NOME -> ERRATA.
   N.11 modificationsIn. Retida na 156 e emitida na 184. O YAML não tem esse parâmetro, mas a
        tabela da spec traz "modificationsIn | query" (L5311): provável spec x YAML, não defeito.
+       CONFERIDO em 07/nov: a spec se contradiz. A 12.1.1.1.4.2 (Table 12.1.1.1.4.2-1) põe o
+       mesmo dado, modificationList, em "request body", e a cláusula SS do PATCH também. Saiu da
+       157 no run de 07/nov. DECIDIR se entra na errata.
   N.12 FORMA DE ARRAY. O banco separa array em properties.<x> e properties.<x>.items; o
        oficial, pelo instrumento, tem <x> e items. A informação está no banco, inclusive em
        Resource.additionalProperties.
@@ -238,14 +284,18 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        Extractor) e rules_check não aceita mais properties.<x>.items. No openapi_analysis: o items
        de propriedade deixou de ser regra própria na raiz (ver nota do instrumento acima). O
        openapi_generator já esperava essa forma.
+       CONFIRMADO no run de 07/nov: nenhum campo .items no banco; os arrays saem "array of ...".
   N.13 NotifyMoiDeletion.allOf (191): o Validator pediu para pôr as propriedades dentro do
        allOf; force-include após 3 tentativas. As irmãs 190 e 192 passaram sem isso.
+       NÃO SE REPETIU em 07/nov: allOf igual ao oficial, sem XX. A OBSERVAR.
   N.14 160 e 161: as 3 tentativas foram correções normais de references e rule_text, e na 161
        também 2 faltantes apontados pelo Validator. Os 0% são só da última tentativa. 189 e
        191 também esgotaram; a 191 é N.13, a 189 não foi vista.
+       MELHOROU em 07/nov: 160 e 161 com uma nova tentativa cada; só 154 e 197 chegaram à 3ª.
   N.15 CAMPO TRATADO COMO TIPO. A 180 tratou o campo notificationRecipientAddress como tipo, e o
        fallback por convenção inventou TS28622_ComDefs.yaml. Foi o único uso do fallback no run.
        O fallback não deveria valer para campo.
+       NÃO SE REPETIU em 07/nov: nenhuma referência a TS28622_ComDefs.yaml. A OBSERVAR.
   N.16 O LOG NÃO BASTAVA PARA CONFERIR REPROVAÇÕES. CONSERTADO, CONFIRMADO nas sondas de 03 e 07/nov
        (07/nov: o relatório também registra seção só com complementações, como a 184). No
        run de 02/nov, o motivo do Validator era cortado em 80 caracteres, o raciocínio do Reflector
@@ -262,6 +312,8 @@ NOVOS (02/nov/2026, run completo ProvMnS):
        a 152 e a 184 voltaram com uma correção pendente, como esperado. Qualquer
        correção manda a seção de volta ao Extractor; na última tentativa, a regra entra por
        force-include, marcada. Custo: mais tentativas em seções com uma correção só. Medir.
+       CONFIRMADO no run de 07/nov: sem efeito no número de tentativas (ver ESTADO). Mas o
+       force-include inclui também DESCARTES: N.26.
   N.18 PENDÊNCIAS DOS PLANOS ANTIGOS (conferidas no código em 02/nov):
        (a) CONSERTADO em 07/nov: _dedupe_rules fica com a primeira regra VALIDADA do endereço, na
            posição da primeira; uma XX não toma mais o lugar de uma OK (tests/unit/
@@ -285,6 +337,8 @@ NOVOS (07/nov/2026, sonda ProvMnS e run completo PerfMnS com o fluxo novo):
        todos de erro; o corpo de sucesso do PUT está no 200/201 da cláusula do método (172).
        CONSERTADO, SEM MEDIÇÃO: convenção em rule_type_definitions.py, response — corpo sem
        código não gera regra, nunca em default.
+       CONFIRMADO no run de 07/nov: o PUT não tem default. MAS a regra é larga demais para o
+       corpo de ERRO sem código, que o oficial põe em default: ver N.25 (decisão pendente).
   N.20 VERIFICAÇÃO RECUSOU COMPLEMENTAÇÃO CORRETA. 5 das 26 complementações da 184, todas de tipo
        LOCAL (Resource, PatchItem, NotifyMOICreation). Para tipo local nada muda: o $ref pendente já
        estava na forma interna. O prompt não dizia isso nem explicava "(this document)#X", e o
@@ -293,10 +347,13 @@ NOVOS (07/nov/2026, sonda ProvMnS e run completo PerfMnS com o fluxo novo):
        (ref_completion_check_prompts.py). CONFIRMADO na sonda de 5 seções (152, 158, 174, 182,
        184; US$ 0,37; data/outputs/diagnostic/held_emission_provmns_5sec_20261107.log): 6 de 6
        complementações aceitas com score 1,0, Resource e PatchItem locais incluídos.
+       CONFIRMADO no run completo de 07/nov: 35 complementações aceitas, 0 recusadas.
   N.21 MEDIA TYPES DO PATCH COM DUAS GRAFIAS. A 152 escreveu merge-patch, vnd.3gpp.merge-patch,
        json-patch e vnd.3gpp.json-patch (L5183-5192); a 174 escreveu 3gpp-merge-patch e
        3gpp-json-patch (L5823-5829). São 6 corpos contra 4 no oficial: a spec usa as duas grafias
        para o mesmo media type. Não analisado.
+       ESTADO 07/nov: conferido no YAML oficial (só a forma 3gpp-…); confirmado no run (153: 4
+       corpos com vnd.3gpp; 176: 2 com 3gpp-). Resolve-se pela errata (--aux); medir.
   N.23 FALTANTE COBRADA SEM VER AS REGRAS DE OUTRAS SEÇÕES (run completo de 07/nov,
        docs/run_provmns_20261107/run_completo.log).
        175 (HTTP GET): a Fase 3 pôs os 4 query params do GET em "pular", porque a 150 já os
@@ -338,6 +395,41 @@ NOVOS (07/nov/2026, sonda ProvMnS e run completo PerfMnS com o fluxo novo):
        SONDA DE 5 SEÇÕES INCONCLUSIVA: a 182 não emitiu o path, mas também nada mais, porque sem
        o PUT (148/172) a âncora do callback não se resolve, e a 158 errou os 5 callbacks pelo
        mesmo motivo. Medir no run completo.
+       CONFIRMADO no run completo de 07/nov: só o path /{className}={id} no banco.
+
+NOVOS (07/nov/2026, análise do run completo ProvMnS, sem rodar nada; detalhe em
+finding_problems.md e em 03_Problems_ProvMnS.txt):
+  N.24 DUPLICATA QUE NÃO EXISTE. Na 184, o Validator descartou o 204 do callback
+       notifyMOIChanges como "duplicate of the existing ... responses 204 No Content", ou seja, de
+       si mesmo (log L6578-6585). Uma tentativa só, e nenhuma cópia em lugar nenhum: nem na seção,
+       nem em outra, nem na busca vetorial (só regras validadas são indexadas, e a da própria seção
+       é filtrada). As outras 4 respostas 204 passaram. O código não confere se a duplicata
+       alegada existe. A FAZER: descarte por duplicata só vale se o código achar a regra citada
+       com a mesma chave (pending_key).
+  N.25 A LINHA `error` DA TABELA IS VIRA CÓDIGO INVENTADO. As tabelas IS de saída dão "status |
+       response body | error | ErrorResponseDefault" sem código de status. 149: PUT 5XX; 154:
+       DELETE default, 4XX e 5XX; 153: PATCH 400 (§2.2). Duplicam os 4XX/5XX das cláusulas SS
+       (174, 177) e dão 4 extras, a duplicata do PUT 5XX e 1 XX. O oficial põe esse tipo em
+       default. A regra do P9 ("nunca em default") veio do corpo de SUCESSO. PROPOSTA: corpo de
+       erro sem código -> default; corpo de sucesso sem código -> sem regra. DECIDIR.
+  N.26 FORCE-INCLUDE DE REGRA DESCARTADA (o A FAZER do §3.24, nunca feito). builder.py:212-244
+       inclui na última tentativa qualquer erro semântico, descarte incluído: 154 DELETE 5XX
+       (o descarte estava certo) e 197 NotifyEvent.allOf. A identidade usada para pular erro já
+       validado é (seção, tipo, source_name, campo), sem objeto nem valor. A FAZER: force-include
+       só de correção; usar pending_key.
+  N.27 LINHA SEM NOME COM TIPO map(...). Resource "n/a | map(array(object)) | M": a 188 gerou
+       properties.n/a, e o Validator descartou sem pedir correção (L7329-7336). Faltam
+       Resource.additionalProperties e .items. A FAZER: na definição de schema_property, linha
+       sem nome com tipo map(T) é o additionalProperties do schema.
+  N.28 A ERRATA PASSA DO LIMITE DO READER. Com a informação que a spec não dá (regra do usuário,
+       07/nov), user_errata_28532.md tem 4.081 caracteres; reader.py:85 corta em 2.000, fixo.
+       BLOQUEIA o próximo run. A FAZER: limite em settings.py e aviso no log ao cortar.
+  N.29 TÍTULO SEM ESTILO, REGRA DIFERENTE DO PADRÃO. O conserto do N.10 (_promote_plain_clause_
+       headings) não segue a regra do qdrant_3gpp_rag (spec_sections.py, b886257, 01/nov), que é
+       o padrão e foi medida em 920 arquivos. Falta-lhe o filtro de frase quebrada (pontuação
+       final, maiúscula, tamanho) e a continuidade da numeração. Mesmo resultado hoje nos 4
+       documentos (7 títulos na i20). A FAZER: usar a regra do qdrant aqui, depois no analysis e
+       no generator, que não leem título sem estilo.
 
 
 =============================================================================
@@ -425,7 +517,7 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
       CALLBACK vs PATH isso é callback, sem âncora no documento, e a checagem
       endurecida (64a520b) reprova nas 3 tentativas. Por trás, conflito de
       modelagem: o YAML do PerfMnS descreve o próprio receptor (consumidor) como path.
-  R.7 [CAUSA ENCONTRADA EM 02/nov: N.6] Cobertura do Resource (sonda ProvMnS 25/out): o YAML
+  R.7 [RESOLVIDO no run de 07/nov: 9 $ref para Resource, como os 9 do oficial] [CAUSA ENCONTRADA EM 02/nov: N.6] Cobertura do Resource (sonda ProvMnS 25/out): o YAML
       tem 9 $ref para Resource (3 no PUT, 3 no GET por media type, 3 no PATCH). As regras
       do GET 200 e dos corpos do PUT e do PATCH são geradas e retidas (log [held]), e
       morrem na emissão. No run de 02/nov ficam só 2 regras com Resource (PUT 201 e
@@ -611,6 +703,8 @@ REGRESSÃO DO PerfMnS (run completo 20/out + sonda 24/out, causas medidas)
   YAML da PerfMnS (judge-v13) julga o YAML de agosto, e nem ele usa o judge-v23.
   ABERTO, do LEIA-ME dos callbacks: o Validator aprovou 5 respostas que o Reflector pontuou
   0,0-0,2, sem nota explicando. Conferir se reaparece no run.
+  RUN DE 07/nov: 2 aprovadas com score baixo do Reflector: 148 put (0,25) e 154 DELETE default
+  (0,15). A OBSERVAR.
   CORREÇÃO ao R.7: "a sonda roda o i00" está desatualizado; as sondas atuais usam a i20, e
   a i00 nem está mais em data/inputs/3gpp/md/. O resto do R.7 segue valendo até o run.
 
@@ -811,6 +905,8 @@ SOLUÇÃO DESENHADA (4º check estrutural na Fase 1) — pré-requisito do defer
 3.24 DUPLICATA DE CALLBACK (20/set/2026)
 ESTADO: RESOLVIDO no sintoma, run de 02/nov: 5 callbacks, nenhum repetido. O A FAZER abaixo
 (Builder não force-incluir regra marcada "Duplicate") NÃO foi feito: pode voltar.
+VOLTOU EM OUTRA FORMA em 07/nov: o Builder incluiu à força 2 regras DESCARTADAS (154 DELETE 5XX,
+197 NotifyEvent.allOf). Ver N.26, que generaliza o A FAZER: descarte nunca entra.
   callbacks no banco i20 de 15/set: notifyMOICreation 1, notifyMOIDeletion 1,
     notifyMOIAttributeValueChanges 1, notifyEvent 1, notifyMOIChanges 2  <- 2x
 
@@ -971,6 +1067,8 @@ A identidade por tipo de regra (CC.4) passou a tratar a tripla no Builder.
 2.2 EXEMPLO DO TEXTO VIROU NORMA — response 400 (medido 02/nov: ainda 1)
 ESTADO: ABERTO. PATCH 400 na 152; a revisão final o aprovou (score 0,92) e descartou a
 cópia da 156. A spec diz "such as 400 Bad Request" (L5195-5198).
+RUN DE 07/nov: segue, 1 extra (153, oneOf ErrorResponseDefault/Patch). Causa em N.25: a linha
+error da tabela IS, sem código, ganha o código do exemplo.
 O YAML nunca usa código de erro específico, só `default`. O texto de origem diz
 "such as HTTP 400" e isso virou regra normativa. Persiste do banco de 97 ao i20.
 
@@ -984,6 +1082,8 @@ MAX_ITERATIONS. Ver §3.24 para o subcaso que nunca deveria entrar (duplicata).
 1.2 PUT RESPONSES ESPALHADOS (medido 20/set; SEM MEDIÇÃO em 02/nov)
 ESTADO: não dá para concluir. Em 02/nov só restam 201 (184) e 204 (172), porque as outras
 respostas do PUT sumiram por N.6. Medir de novo depois de N.6.
+MEDIDO 07/nov: 2 seções, 149 (200, 201, 204, 5XX) e 174 (4XX, 5XX). Só o 5XX se repete, com
+valores diferentes; a causa é N.25.
   banco 97 : 2 seções (335, 355), 6 responses
   banco i20: 3 seções (148, 172, 182), 20 responses
              códigos: 204 6x, 4XX 6x, 5XX 5x, 200, 201, default
@@ -1030,18 +1130,28 @@ ITENS DE 20/set, COM O ESTADO ATUAL:
   response     2 -> 200 e 204 do PATCH. ABERTO, LACUNA DA FONTE, A DECIDIR: a tabela da
     cláusula só traz ErrorResponse 4xx/5xx (L5833), e 12.1.1.1.4.2 só o exemplo do 400. O
     corpo da 28.532 não os dá nos trechos conferidos. [era §3.3]
+    CONFERIDO em 07/nov: a 12.1.1.1.8 dá "modificationsOut | response body | Resource" e
+    "status" sem código e delega à TS 32.158 cl. 6.4.2/6.4.3. A fonte é a TS 32.158: conferir se
+    o corpus RAG a tem; senão, errata (entrada do usuário).
   callback     1 -> application/yang-data+json do notifyMOIChanges.
     MEDIDO 20/set: o YAML dá DOIS media types a esse callback
     (application/json + application/yang-data+json) e só a ele; os outros
     quatro têm um. LACUNA DA FONTE, não nossa: o texto da spec não distingue.
                                                               [era §3.11]
+    CORRIGIDO em 07/nov: NÃO é lacuna da fonte. A 12.1.3.2.5 (solution set YANG/NETCONF) diz que
+    o Content-Type do POST do notifyMOIChanges "shall be application/yang-data+json". O Planner
+    exclui todo o 12.1.3 (contrato aponta o RESTful). DECIDIR se essa cláusula entra.
   schema       -> Resource: additionalProperties RESOLVIDO no endereço (forma diferente);
                   oneOf, anyOf ABERTOS (§3.10).
+                  07/nov: additionalProperties e items FALTARAM (N.27).
                   NotifyMoiCreation: RESOLVIDO em 02/nov, as 4 propriedades voltaram.
                   NotifyEvent: required, allOf ABERTOS, causa em N.10.
 
 3.4 MEDIA TYPES DO GET 200 (medido 20/set; SEM MEDIÇÃO em 02/nov)
 ESTADO: a regra do GET 200 foi gerada, retida e perdida na 184 (N.6). Medir depois de N.6.
+MEDIDO 07/nov: uma regra, 175, "$ref Resource", igual pelo instrumento (que não separa media
+types de resposta). Os media types object-tree-hierarchical/flat não estão no corpo da spec
+(L4964-11512): só a errata os daria.
   YAML: application/json, application/vnd.3gpp.object-tree-hierarchical+json,
         application/vnd.3gpp.object-tree-flat+json
   banco: uma regra de response 200 com value "Resource or array(Resource)" —
@@ -1110,6 +1220,7 @@ A FAZER: conferir as 6 item a item ANTES de usar 15/12% em qualquer afirmação.
 3.28 SEÇÕES QUE ESGOTAM TENTATIVAS (aberto; melhorou)
 15/set: 11 seções esgotaram as 3 tentativas: 147, 148, 149, 152, 160, 162, 166, 172,
 175, 189, 192. 02/nov: 4 seções: 160, 161, 189, 191 (ver N.13 e N.14). Causa não investigada.
+07/nov: 2 seções, 154 (faltante, depois N.25) e 197 (nome NotifyMoiEvent x NotifyEvent, N.10).
 
 LIÇÃO DE INSTRUMENTO — TERCEIRA VEZ (registrar e não repetir)
   1. "31 refs externos" era contagem no LOG INTEIRO (queries de RAG e traços de

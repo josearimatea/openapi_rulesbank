@@ -1,5 +1,8 @@
 # Problemas em aberto — OpenAPI Generator
 
+Cópia de `openapi_generator/docs/PROBLEMS.md` | criado lá em 01/out/2026 | última atualização lá em
+06/out/2026 | copiado para cá em 02/nov/2026, sem atualização depois
+
 Lista de rastreio dos defeitos conhecidos do pipeline. Cada entrada diz o que
 acontece, de onde vem, como foi constatado e em que estado está. A intenção é
 não perder um problema de vista entre uma sessão e outra, e não repetir
@@ -90,7 +93,7 @@ deveria ser    : paths./{className}={id}.get    ← o que o texto diz
 ```
 
 O texto está certo e o mapeamento está errado — **erro de mapeamento, não de
-leitura**, o mesmo padrão que o `Problems_ProvMnS.txt` §3.19 registrou para o
+leitura**, o mesmo padrão que o `02_Problems_ProvMnS_LEGACY_ate_20261107.txt` §3.19 registrou para o
 enum fragmentado.
 
 A prova de que o Extractor sabe fazer certo está no próprio banco: a regra do
@@ -132,7 +135,7 @@ antes de qualquer rodada de revisão.
 
 **Estado:** aberto. **O maior dos que restam.** Em 20/set: 23 schemas contra os
 16 do alvo — os 7 a mais são tipos importados com definição inventada.
-**Origem:** `openapi_rulesbank/Problems_ProvMnS.txt` §3.6 e §3.19(a).
+**Origem:** `openapi_rulesbank/02_Problems_ProvMnS_LEGACY_ate_20261107.txt` §3.6 e §3.19(a).
 
 ### O que mudou depois de P1
 
@@ -222,7 +225,7 @@ ser pedido.
 ## P8 — Convenção de nomes entre chave de callback e nome de schema
 
 **Estado:** aberto, não iniciado.
-**Origem:** `openapi_rulesbank/Problems_ProvMnS.txt` §3.7, verificado lá contra
+**Origem:** `openapi_rulesbank/02_Problems_ProvMnS_LEGACY_ate_20261107.txt` §3.7, verificado lá contra
 cinco YAMLs.
 
 As duas formas convivem no mesmo documento e **não são a mesma string**:
@@ -246,7 +249,7 @@ aquela posição pede.
 ## P9 — `$ref` de resposta de erro apontando para o schema de sucesso
 
 **Estado:** aberto, não iniciado.
-**Origem:** `openapi_rulesbank/Problems_ProvMnS.txt` §3.19(c).
+**Origem:** `openapi_rulesbank/02_Problems_ProvMnS_LEGACY_ate_20261107.txt` §3.19(c).
 
 A resposta `default` do PUT saiu com `$ref` para o schema do próprio recurso,
 onde o alvo tem o schema de erro do documento importado. É erro de conteúdo, não

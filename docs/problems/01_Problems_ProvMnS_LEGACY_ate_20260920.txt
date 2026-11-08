@@ -1,7 +1,10 @@
 #############################################################################
+# 01 — PROBLEMS ProvMnS  |  LEGADO  |  criado em 01/set/2026 (primeiro registro datado)  |
+#      última atualização em 20/set/2026
 # DOCUMENTO LEGADO — ENCERRADO EM 20/set/2026. NÃO USAR COMO ESTADO ATUAL.
 #
-# Substituído por: Problems_ProvMnS.txt (novo)
+# Substituído por: 02_Problems_ProvMnS_LEGACY_ate_20261107.txt, também legado. A versão viva é
+# 03_Problems_ProvMnS.txt.
 #
 # POR QUE FOI ENCERRADO: este arquivo acumulou medições de TRÊS bancos
 # diferentes (97 regras/i00, o probe do laço de lacunas, e 122 regras/i20) sem

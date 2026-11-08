@@ -1,7 +1,7 @@
 # Plano — corrigir o fluxo de regras guardadas e a regressão do PerfMnS
 
 Criado em 25/out/2026, depois do run completo do PerfMnS (20/out) e da sonda de
-24/out. Causas medidas em `Problems_ProvMnS.txt` (bloco "REGRESSÃO DO PerfMnS",
+24/out. Causas medidas em `02_Problems_ProvMnS_LEGACY_ate_20261107.txt` (bloco "REGRESSÃO DO PerfMnS",
 R.1–R.6).
 
 ## Princípio

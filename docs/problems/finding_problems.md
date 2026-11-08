@@ -1,7 +1,10 @@
-# Findings — apoio ao `Problems_ProvMnS.txt`
+# Findings — apoio aos documentos de problemas
+
+Criado em 03/nov/2026 | última atualização em 07/nov/2026
 
 Evidência detalhada do que se descobre ao investigar um problema. O estado de cada problema
-fica em [Problems_ProvMnS.txt](Problems_ProvMnS.txt); aqui fica o que foi medido, de onde veio
+fica na versão viva, [03_Problems_ProvMnS.txt](03_Problems_ProvMnS.txt) (antes de 07/nov, em
+[02_Problems_ProvMnS_LEGACY_ate_20261107.txt](02_Problems_ProvMnS_LEGACY_ate_20261107.txt)); aqui fica o que foi medido, de onde veio
 e o que isso muda. Os números valem para a data e a rodada indicadas.
 
 ## N.6 — sonda de 03/nov/2026: por que as retidas são reprovadas
@@ -142,3 +145,114 @@ entre rodadas. A Etapa 4 do plano de regras guardadas já avisava desse limite.
 Na sonda, as 5 chaves saíram `{request.body#/notificationTarget}`; no run de 02/nov,
 `{notificationTarget}`. O oficial é `{request.body#/notificationRecipientAddress}`. As condições das
 duas rodadas diferem, então isto só mostra que o valor não é estável.
+
+## Análise do run completo ProvMnS de 07/nov/2026 (sem errata)
+
+**Material.** `docs/run_provmns_20261107/`: `run_completo.log`, `banco.json`, `avaliacao_banco.json`,
+`diagnostico.json`. Análise feita sobre o material, sem rodar nada. O código do run inclui N.6, N.10
+(Reader), N.12, N.17, N.20, N.22, P9 e o lixo do N.8; o N.23 entrou depois.
+
+### N.24: a duplicata não existe
+
+Na 184, o Validator julgou 16 regras numa tentativa só. A 5ª, o 204 do callback notifyMOIChanges, saiu:
+
+> "Discard — duplicate of the existing notifyMOIChanges callback POST response rule with
+> openapi_object=paths./{className}={id}.put.callbacks.notifyMOIChanges.post.responses,
+> openapi_field=204, and openapi_value=No Content; no response body." (log L6585)
+
+Esse é o endereço e o valor da própria regra. Não havia cópia em nenhum lugar:
+- o diagnóstico mostra uma única iteração da 184 com essa regra;
+- a busca vetorial só indexa regras validadas (`index_validated_rule`, validator.py:756) e filtra a
+  seção atual;
+- o banco não tem nenhum 204 de notifyMOIChanges.
+
+As 204 de notifyMOICreation, notifyMOIDeletion, notifyMOIAttributeValueChanges e notifyEvent, julgadas
+antes e depois, passaram com score 0,98. O validator.py não tem nenhuma checagem de que a regra citada
+como duplicata exista.
+
+### N.25: a linha `error` sem código de status
+
+As tabelas IS de saída (createMOI L5029, modifyMOIAttributes L5218, deleteMOI L5283, changeMOIs
+L5345) trazem `status | response body | error | ErrorResponseDefault`, sem código. As tabelas SS das
+cláusulas de método trazem `ErrorResponse | 4xx/5xx`. O que saiu no banco:
+
+| Seção | Regra | Valor |
+|---|---|---|
+| 149 (createMOI) | PUT 5XX | `$ref '#/components/schemas/ErrorResponseDefault'` (nunca completado) |
+| 174 (HTTP PUT) | PUT 4XX, 5XX | `TS28623_ComDefs.yaml#/.../ErrorResponse` |
+| 154 (deleteMOI) | DELETE default, 4XX, 5XX | `ErrorResponseDefault` local; o 5XX entrou XX |
+| 177 (HTTP DELETE) | DELETE 4XX, 5XX | `TS28623_ComDefs.yaml#/.../ErrorResponse` |
+| 153 (PATCH) | PATCH 400 | `oneOf [ErrorResponseDefault, ErrorResponsePatch]` |
+
+O oficial põe esse tipo em `default`: PUT e DELETE com ErrorResponseDefault, PATCH com o oneOf. O
+Validator da 154 disse o certo sobre o 5XX ("this section provides an error response body but no
+specific 5XX status"), e mesmo assim ele entrou (N.26).
+
+### N.26: o force-include inclui descartes
+
+`builder.py:212-244`: na última tentativa, todo erro com `stage == "semantic"` vira regra com
+`validation_passed=False`, seja qual for o `error_type`. As 2 XX do run são descartes:
+- 154 DELETE 5XX: "Discard — this section provides an error response body but no specific 5XX status".
+- 197 NotifyEvent.allOf: "Discard — correcting openapi_object to components/schemas/NotifyMoiEvent
+  and ...". É um descarte por correção hipotética, o padrão (e) do N.6.
+
+A chave com que o Builder pula um erro cuja regra já foi validada é (seção, tipo, source_name,
+campo), sem objeto nem valor.
+
+### N.27: linha sem nome com tipo map(...)
+
+Spec, Type Resource (L6097): `n/a | map(array(object)) | Name contained objects | M`. O oficial tem
+`additionalProperties: {type: array, items: {type: object}}`. A 188 escreveu `properties.n/a`
+("object with additionalProperties ..."). O Validator descartou ("`n/a` is a placeholder [...] it cannot
+be represented as `properties.n/a`"), sem pedir a correção para o campo `additionalProperties`
+(L7329-7336). Ficam faltando `Resource.additionalProperties` e `.items`.
+
+### N.9: a chave do callback está na spec
+
+`12.1.1.3.2.4.2` (L5928): "notificationTarget: URI of the notification target on the MnS consumer,
+contained in the notification subscription, see notificationRecipientAddress defined in clause
+4.3.22.2 in TS 28.622". A tabela 12.1.1.2.1-1 dá `{notificationTarget}` como Resource URI. O agente
+usou o nome da variável da URI; o oficial usa o campo que ela nomeia,
+`{request.body#/notificationRecipientAddress}`.
+
+### N.8: o que a coluna M quer dizer
+
+Regra do openapi_analysis (`docs/ALIGNMENT_PLAN.md`, seção 2): "`required` a mais: é erro quando
+rejeita uma mensagem que a spec aceita. [...] `M` sozinho não decide: é requisito de suporte para o
+produtor (TS 32.156 cl. 6; TS 32.160 6.1.10)." Aplicada à descrição de cada linha:
+
+| Campo | S | O que a descrição diz | Banco exige | Veredito |
+|---|---|---|---|---|
+| PatchItem.from | M | "Present only for \"copy\" and \"move\" operations" (L7186) | sim | erro do banco |
+| PatchItem.value | M | "New value"; um remove do RFC 6902 não leva value | sim | erro do banco |
+| MoiChange.value | M | "New value of the created or updated [...]. Optional old value of the deleted [...]" | sim | erro do banco |
+| Scope.scopeLevel | M | ScopeType: com BASE_ONLY e BASE_ALL "the scopeLevel parameter shall be absent or ignored" (L7339-7345) | sim | erro do banco |
+| Scope.scopeType | M | sem condição | sim | extra útil (o oficial não exige) |
+| Resource.attributes | M | sem condição; mas a linha `n/a` (objetos contidos) da mesma tabela também é M e não é presença obrigatória, e um merge-patch (RFC 7396) é um Resource parcial | sim | provável erro, a confirmar na TS 32.158 |
+
+Conclusão: nesses campos o oficial segue a descrição da spec, e o banco copia a coluna. Não é
+spec x YAML, como eu havia classificado antes da conferência.
+
+### Itens que a spec não dá
+
+Procurei no corpo da 28.532 (L4964-11512, antes do Anexo A), na 28623-i40.md e na parte do FaultMnS:
+
+| Fato do oficial | Onde aparece | Conclusão |
+|---|---|---|
+| ErrorResponseDefault, ErrorResponsePatch em TS28623_ComDefs.yaml | só como tipo nas tabelas IS; fora da tabela de importados 12.1.1.4.1-2; ausentes da 28623-i40.md | só o Anexo A |
+| SpecificProblem em TS28532_FaultMnS.yaml | só como tipo de campo (L5544, L7221); nenhuma cláusula o define ou importa | só o Anexo A |
+| ErrorResponseGet no default do GET | em nenhum lugar do corpo; a tabela SS diz ErrorResponse | só o Anexo A |
+| media types object-tree-* do GET 200 | em nenhum lugar do corpo | só o Anexo A |
+| 200/204 do PATCH | "modificationsOut \| response body \| Resource" e status sem código; delega à TS 32.158 cl. 6.4.2/6.4.3 | na TS 32.158, se o corpus a tiver |
+| yang-data+json no callback notifyMOIChanges | 12.1.3.2.5: "shall be \"application/yang-data+json\"" | está na spec; o Planner exclui o 12.1.3 |
+
+### Grafias conferidas contra o YAML oficial
+
+Comparei, por script, cada nome de schema, propriedade, callback, enum e media type do ProvMnS v18.2.0
+com as grafias do corpo da spec. Além das que já estão na errata, achei:
+- `mOIChanges` (L5516), contra `moiChanges`;
+- `notifyAttributeValueChanges` (L5964), contra `notifyMOIAttributeValueChanges`;
+- `notifyMOIAttributeValueChange`, sem o "s" (L7303 e os títulos 12.1.2.2.4 e 12.1.3.2.4).
+
+O enum CmNotificationTypes saiu certo no banco (`notifyMOIChanges`), apesar do `noitifyMOIChanges` da
+tabela.

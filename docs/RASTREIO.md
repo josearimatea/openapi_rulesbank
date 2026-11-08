@@ -260,7 +260,7 @@ de uma coluna de tabela. Ficou no bullet "NAMES: THREE KINDS, THREE PLACES, NEVE
 CONVERTED INTO EACH OTHER" do Extractor e na regra correspondente do Validator. O
 requisito final é apenas **não duplicar** — sair com o nome errado é tolerável, porque a
 fonte é a que erra. Detalhe completo e as contagens por release estão em
-`Problems_ProvMnS_LEGACY_ate_20260920.txt` (§3.7).
+`01_Problems_ProvMnS_LEGACY_ate_20260920.txt` (§3.7).
 
 ---
 
@@ -394,7 +394,7 @@ esse é o §3.10 (anyOf dos NRMs), já delegado ao gerador/helper_context, fora 
 tipo marcado como externo/pendente, deferred dispara). Falta ligar o FILENAME: para os
 comuns da 28.623, `ComDefs` via helper_context/convenção, com registro no Reflector de
 que foi derivado e de onde; para os NRMs, declarar gap sem inventar. Fonte de verdade e
-numeração em `Problems_ProvMnS.txt` §3.23/§3.26.
+numeração em `02_Problems_ProvMnS_LEGACY_ate_20261107.txt` §3.23/§3.26.
 
 ### A solução implementada: cascata de resolução do filename
 
@@ -510,7 +510,7 @@ cada mudança é medida no ProvMnS E no PerfMnS, com os logs guardados em
 data/outputs/diagnostic/ (o log de 20/out se perdeu em /tmp). A sonda
 tests/investigation/perfmns/test_held_rules_perfmns.py passou a ser o instrumento,
 rodando pelo grafo real (Extractor → Reflector → Validator → Builder) só as seções
-envolvidas. As causas medidas viraram R.1–R.7 em Problems_ProvMnS.txt e o plano em
+envolvidas. As causas medidas viraram R.1–R.7 em 02_Problems_ProvMnS_LEGACY_ate_20261107.txt e o plano em
 docs/plano_correcao_regras_guardadas.md.
 
 **O RAG reindexado (25–26/out).** A herança perdida (R.1) não era do fluxo: o corpus
@@ -692,6 +692,29 @@ novas tentativas teriam acontecido com o limite antigo. Os US$ 0,21 a mais contr
 chamadas (683 contra 554), porque regras que antes se perdiam agora são julgadas; o custo por chamada
 caiu 9%. As novas tentativas sem resultado foram as da 175 e da 176, que viraram o N.23.
 
+**Análise do que restou (07/nov, sem rodar nada).** Cada faltante, extra e valor diferente foi conferido
+no texto da spec e no YAML oficial. O que resta ficou numa versão nova e curta dos problemas,
+`problems/03_Problems_ProvMnS.txt`; o documento completo foi marcado item a item. Saíram
+quatro defeitos novos, todos com causa achada no log ou no código:
+- **N.24:** o Validator descartou uma regra como duplicata de si mesma (204 do callback notifyMOIChanges).
+- **N.25:** a linha `error` das tabelas IS, que não tem código de status, ganhou um código inventado. Isso
+  produziu os `4XX`/`5XX` repetidos e o 400 do PATCH.
+- **N.26:** o Builder inclui à força até regras descartadas.
+- **N.27:** a linha "n/a | map(...)" do Resource não vira `additionalProperties`.
+
+O N.9 também ganhou causa: a spec define a variável da URI como o campo `notificationRecipientAddress`.
+
+**A coluna M, revista.** Eu tinha classificado os `required` a mais como spec x YAML. Não é. Pela regra que
+o `openapi_analysis` já usa, um `required` a mais é erro quando rejeita uma mensagem que a spec aceita, e
+`M` é um qualificador de suporte, não presença no JSON. A descrição da própria spec torna condicionais
+`PatchItem.from`, `PatchItem.value`, `MoiChange.value` e `Scope.scopeLevel`. Nesses campos o oficial
+está certo e o banco erra. Lição: a classificação "spec x YAML" exige ler a descrição da linha, não só a
+coluna S.
+
+**Outra correção minha.** O registro antigo dizia que o `yang-data+json` do callback notifyMOIChanges era
+lacuna da fonte. Não é: a 12.1.3.2.5, do solution set YANG/NETCONF, o exige. O que o tira do banco é o
+Planner, que exclui o 12.1.3 de propósito. Fica como decisão de escopo.
+
 ## Erros de redação da spec (3GPP TS 28.532)
 
 Seção à parte para os erros que estão no texto da 3GPP, e não no pipeline. Cada um foi conferido
@@ -702,17 +725,65 @@ própria spec".
 **Política (decisão de 13/set/2026):** não se faz o pipeline adivinhar a grafia certa; o
 requisito é só **não duplicar**. Sair com o nome errado é aceitável. A exceção em aberto é o caso
 em que o erro quebra uma referência (`NotifyEvent`, abaixo).
+**Substituída em 07/nov:** a forma certa entra pela errata do usuário (ver a decisão no fim desta
+seção). O pipeline continua sem adivinhar, e a coluna "Estado" diz se a errata já cobre o caso.
 
 ### Grafia de nomes
 
 | Erro na spec | Onde (i20) | Forma correta e frequência | Na k00 | Efeito no pipeline | Estado |
 |---|---|---|---|---|---|
-| `NotifyAttributeValueChanges`, sem "Moi" | tabela 12.1.1.3.2.4.3.1-2, L5964 | `NotifyMoiAttributeValueChanges`, 6x (contra 1) | persiste | tipo retido nunca casa com o definido (N.19) | aceito como erro da fonte (13/set) |
-| `NotifyMOICreation`, `NotifyMOIDeletion`, "MOI" em maiúsculas | mesma tabela, L5962-5963; 12.1.1.4.1, L6036 | `NotifyMoiCreation` 5x (contra 2), `NotifyMoiDeletion` 6x (contra 2) | persiste (2x cada) | grafia minoritária no `$ref`; casa pela normalização de caixa (R.5) | aceito |
-| Título `12.1.1.4.1a.10 Type NotifyMoiEvent` | L7199 | `NotifyEvent`: a tabela da própria seção (L7201), as tabelas de tipos (L5969, L6048), o anexo e o YAML oficial | persiste | o nome vem do título: o schema sairia `NotifyMoiEvent`, e o `$ref` do callback aponta para `NotifyEvent` | **A DECIDIR:** o erro quebra uma referência |
-| `noitifyMOIChanges`, letras trocadas | enum `CmNotificationTypes`, L7305 | `notifyMOIChanges` | persiste | o banco repete o erro da tabela | aceito (o YAML oficial corrige) |
-| `Error-Response`, com hífen | PerfMnS, 12.3.1.2.3.2.1.3.1 POST, L8600 | `ErrorResponse` | persiste | o tipo retido não casava com o resolvido (R.5) | consertado: grafias que só diferem em hífen ou caixa casam |
-| Media types do PATCH com duas grafias | `vnd.3gpp.merge-patch+json` e `vnd.3gpp.json-patch+json` em 12.1.1.1.4.2 (L5186, L5192); `3gpp-merge-patch+json` e `3gpp-json-patch+json` em 12.1.1.3.2.1.3.3 (L5823, L5829) | o YAML oficial usa só a forma `3gpp-…` (3x contra 2) | persiste | 6 corpos do PATCH contra 4 no oficial (N.21) | **A DECIDIR:** qual forma vale |
+| `NotifyAttributeValueChanges`, sem "Moi" | tabela 12.1.1.3.2.4.3.1-2, L5964 | `NotifyMoiAttributeValueChanges`, 6x (contra 1) | persiste | tipo retido nunca casa com o definido (N.19); não se repetiu em 07/nov | **na errata** |
+| `NotifyMOICreation`, `NotifyMOIDeletion`, "MOI" em maiúsculas | mesma tabela, L5962-5963; 12.1.1.4.1, L6036 | `NotifyMoiCreation` 5x (contra 2), `NotifyMoiDeletion` 6x (contra 2) | persiste (2x cada) | grafia minoritária no `$ref`; casa pela normalização de caixa (R.5) | **na errata** |
+| `NotifyMOIAttributeValueChanges`, `NotifyMOIChanges` | tabela 12.1.1.4.1-1, L6040, L6044 | `NotifyMoiAttributeValueChanges`, `NotifyMoiChanges` | persiste (1x cada) | mesmo caso da linha acima | **na errata** |
+| Título `12.1.1.4.1a.10 Type NotifyMoiEvent` | L7199 | `NotifyEvent`: a tabela da própria seção (L7201), as tabelas de tipos (L5969, L6048), o anexo e o YAML oficial | persiste | run de 07/nov: o schema saiu `NotifyMoiEvent` (5 extras + 4 faltantes) e o allOf saiu XX (N.10, N.26) | **na errata**, a medir |
+| `noitifyMOIChanges`, letras trocadas | enum `CmNotificationTypes`, L7305 | `notifyMOIChanges` | persiste | 07/nov: o banco saiu certo (`notifyMOIChanges`) | **na errata** |
+| `Error-Response`, com hífen | PerfMnS, 12.3.1.2.3.2.1.3.1 POST, L8600 | `ErrorResponse` | persiste | o tipo retido não casava com o resolvido (R.5) | consertado no código (hífen e caixa casam) e **na errata** |
+| Media types do PATCH com duas grafias | `vnd.3gpp.merge-patch+json` e `vnd.3gpp.json-patch+json` em 12.1.1.1.4.2 (L5186, L5192); `3gpp-merge-patch+json` e `3gpp-json-patch+json` em 12.1.1.3.2.1.3.3 (L5823, L5829) | o YAML oficial usa só a forma `3gpp-…` (3x contra 2) | persiste | 6 corpos do PATCH contra 4 no oficial (N.21), confirmado em 07/nov | **na errata**, a medir |
+| `mOIChanges`, "OI" em maiúsculas | SS parameter name, tabela 12.1.1.2.5-1, L5516 | `moiChanges` (29x contra 1) | corrigido na k00 | 07/nov: o banco saiu certo | **na errata** (achado e acrescentado em 07/nov) |
+| `notifyAttributeValueChanges`, sem "MOI" | descrição na tabela 12.1.1.3.2.4.3.1-2, L5964 | `notifyMOIAttributeValueChanges` | persiste | texto de regra; nenhum efeito medido | **na errata** (achado e acrescentado em 07/nov) |
+| `notifyMOIAttributeValueChange`, sem o "s" | descrição do enum, L7303; títulos 12.1.2.2.4 e 12.1.3.2.4 (XML e YANG) | `notifyMOIAttributeValueChanges` | persiste | as cláusulas 12.1.2 e 12.1.3 ficam fora do plano | **na errata** (achado e acrescentado em 07/nov) |
+
+### Contradição dentro da spec
+
+| O que diverge | Onde (i20) | O que o oficial faz | Estado |
+|---|---|---|---|
+| `modificationsIn` como **query** | changeMOIs, tabela 12.1.1.1.8-1, L5311 (k00: L5126, igual) | nenhum query param; o mesmo dado (`modificationList`) é o **corpo** na 12.1.1.1.4.2 e na cláusula SS do PATCH | 1 extra no run de 07/nov (N.11); **na errata** (07/nov) |
+| `scope` e `filter` do DELETE | IS 12.1.1.1.5-1 diz `n/a`; SS 12.1.1.3.2.1.3.4-1 diz `O` | não tem | spec x YAML; o `openapi_analysis` conta como melhoria |
+
+### O que a spec não diz
+
+Fatos do YAML oficial que não estão em nenhum texto da spec. Procurei no corpo da 28.532 (L4964-11512, até
+o Anexo A), na `28623-i40.md` e na parte do FaultMnS. Nenhum agente teria como deduzi-los, porque estão só
+no Anexo A, que é o próprio YAML. Ler o Anexo seria copiar a resposta. Se entrarem, é como **entrada a
+mais do usuário**, que registra que vieram de fora da spec. Por isso não contam como defeito do pipeline.
+
+| Fato do oficial | O que a spec traz | Efeito no run de 07/nov | Estado |
+|---|---|---|---|
+| `ErrorResponseDefault` e `ErrorResponsePatch` vêm de `TS28623_ComDefs.yaml` | os nomes, nas tabelas IS; não estão na tabela de importados 12.1.1.4.1-2 nem na 28623-i40.md | 5 regras com `$ref` local e nota (N.7) | **na errata** (07/nov) |
+| `SpecificProblem` vem de `TS28532_FaultMnS.yaml` | só o nome, como tipo de campo (L5544, L7221) | 1 regra com `$ref` local e nota | **na errata** (07/nov) |
+| `ErrorResponseGet` no `default` do GET | a tabela SS diz `ErrorResponse` | o valor difere | **na errata** (07/nov) |
+| media types `vnd.3gpp.object-tree-hierarchical+json` e `-flat+json` do GET 200 | nada | o instrumento não os conta | **na errata** (07/nov) |
+| `anyOf` dos NRMs em `Resource` (§3.10) | "contained in the NRM definitions", sem nomes | 2 faltantes | **na errata** (07/nov), que é o helper_context |
+| 200 (`Resource`) e 204 do PATCH | saída e status sem código; delega à TS 32.158 cl. 6.4.2/6.4.3 | 2 faltantes | **na errata** (07/nov) |
+
+O `yang-data+json` do callback notifyMOIChanges **não** está nesta lista: a spec o dá na 12.1.3.2.5, e quem
+o deixa de fora é o Planner. Mesmo assim foi para a errata, para chegar ao banco sem mudar o escopo.
+
+**Decisão do usuário (07/nov): vai para a errata toda informação que falta para produzir o banco**, seja erro
+de redação, seja fato que só o YAML oficial define. Assim a errata também mapeia o que a spec não dá. Todos
+os itens acima foram acrescentados a `data/inputs/auxiliary/user_errata_28532.md`, que passou de 1.452 para
+4.081 caracteres. O Reader corta cada arquivo auxiliar em 2.000 (`reader.py:85`, fixo no código), então o
+próximo run depende de mudar esse limite (N.28).
+
+### Títulos sem estilo: o padrão é o qdrant_3gpp_rag
+
+O conserto do Reader de 07/nov (`_promote_plain_clause_headings`) foi feito sem olhar o `qdrant_3gpp_rag`,
+que já tinha resolvido o mesmo problema em 01/nov (`spec_sections.py`, commit `b886257`), com a regra
+medida em 920 arquivos do corpus. A regra de lá exclui a frase quebrada que começa com número (pontuação
+final, maiúscula depois do número, tamanho) e exige que o número continue a numeração do título anterior. A
+daqui não tem esses filtros. Nos 4 documentos de entrada as duas promovem as mesmas 7 linhas da i20, mas a
+regra certa é a do qdrant. Ela vem para cá e depois vai para o `openapi_analysis` e o `openapi_generator`,
+que hoje não leem título sem estilo (N.29).
 
 **Conferido no YAML oficial (07/nov):** todos são erros da spec. O ProvMnS v18.2.0 só usa a
 forma correta, e nenhuma das erradas aparece nele: `NotifyMoiAttributeValueChanges`,

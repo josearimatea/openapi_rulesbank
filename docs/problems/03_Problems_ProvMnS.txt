@@ -1,0 +1,223 @@
+=============================================================================
+03 — PROBLEMS ProvMnS / PerfMnS (VERSÃO VIVA)  |  criado em 07/nov/2026  |  última atualização em 07/nov/2026
+=============================================================================
+
+Só o que resta de fato e o que ainda precisa ser mexido. O histórico de cada item, os
+consertos já confirmados e o raciocínio ficam nos legados, em ordem:
+01_Problems_ProvMnS_LEGACY_ate_20260920.txt e 02_Problems_ProvMnS_LEGACY_ate_20261107.txt (mesma
+numeração: N.x, §x, P9). A evidência detalhada fica em finding_problems.md. Só este documento recebe
+atualização; uma versão nova seria a 04.
+
+BASE: run completo ProvMnS de 07/nov, SEM a errata
+  banco     rules_bank_28532-i20_full_20261107_180107.json (123 regras)
+  material  docs/run_provmns_20261107/ (log, banco, avaliação, diagnóstico)
+  instrumento openapi_analysis 98b7a87: 95/107 (88,8%), fidelidade 83,9% (73+14),
+            19 extras, 1 duplicata, 12 faltantes, 2 XX, US$ 1,99, 683 chamadas
+  código do run: N.6, N.10 (Reader), N.12, N.17, N.20, N.22, P9 e o lixo do N.8 entraram;
+            N.23 NÃO (commitado depois do run).
+
+ESTADOS USADOS
+  [CAUSA ACHADA]  defeito do pipeline com causa conferida no log/código; falta consertar
+  [CÓDIGO]        consertado no código, sem medição em run completo
+  [ERRATA]        resolve-se pela entrada do usuário (--aux), não por código
+  [DECIDIR]       depende de decisão do usuário
+  [OBSERVAR]      não se repetiu em 07/nov; reabrir se voltar
+
+
+=============================================================================
+1. DEFEITOS DO PIPELINE A CONSERTAR
+=============================================================================
+
+N.24 [CAUSA ACHADA, NOVO] DUPLICATA QUE NÃO EXISTE.
+  184, 204 do callback notifyMOIChanges: o Validator descartou como "duplicate of the existing
+  ... notifyMOIChanges.post.responses 204 No Content" — a própria regra. Uma tentativa só, e
+  nenhuma cópia na seção, em outra seção ou na busca vetorial (log L6578-6585). As outras 4
+  respostas 204 da mesma seção passaram. É o faltante "204 do notifyMOIChanges" do run.
+  O código não confere se a duplicata alegada existe.
+  A FAZER: um descarte por duplicata só vale se o código achar a regra citada com a mesma
+  chave (pending_key) entre as já validadas (desta seção, das anteriores, da busca). Sem
+  cópia achada: a regra volta ao Validator com a informação de que não há cópia.
+
+N.25 [CAUSA ACHADA, NOVO; engloba §2.2 e §1.2] A LINHA `error` DA TABELA IS VIRA CÓDIGO
+  INVENTADO. As tabelas IS de saída trazem "status | response body | error |
+  ErrorResponseDefault" SEM código de status. O Extractor inventou o código:
+    149 PUT 5XX -> ErrorResponseDefault       (duplica o 5XX da 174, com ErrorResponse)
+    154 DELETE default + 4XX + 5XX -> ErrorResponseDefault (duplica 4XX/5XX da 177;
+        o 5XX entrou XX por force-include, ver N.26)
+    153 PATCH 400 -> oneOf ErrorResponseDefault/Patch (§2.2: "such as 400" virou norma)
+  Efeito no run: 4 extras + a duplicata do PUT 5XX + 1 XX. O oficial põe esse tipo em
+  `default` (PUT, PATCH com oneOf, DELETE).
+  CONFLITO COM A REGRA DO P9: rule_type_definitions diz "corpo sem código não gera regra,
+  nunca em default". Ela nasceu do corpo de SUCESSO do PUT ($ref Resource em default).
+  PROPOSTA (semântica do OpenAPI, genérica): corpo de sucesso sem código -> sem regra; corpo
+  de ERRO sem código -> `default`. Precisa da decisão do item D.1.
+
+N.26 [CAUSA ACHADA, era o A FAZER do §3.24] FORCE-INCLUDE DE REGRA DESCARTADA.
+  builder.py:212-244 inclui na última tentativa QUALQUER erro semântico, descarte incluído.
+  No run: 154 DELETE 5XX ("Discard — this section provides an error response body but no
+  specific 5XX status": o Validator estava certo) e 197 NotifyEvent.allOf (descarte por
+  correção hipotética: "correcting openapi_object to NotifyMoiEvent", ver N.10).
+  Também: a identidade que o Builder usa para pular erro já validado é (seção, tipo,
+  source_name, campo), sem objeto nem valor — a mesma chave fraca que o Validator tinha
+  ("chave", consertado em 07/nov). Dois media types de um corpo se confundem.
+  A FAZER: (a) force-include só de correção; descarte registrado, nunca incluído;
+  (b) usar pending_key no Builder.
+
+N.9 [CAUSA ACHADA] CHAVE DE CALLBACK. 5/5 saem {request.body#/notificationTarget}; oficial
+  {request.body#/notificationRecipientAddress}. A informação ESTÁ na spec: 12.1.1.3.2.4.2
+  (L5928) diz que notificationTarget é o "notificationRecipientAddress defined in clause
+  4.3.22.2 in TS 28.622", contido na assinatura que a requisição carrega. O agente mantém o
+  nome da variável da URI em vez do campo que ela nomeia.
+  A FAZER: na definição de callback (rule_type_definitions.py), quando a spec define a
+  variável da URI como um campo, a expressão de runtime usa esse campo.
+
+N.27 [CAUSA ACHADA, NOVO] LINHA SEM NOME COM TIPO map(...) — Resource.additionalProperties.
+  Spec: "n/a | map(array(object)) | M" (objetos contidos). A 188 gerou properties.n/a; o
+  Validator descartou ("n/a is a placeholder") sem pedir correção (log L7329-7336). Em runs
+  anteriores saía; varia. Faltantes do run: Resource.additionalProperties e .items.
+  A FAZER: na definição de schema_property, uma linha sem nome de atributo e com tipo
+  map(T) é o additionalProperties do schema (valor T).
+
+N.8 [CAUSA ACHADA; a decisão "coluna M" fica respondida] REQUIRED COPIADO DA COLUNA M.
+  Conferido pela regra que o openapi_analysis já usa (ALIGNMENT_PLAN, seção 2): `M` é
+  qualificador de suporte (TS 32.156 cl. 6; TS 32.160 6.1.10), não presença no JSON; um
+  required a mais é ERRO quando rejeita mensagem que a spec aceita. A própria descrição da
+  spec torna a presença condicional:
+    PatchItem.from   M, mas "Present only for copy and move"         -> erro do banco
+    PatchItem.value  M, mas remove (RFC 6902) não leva value          -> erro do banco
+    MoiChange.value  M, mas "Optional old value of the deleted ..."   -> erro do banco
+    Scope.scopeLevel M, mas "shall be absent" com BASE_ONLY/BASE_ALL  -> erro do banco
+    Scope.scopeType  M; o oficial não tem required                    -> extra útil
+    Resource.attributes M; na mesma tabela a linha n/a (objetos contidos) também é M e não é
+                     presença obrigatória; o corpo merge-patch é Resource parcial -> provável
+                     erro, A CONFIRMAR na TS 32.158
+  Então o oficial está certo nesses casos, não é spec x YAML.
+  A FAZER: required = atributos M cuja descrição não torna a presença condicional
+  ("present only", "shall be absent", "optional", CM/CO ficam fora). Medir nas duas MnS
+  (o required do PerfMnS é o mesmo caso).
+
+
+N.29 [ABERTO, NOVO] TÍTULO SEM ESTILO: A REGRA DESTE REPO DIVERGE DO PADRÃO (qdrant_3gpp_rag).
+  O qdrant resolveu antes (b886257, 01/nov; RASTREIO de lá, 01/11): spec_sections.py,
+  _UNSTYLED_TITLE e _continues_numbering. Medido em 920 arquivos do corpus: a primeira versão
+  promovia frases quebradas ("7.7 Spurious Response are applicable."); com as regras atuais,
+  568 promoções.
+  A regra do qdrant: a linha é título quando está sozinha no parágrafo, o número tem 2+
+  partes, depois do número vem maiúscula ou aspas, tem até ~100 caracteres, não termina em
+  . , ; : e continua a numeração do título anterior (primeiro filho .0/.1, ou o próximo irmão
+  dele ou de um ancestral, com sufixo de letra).
+  A de cá (_promote_plain_clause_headings, 07/nov): sozinha entre linhas em branco, número
+  ainda não usado como título, e o irmão anterior OU o pai já é título em qualquer ponto do
+  documento. NÃO tem o filtro de pontuação final, de maiúscula nem de tamanho: aceitaria a
+  frase quebrada que o qdrant já excluiu. Não trata o irmão com letra ("4" -> "4a").
+  Hoje dão o mesmo resultado nos 4 documentos de data/inputs/3gpp/md: 7 títulos iguais na i20 e
+  nenhum na k00, 28622-i40 e 28623-i40.
+  Nos outros repos: o openapi_analysis (judge/spec_index.py) e o openapi_generator
+  (utils/parsers.py) não leem título sem estilo; o generator corta em "## ", como este repo.
+  A FAZER: este repo usa a regra do qdrant; depois o analysis e o generator. Forma a decidir:
+  importar do qdrant (já é dependência, mas _with_unstyled_titles é privada; pede uma função
+  pública lá) ou copiar a regra com teste que compare as duas.
+
+
+=============================================================================
+2. CONSERTADO NO CÓDIGO OU NA ERRATA, FALTA MEDIR
+=============================================================================
+
+N.23 [CÓDIGO] faltante cobrada sem ver as regras de outras seções; inclui os 2 path params
+  repetidos no .patch (157) do run. Entrou depois do run. Medir; conferir 154 e 163; medir o
+  custo da lista validated_elsewhere (7-15 mil caracteres por chamada).
+N.10 [ERRATA] NotifyMoiEvent x NotifyEvent: o Reader lê a seção desde 07/nov (confirmado),
+  mas o nome sai do título errado: 5 extras + 4 faltantes, e o allOf XX da 197 (N.26). A
+  errata dá NotifyEvent.
+N.21 [ERRATA] 6 corpos do PATCH (2 vnd.3gpp) contra 4.
+N.7  [ERRATA, ver seção 3] ErrorResponseDefault/Patch nunca se completam: 5 regras com $ref
+  local e nota (rules_never_completed).
+SpecificProblem [ERRATA, ver seção 3] nunca se completa (NotifyEvent.specificProblem).
+
+
+=============================================================================
+3. ENTRADA DO USUÁRIO (errata) — FEITO em 07/nov, falta o limite do Reader
+=============================================================================
+
+Regra do usuário (07/nov): vai para a errata toda informação que falta para produzir o banco,
+seja erro de redação, seja fato que só o YAML oficial define. Assim a errata também mapeia o
+que a spec não dá. Nenhum agente teria como deduzir esses fatos; registrado no RASTREIO
+("Erros de redação" e "O que a spec não diz").
+
+ACRESCENTADO a data/inputs/auxiliary/user_errata_28532.md em 07/nov:
+  3.1 grafias: mOIChanges -> moiChanges (L5516); notifyAttributeValueChanges (L5964) e
+      notifyMOIAttributeValueChange sem "s" (L7303) -> notifyMOIAttributeValueChanges.
+  3.2 contradição: modificationsIn é o corpo do PATCH, não query param (N.11).
+  3.3 informação que a spec não dá (só o Anexo A):
+      origem: ErrorResponseDefault, ErrorResponsePatch, ErrorResponseGet -> TS28623_ComDefs.yaml;
+        SpecificProblem -> TS28532_FaultMnS.yaml (N.7)
+      corpo de erro sem código vai em default: PUT/DELETE ErrorResponseDefault, PATCH oneOf
+        Default/Patch, GET ErrorResponseGet (N.25)
+      GET 200 com 3 media types, object-tree incluídos (§3.4)
+      PATCH 200 ($ref Resource) e 204, da TS 32.158 (§3.19)
+      callback notifyMOIChanges com application/yang-data+json, da 12.1.3.2.5 (D.2)
+      Resource = oneOf [objeto da 12.1.1.4.1a.1, anyOf dos 19 NRMs] (§3.10)
+
+N.28 [ABERTO, BLOQUEIA O PRÓXIMO RUN] A ERRATA PASSA DO LIMITE DO READER. reader.py:85 corta
+  cada auxiliar em 2.000 caracteres (fixo no código); a errata agora tem 4.081. Sem mudar isso,
+  metade dela some em silêncio. A FAZER: o limite vai para settings.py, e o Reader avisa no
+  log quando corta.
+
+
+=============================================================================
+4. DECISÕES PENDENTES (cada uma já mapeada no item indicado)
+=============================================================================
+
+D.1 (N.25, P9) A regra do P9 diz: "um corpo de resposta sem código de status não vira regra".
+    Ela acerta para o corpo de SUCESSO (o PUT com Resource em default), mas erra para o corpo
+    de ERRO: o oficial põe o ErrorResponseDefault em default. A errata já diz isso para esta
+    spec. A pergunta é se a regra genérica (rule_type_definitions.py) também muda: corpo de
+    erro sem código -> default; corpo de sucesso sem código -> nada. Sem a mudança, a errata e
+    a definição se contradizem.
+D.2 (§3.19) O yang-data+json do callback está na 12.1.3.2.5, cláusula do solution set
+    YANG/NETCONF, que o Planner pula de propósito. A errata agora o dá. A pergunta é se o
+    Planner também deve ler essa cláusula, ou se fica só a errata.
+D.3 (§3.5) style e explode dos query params (form, true/false) estão no oficial e não no
+    banco. A pergunta é se o banco deve guardar esses atributos.
+D.4 (N.28) Subir o limite do Reader para quanto (ou tirar o corte)?
+
+Fechadas em 07/nov pela regra do usuário acima: modificationsIn na errata; os fatos do
+Anexo na errata; N.7 resolvido pela errata, sem ler o Anexo.
+
+
+=============================================================================
+5. SPEC x YAML — o banco segue a spec; NÃO mexer
+=============================================================================
+
+  DELETE scope, filter (tabela SS 12.1.1.3.2.1.3.4-1; a IS diz n/a: a spec se contradiz),
+    204 e 200 array(Uri) (N.3a). O openapi_analysis já os conta como melhoria.
+  MoiChange.path string (spec) x Uri (oficial).
+  GET/PUT 4XX/5XX ErrorResponse (tabelas SS) x default com ErrorResponseGet/Default.
+  4XX/5XX no lugar de default: convenção, não defeito.
+
+
+=============================================================================
+6. A OBSERVAR (não se repetiu em 07/nov)
+=============================================================================
+
+  N.13 NotifyMoiDeletion.allOf: igual ao oficial, sem XX.
+  N.14 / §3.28 tentativas: só 154 e 197 chegaram à 3ª; 160 e 161 uma nova tentativa cada.
+  N.15 TS28622_ComDefs.yaml inventado: não apareceu.
+  N.19 NotifyAttributeValueChanges sem "Moi": o corpo do callback saiu com
+    NotifyMoiAttributeValueChanges.
+  Aprovadas com score baixo do Reflector (LEIA-ME dos callbacks): 2 no run, 148 put (0,25) e
+    154 DELETE default (0,15).
+  N.18 (b)-(d): tipo definido em tabela, score-limite do fallback, index_openapi_reference.
+  N.5 headers de resposta (StreamingData) | §3.20 tempo da corrida no metadata.
+
+
+=============================================================================
+7. ORDEM SUGERIDA
+=============================================================================
+
+  1. Decisões D.1-D.4; N.28 (limite do Reader) antes de qualquer run.
+  2. N.29 (títulos pela lógica do qdrant), aqui; depois analysis e generator.
+  3. Consertos genéricos: N.26 e N.24 (código, sem custo de LLM), N.25, N.9, N.27, N.8
+     (definições e prompts).
+  4. Sonda das seções afetadas (148/149, 153, 154, 159, 174, 177, 184, 188, 189, 191, 196,
+     197), depois run completo ProvMnS com --aux e PerfMnS completo.

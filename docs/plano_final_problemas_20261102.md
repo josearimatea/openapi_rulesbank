@@ -2,7 +2,7 @@
 
 Criado em 02/nov/2026, depois de reler `plano_regra_adiada.md` e
 `plano_correcao_regras_guardadas.md` e conferir cada item no código e nos logs. O estado de cada
-problema está em `problems/Problems_ProvMnS.txt`. O material do run está em
+problema está em `problems/02_Problems_ProvMnS_LEGACY_ate_20261107.txt`. O material do run está em
 `run_provmns_20261102/`.
 
 Cada fase é descrita ao usuário antes de mudar código.

@@ -1,7 +1,7 @@
 # Plano — a regra deixa de ser adiada: é criada na origem e completada depois
 
 Criado em 03/nov/2026 e reescrito em 07/nov/2026, depois de verificar todo o fluxo atual no código.
-Cobre **só esta alteração**. Resolve o N.6 de `problems/Problems_ProvMnS.txt`; a evidência está em
+Cobre **só esta alteração**. Resolve o N.6 de `problems/02_Problems_ProvMnS_LEGACY_ate_20261107.txt`; a evidência está em
 `problems/finding_problems.md`. Substitui as Peças 2 a 5 do `plano_regra_adiada.md`, a revisão final
 de 29/out e a Fase 1 do `plano_final_problemas_20261102.md`.
 
