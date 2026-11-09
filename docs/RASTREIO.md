@@ -785,6 +785,39 @@ daqui não tem esses filtros. Nos 4 documentos de entrada as duas promovem as me
 regra certa é a do qdrant. Ela vem para cá e depois vai para o `openapi_analysis` e o `openapi_generator`,
 que hoje não leem título sem estilo (N.29).
 
+**08/nov — o corte do documento passou a ser o do qdrant.** Ao comparar as duas lógicas, a diferença maior
+estava no corte, não na regra de título: `parse_sections` cortava com `split('## ')`. Os 22 títulos de nível 1
+não cortavam (o texto de "12 Management services -- Stage 3" ficava dentro da 11.6.2; o de "4 Overview" a "11"
+dentro da 3.2), os níveis 3+ deixavam um `#` solto no fim da seção anterior e o título levava a âncora do
+pandoc. O índice RAG da spec já usava o corte do qdrant, então um run tinha dois cortes do mesmo documento.
+Agora `parse_sections` chama `split_sections(text, unstyled_titles=True)` do `qdrant_3gpp_rag` e a regra
+própria saiu. Comparado antes e depois na i20 e na k00: nenhuma seção sumiu, entraram as 22 de nível 1, o resto
+difere só no `#` e na âncora. Os `section_id` mudam (+14 na 12.1.1; a 184 vira 198). Consertado no código,
+ainda não medido em run. No generator, `parse_sections` passou a chamar o mesmo `split_sections` (na i20 ganha
+os 7 títulos sem estilo, que lá nunca tinham sido lidos). No analysis o índice que roda já usava o corte do qdrant
+(`chunk_spec_sections`); o corte próprio de `judge/spec_index.py` só é chamado pelos testes.
+
+**08/nov — o limite dos arquivos auxiliares (N.28).** O Reader cortava cada `--aux` em 2.000 caracteres, fixo no
+código, e a errata tem 4.081: metade sumia sem aviso. Agora o limite é `AUX_DOC_MAX_CHARS = 16000`
+(`config/settings.py`, decisão do usuário), o Reader registra no log o tamanho de cada arquivo e o limite, e avisa
+quando corta. O teste `tests/unit/test_aux_doc_limit.py` falha se a errata passar do limite.
+
+**08/nov — o que entra à força na última tentativa (N.26).** Conferido no código: ao fim das 3 tentativas, a
+correção não feita entrava à força (certo), o descarte decidido na última tentativa também entrava (errado: foi
+assim que o DELETE 5XX e o NotifyEvent.allOf chegaram ao banco), e a regra faltante pedida e nunca criada sumia
+sem registro (as Etapas 1 e 3 não rodavam na última tentativa e o Builder limpava a lista). Decisão do usuário:
+incluir o que o Validator pediu e o Extractor não conseguiu consertar; descarte de verdade fica fora. Agora o
+Builder não inclui descarte, usa a chave completa (`pending_key`, que separa os media types), e o banco ganha
+`metadata.unresolved_missing`: na última tentativa a Etapa 1 roda só para confirmar o que ainda falta da lista
+pedida antes (opção B, preferida à de guardar a lista sem conferência, que teria falsos positivos). Consertado no
+código, não medido.
+
+**08/nov — descarte por duplicata só com cópia (N.24).** No run de 07/nov o 204 do callback notifyMOIChanges foi
+descartado como duplicata de si mesmo, e nenhum código conferia a cópia alegada. O veredito agora traz
+`duplicate_of` (o endereço da cópia), o código procura uma regra nesse endereço (a própria não conta), e sem cópia a
+regra é julgada de novo com essa informação; se o Validator insistir sem cópia, a regra fica. Consertado no código,
+não medido.
+
 **Conferido no YAML oficial (07/nov):** todos são erros da spec. O ProvMnS v18.2.0 só usa a
 forma correta, e nenhuma das erradas aparece nele: `NotifyMoiAttributeValueChanges`,
 `NotifyMoiCreation`, `NotifyMoiDeletion` e `NotifyEvent` (schema na L532 e `$ref` do callback na

@@ -1,5 +1,5 @@
 =============================================================================
-03 — PROBLEMS ProvMnS / PerfMnS (VERSÃO VIVA)  |  criado em 07/nov/2026  |  última atualização em 07/nov/2026
+03 — PROBLEMS ProvMnS / PerfMnS (VERSÃO VIVA)  |  criado em 07/nov/2026  |  última atualização em 08/nov/2026
 =============================================================================
 
 Só o que resta de fato e o que ainda precisa ser mexido. O histórico de cada item, os
@@ -28,15 +28,29 @@ ESTADOS USADOS
 1. DEFEITOS DO PIPELINE A CONSERTAR
 =============================================================================
 
-N.24 [CAUSA ACHADA, NOVO] DUPLICATA QUE NÃO EXISTE.
-  184, 204 do callback notifyMOIChanges: o Validator descartou como "duplicate of the existing
-  ... notifyMOIChanges.post.responses 204 No Content" — a própria regra. Uma tentativa só, e
-  nenhuma cópia na seção, em outra seção ou na busca vetorial (log L6578-6585). As outras 4
-  respostas 204 da mesma seção passaram. É o faltante "204 do notifyMOIChanges" do run.
-  O código não confere se a duplicata alegada existe.
-  A FAZER: um descarte por duplicata só vale se o código achar a regra citada com a mesma
-  chave (pending_key) entre as já validadas (desta seção, das anteriores, da busca). Sem
-  cópia achada: a regra volta ao Validator com a informação de que não há cópia.
+N.24 [CONSERTADO NO CÓDIGO (08/nov), FALTA MEDIR] DUPLICATA QUE NÃO EXISTE.
+  184 (198 no corte novo), 204 do callback notifyMOIChanges: o Validator descartou como
+  "duplicate of the existing ... notifyMOIChanges.post.responses 204 No Content" — a própria
+  regra. Uma tentativa só, e nenhuma cópia na seção, em outra seção ou na busca vetorial (log
+  L6578-6585). As outras 4 respostas 204 da mesma seção passaram. É o faltante "204 do
+  notifyMOIChanges" do run. O código não conferia se a duplicata alegada existe.
+  CONSERTO (08/nov):
+    - o veredito ganhou o campo duplicate_of (openapi_object, openapi_field, openapi_value):
+      o endereço da regra que o Validator diz ser a cópia; o prompt pede o endereço nos dois
+      lugares onde manda descartar por duplicata e diz que a regra não é cópia de si mesma;
+    - o código (validator.find_duplicate) procura uma regra nesse endereço entre as validadas
+      até aqui (todas as seções), as desta tentativa e as outras regras da seção não
+      descartadas. A própria regra não conta; a mesma regra validada numa tentativa anterior
+      conta (é cópia de verdade). O valor só entra na comparação quando citado (separa os
+      media types);
+    - sem cópia: a regra é julgada de novo, com a informação de que não há regra naquele
+      endereço (variável duplicate_check do prompt). Se o novo veredito for de novo duplicata
+      sem cópia, a regra é mantida como validada, com a nota "Kept: ... no other rule
+      exists there" (perder uma regra distinta é pior que uma duplicata, que o dedup do
+      Builder ainda pega).
+  Testes: tests/unit/test_duplicate_check.py (4). Conferido numa chamada real que o modelo
+  preenche duplicate_of. A segunda chamada (custo) só acontece em descarte por duplicata
+  sem cópia.
 
 N.25 [CAUSA ACHADA, NOVO; engloba §2.2 e §1.2] A LINHA `error` DA TABELA IS VIRA CÓDIGO
   INVENTADO. As tabelas IS de saída trazem "status | response body | error |
@@ -52,16 +66,36 @@ N.25 [CAUSA ACHADA, NOVO; engloba §2.2 e §1.2] A LINHA `error` DA TABELA IS VI
   PROPOSTA (semântica do OpenAPI, genérica): corpo de sucesso sem código -> sem regra; corpo
   de ERRO sem código -> `default`. Precisa da decisão do item D.1.
 
-N.26 [CAUSA ACHADA, era o A FAZER do §3.24] FORCE-INCLUDE DE REGRA DESCARTADA.
-  builder.py:212-244 inclui na última tentativa QUALQUER erro semântico, descarte incluído.
+N.26 [CONSERTADO NO CÓDIGO (08/nov), FALTA MEDIR] FORCE-INCLUDE DE REGRA DESCARTADA.
+  builder.py incluía na última tentativa QUALQUER erro semântico, descarte incluído.
   No run: 154 DELETE 5XX ("Discard — this section provides an error response body but no
   specific 5XX status": o Validator estava certo) e 197 NotifyEvent.allOf (descarte por
   correção hipotética: "correcting openapi_object to NotifyMoiEvent", ver N.10).
-  Também: a identidade que o Builder usa para pular erro já validado é (seção, tipo,
-  source_name, campo), sem objeto nem valor — a mesma chave fraca que o Validator tinha
-  ("chave", consertado em 07/nov). Dois media types de um corpo se confundem.
-  A FAZER: (a) force-include só de correção; descarte registrado, nunca incluído;
-  (b) usar pending_key no Builder.
+  Também: a identidade que o Builder usava para pular erro já validado era (seção, tipo,
+  source_name, campo), sem objeto nem valor. Dois media types de um corpo se confundiam.
+  O que sobrava ao fim das 3 tentativas (conferido no código em 08/nov):
+    a) correção pedida, regra devolvida e ainda errada  -> entrava à força (fica)
+    b) correção pedida, regra não devolvida             -> entrava à força (fica)
+    c) descarte decidido na última tentativa            -> ENTRAVA à força (defeito)
+    d) faltante pedida e nunca criada                   -> SUMIA sem registro (defeito):
+       na última tentativa as Etapas 1 e 3 não rodavam e o Builder limpava a lista.
+  CONSERTO (08/nov, aprovado pelo usuário, opção B):
+    1. a e b continuam entrando, validation_passed=False, com a instrução do Validator.
+    2. c não entra: o Builder pula error_type "discard" e registra no log
+       ("Not force-included (discarded by the Validator)").
+    3. d vai para metadata.unresolved_missing no banco (seção, título, pedido, origem).
+       Na última tentativa a Etapa 1 do Validator roda sobre a lista pedida antes dela
+       (validator_section_reflection da tentativa anterior), só para saber o que AINDA
+       falta; nada volta ao Extractor. origin "asked_not_created" = pedida e confirmada
+       como não criada; "found_at_last_attempt" = achada pela Etapa 2 na última tentativa,
+       nunca enviada ao Extractor. Seção que não devolveu regra válida: tudo o que foi
+       pedido entra, sem chamada de LLM. Custo: 1 chamada a mais por seção que chega à
+       3a tentativa com lista pedida.
+    4. O Builder usa pending_key (com objeto e valor) para pular regra já validada e para
+       achar as incluídas à força. Uma versão antiga incluída à força no mesmo endereço de
+       uma validada continua saindo no _dedupe_rules (fica a validada).
+  Testes: tests/unit/test_builder_force_include.py (4). A parte do Validator (Etapa 1 na
+  última tentativa) não tem teste de unidade (chama o LLM): medir na sonda.
 
 N.9 [CAUSA ACHADA] CHAVE DE CALLBACK. 5/5 saem {request.body#/notificationTarget}; oficial
   {request.body#/notificationRecipientAddress}. A informação ESTÁ na spec: 12.1.1.3.2.4.2
@@ -97,7 +131,8 @@ N.8 [CAUSA ACHADA; a decisão "coluna M" fica respondida] REQUIRED COPIADO DA CO
   (o required do PerfMnS é o mesmo caso).
 
 
-N.29 [ABERTO, NOVO] TÍTULO SEM ESTILO: A REGRA DESTE REPO DIVERGE DO PADRÃO (qdrant_3gpp_rag).
+N.29 [CONSERTADO NO CÓDIGO AQUI E NO GENERATOR (08/nov), FALTA MEDIR; ANALYSIS JÁ USAVA]
+  CORTE DO DOCUMENTO E TÍTULO SEM ESTILO: O PADRÃO É O qdrant_3gpp_rag.
   O qdrant resolveu antes (b886257, 01/nov; RASTREIO de lá, 01/11): spec_sections.py,
   _UNSTYLED_TITLE e _continues_numbering. Medido em 920 arquivos do corpus: a primeira versão
   promovia frases quebradas ("7.7 Spurious Response are applicable."); com as regras atuais,
@@ -106,17 +141,42 @@ N.29 [ABERTO, NOVO] TÍTULO SEM ESTILO: A REGRA DESTE REPO DIVERGE DO PADRÃO (q
   partes, depois do número vem maiúscula ou aspas, tem até ~100 caracteres, não termina em
   . , ; : e continua a numeração do título anterior (primeiro filho .0/.1, ou o próximo irmão
   dele ou de um ancestral, com sufixo de letra).
-  A de cá (_promote_plain_clause_headings, 07/nov): sozinha entre linhas em branco, número
-  ainda não usado como título, e o irmão anterior OU o pai já é título em qualquer ponto do
-  documento. NÃO tem o filtro de pontuação final, de maiúscula nem de tamanho: aceitaria a
-  frase quebrada que o qdrant já excluiu. Não trata o irmão com letra ("4" -> "4a").
-  Hoje dão o mesmo resultado nos 4 documentos de data/inputs/3gpp/md: 7 títulos iguais na i20 e
-  nenhum na k00, 28622-i40 e 28623-i40.
-  Nos outros repos: o openapi_analysis (judge/spec_index.py) e o openapi_generator
-  (utils/parsers.py) não leem título sem estilo; o generator corta em "## ", como este repo.
-  A FAZER: este repo usa a regra do qdrant; depois o analysis e o generator. Forma a decidir:
-  importar do qdrant (já é dependência, mas _with_unstyled_titles é privada; pede uma função
-  pública lá) ou copiar a regra com teste que compare as duas.
+  A de cá era _promote_plain_clause_headings (07/nov), sem os filtros de pontuação, maiúscula,
+  tamanho e ordem. Nos 4 documentos de data/inputs/3gpp/md as duas davam o mesmo resultado
+  (7 títulos na i20, nenhum nas outras).
+  Achado ao comparar: a diferença maior era o corte, não a regra de título. parse_sections
+  cortava com split('## '):
+    - os 22 títulos de nível 1 ("# ") não cortavam: "4 Overview" a "11 Management services --
+      Stage 2" caíam dentro de "3.2 Abbreviations"; "12 Management services -- Stage 3" dentro
+      de "11.6.2"; "A.0"/"A.1" dentro de "Annex A"; "A.2"-"A.7" dentro das A.x.2/A.x.3;
+    - os níveis 3+ cortavam por acaso ("### " contém "## ") e deixavam um "#" solto no fim da
+      seção anterior (390 das 415 seções da i20);
+    - o título levava a âncora do pandoc ("HTTP PUT {#http-put .H6}");
+    - o índice RAG da spec já usava o corte do qdrant (chunk_spec_sections): um run tinha dois
+      cortes diferentes do mesmo documento.
+  CONSERTO (08/nov): parse_sections usa split_sections(text, unstyled_titles=True) do qdrant
+  (função pública, o repo já é dependência); a regra própria saiu. O texto antes do primeiro
+  título sai como "front_matter". Testes: tests/unit/test_parsers_setext.py e
+  test_parsers_plain_headings.py (38 testes da unidade passam).
+  Antes x depois (i20 / k00): nenhuma seção sumiu; 22 seções novas (as de nível 1, mais
+  Contents, Foreword, 1 Scope, 2 References, que antes iam na página de rosto excluída);
+  390 / 404 seções diferem só no "#" solto; 6 / 7 perderam o texto de nível 1 que não era
+  delas. As seções da 12.1.1 (as que o Planner da ProvMnS vê) só mudam no "#" e na âncora.
+  EFEITO: os section_id mudam (+14 na faixa da 12.1.1: 149->163, 153->167, 154->168,
+  184->198, 197->211). Os números de seção citados neste doc e nos runs antigos são os de antes.
+  As sondas usam título/prefixo, não número.
+  OUTROS REPOS (08/nov):
+    - openapi_generator: parse_sections agora chama o mesmo split_sections (utils/parsers.py;
+      teste novo tests/unit/test_parsers_sections.py, 6 passam). Antes x depois na i20: entram
+      os 7 títulos sem estilo (12.1.1.4.1a.10, 12.1.1.2.6, 12.1.3.2.2-4/6, 11.1.1.4a.1), que
+      antes caíam na seção anterior, e as de nível 1; o resto difere só no "#" solto. O
+      section_id do generator só vai nos metadados do RAG, não é cruzado com o banco.
+    - openapi_analysis: o caminho que roda (index_spec) já usava o corte do qdrant
+      (chunk_spec_sections, annex marcado e filtrado na busca). O corte próprio de
+      judge/spec_index.py (split_sections, segments e os auxiliares do corpus antigo) não é
+      chamado por src/, só por tests/judge/test_spec_index.py. Nada mudado lá; remover esse
+      código morto fica para decidir.
+  FALTA: medir na sonda e no run (rulesbank e generator).
 
 
 =============================================================================
@@ -158,10 +218,15 @@ ACRESCENTADO a data/inputs/auxiliary/user_errata_28532.md em 07/nov:
       callback notifyMOIChanges com application/yang-data+json, da 12.1.3.2.5 (D.2)
       Resource = oneOf [objeto da 12.1.1.4.1a.1, anyOf dos 19 NRMs] (§3.10)
 
-N.28 [ABERTO, BLOQUEIA O PRÓXIMO RUN] A ERRATA PASSA DO LIMITE DO READER. reader.py:85 corta
-  cada auxiliar em 2.000 caracteres (fixo no código); a errata agora tem 4.081. Sem mudar isso,
-  metade dela some em silêncio. A FAZER: o limite vai para settings.py, e o Reader avisa no
-  log quando corta.
+N.28 [CONSERTADO NO CÓDIGO (08/nov), FALTA VER NO LOG DO RUN] A ERRATA PASSAVA DO LIMITE DO
+  READER. reader.py cortava cada auxiliar em 2.000 caracteres (fixo no código); a errata tem
+  4.081. Metade dela sumia em silêncio.
+  CONSERTO: AUX_DOC_MAX_CHARS = 16000 (decisão do usuário, D.4). O valor está em:
+    - config/settings.py (AUX_DOC_MAX_CHARS, com o comentário do porquê);
+    - o log do Reader: "Auxiliary doc '...': N chars, used whole (AUX_DOC_MAX_CHARS=16000)",
+      ou WARNING "cut at AUX_DOC_MAX_CHARS=16000 — the rest is NOT used";
+    - README.md, passo 3 do Reader;
+    - tests/unit/test_aux_doc_limit.py: confere o valor 16000 e que a errata cabe inteira.
 
 
 =============================================================================
@@ -179,7 +244,7 @@ D.2 (§3.19) O yang-data+json do callback está na 12.1.3.2.5, cláusula do solu
     Planner também deve ler essa cláusula, ou se fica só a errata.
 D.3 (§3.5) style e explode dos query params (form, true/false) estão no oficial e não no
     banco. A pergunta é se o banco deve guardar esses atributos.
-D.4 (N.28) Subir o limite do Reader para quanto (ou tirar o corte)?
+D.4 (N.28) FECHADA em 08/nov: limite do Reader = 16.000 caracteres (AUX_DOC_MAX_CHARS).
 
 Fechadas em 07/nov pela regra do usuário acima: modificationsIn na errata; os fatos do
 Anexo na errata; N.7 resolvido pela errata, sem ler o Anexo.
@@ -215,9 +280,9 @@ Anexo na errata; N.7 resolvido pela errata, sem ler o Anexo.
 7. ORDEM SUGERIDA
 =============================================================================
 
-  1. Decisões D.1-D.4; N.28 (limite do Reader) antes de qualquer run.
-  2. N.29 (títulos pela lógica do qdrant), aqui; depois analysis e generator.
-  3. Consertos genéricos: N.26 e N.24 (código, sem custo de LLM), N.25, N.9, N.27, N.8
+  1. Decisões D.1-D.3; N.28 feito (08/nov, 16.000).
+  2. N.29: feito aqui e no generator (08/nov); o analysis já usava o corte do qdrant.
+  3. Consertos genéricos: N.26 e N.24 feitos (08/nov); N.25, N.9, N.27, N.8
      (definições e prompts).
   4. Sonda das seções afetadas (148/149, 153, 154, 159, 174, 177, 184, 188, 189, 191, 196,
      197), depois run completo ProvMnS com --aux e PerfMnS completo.
