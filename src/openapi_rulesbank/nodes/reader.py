@@ -44,6 +44,7 @@ State writes:
 
 from openapi_rulesbank.config import get_logger
 from openapi_rulesbank.config.settings import (
+    AUX_DOC_MAX_CHARS,
     LEGACY_YAML_MAX_CHARS,
     TARGET_YAML,
 )
@@ -78,13 +79,25 @@ def reader_node(state: RuleBankState) -> dict:
         f"{len(excluded_sections_reader)} excluded by reader"
     )
 
-    # --- Auxiliary 3GPP documents ---
-    # Each auxiliary doc is loaded and truncated to 2000 characters to avoid
-    # flooding downstream nodes with too much context.
+    # --- Auxiliary documents (--aux: e.g. the user's errata) ---
+    # Each one is cut at AUX_DOC_MAX_CHARS (settings.py) so a large file cannot
+    # flood the downstream prompts. The limit and every file's size are logged,
+    # and a cut is a warning: a silent cut drops corrections the user gave.
     # All docs are joined into a single string separated by a divider.
     helper_parts = []
     for path in state.get("auxiliary_doc_paths", []):
-        helper_parts.append(load_markdown(path)[:2000])
+        text = load_markdown(path)
+        if len(text) > AUX_DOC_MAX_CHARS:
+            logger.warning(
+                f"Auxiliary doc '{path}' has {len(text)} chars; cut at "
+                f"AUX_DOC_MAX_CHARS={AUX_DOC_MAX_CHARS} — the rest is NOT used."
+            )
+        else:
+            logger.info(
+                f"Auxiliary doc '{path}': {len(text)} chars, used whole "
+                f"(AUX_DOC_MAX_CHARS={AUX_DOC_MAX_CHARS})."
+            )
+        helper_parts.append(text[:AUX_DOC_MAX_CHARS])
     logger.debug(f"Loaded {len(helper_parts)} auxiliary document(s).")
 
     # The target YAML name (main.py --target, defaulting to settings.TARGET_YAML)

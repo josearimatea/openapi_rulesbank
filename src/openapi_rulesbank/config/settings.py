@@ -246,6 +246,13 @@ TARGET_YAML = "ProvMnS"
 # below when injected into helper_context.
 LEGACY_YAML_MAX_CHARS = 8000
 
+# Auxiliary documents (main.py --aux), e.g. the user's errata of the spec
+# (data/inputs/auxiliary/user_errata_28532.md, ~4,100 chars on 08/nov/2026).
+# Each file is cut at this many characters when loaded into helper_context; the
+# Reader logs the limit and every file's size, and warns when a file is cut.
+# It was 2000, fixed in reader.py, which silently dropped half of the errata.
+AUX_DOC_MAX_CHARS = 16000
+
 # Diagnostic mode — on when LOG_LEVEL=DEBUG. The Validator records per-iteration
 # details (every rule whole, with what the Reflector and the Validator said about it,
 # rejected rules included) and the Builder writes them to a JSON report in

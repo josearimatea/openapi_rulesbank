@@ -65,7 +65,7 @@ Loads all source documents and prepares them for downstream nodes.
 
 1. Load main 3GPP document (`.md`, pre-converted from `.docx`).
 2. Split into sections via `utils.parsers.parse_sections`. Setext headings (`----`/`====`) are normalized to ATX first, so `.md` produced by any pandoc version splits on `## ` consistently. Optional symbolic-title and keyword filters apply.
-3. Load auxiliary 3GPP documents (truncated to 2000 chars each).
+3. Load auxiliary documents, e.g. the user's errata (each cut at `AUX_DOC_MAX_CHARS` = 16000 chars, in `config/settings.py`; the Reader logs each file's size and warns on a cut).
 4. **Extract the target YAML's Annex A subsection** — `tools.docx_converter.extract_annex_a_yaml(raw, target_yaml)` pulls **only** the `target_yaml` document's subsection from Annex A (e.g. `ProvMnS` → the `TS28532_ProvMnS.yaml` block, heading up to the next heading — not the whole annex) and appends it to `helper_context` as the target format. Controlled by `ANNEX_A_AS_HELPER` / `ANNEX_A_MAX_CHARS` in `settings.py`. **This is where the target YAML enters the flow** — it then reaches the Planner and Extractor through `helper_context`.
 5. If `legacy_yaml_path` is set, append that previous-release YAML as extra context (truncated by `LEGACY_YAML_MAX_CHARS`).
 6. Read local OpenAPI spec snapshot from `data/references/openapi_reference`.
