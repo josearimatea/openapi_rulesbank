@@ -219,6 +219,7 @@ def _validate_semantically(
     helper_context: str = "",
     contract_summary: str = "",
     previous_instruction: str = "",
+    duplicate_check: str = "",
 ) -> tuple[dict | None, dict | None, list[str]]:
     """
     Semantic verdict for one rule.
@@ -269,6 +270,7 @@ def _validate_semantically(
         "helper_context":          helper_context or "None provided.",
         "contract_summary":        contract_summary or "No service contract available.",
         "previous_instruction":    previous_instruction or "None — this rule was not under correction.",
+        "duplicate_check":         duplicate_check or "None.",
     })
 
     new_missing = verdict.new_missing_rules or []
@@ -289,7 +291,34 @@ def _validate_semantically(
             rule=rule,
             instruction=verdict.instruction,
         )
-        return None, error.model_dump(), new_missing
+        error_dict = error.model_dump()
+        if verdict.error_type == "discard" and verdict.duplicate_of is not None:
+            error_dict["duplicate_of"] = verdict.duplicate_of.model_dump()
+        return None, error_dict, new_missing
+
+
+# ---------------------------------------------------------------------------
+# Duplicate check (Problems N.24) — no LLM
+# ---------------------------------------------------------------------------
+
+def _norm(value) -> str:
+    return " ".join(str(value or "").split())
+
+
+def find_duplicate(cited: dict, rule: dict, candidates: list[dict]) -> dict | None:
+    """The rule at the address a duplicate discard cites, or None.
+
+    A discard for duplication stands only when a rule other than the one under
+    review sits at that address: same openapi_object and openapi_field, and the
+    same openapi_value when the citation gives one (request bodies and responses
+    of one operation share object and field and differ only in the value). The
+    rule under review is never its own copy; the same rule validated on an earlier
+    attempt is (it is a real copy).
+    """
+    obj, field, value = (_norm(cited.get("openapi_object")), _norm(cited.get("openapi_field")),
+                         _norm(cited.get("openapi_value")))
+    if not obj or not field:
+        return None
     for c in candidates:
         if c is rule:
             continue
@@ -770,6 +799,67 @@ def validator_node(state: RuleBankState) -> dict:
                 previous_instruction=           (
                     (_prior_correction_for(rule) or {}).get("instruction", "")),
             )
+
+            # A discard for duplication stands only if the copy exists (Problems
+            # N.24): a rule other than this one at the address the verdict cites,
+            # among the rules validated so far (every section), this iteration's,
+            # or this section's other rules not discarded. Without a copy the rule
+            # is judged once more, told so; if the new verdict is again a duplicate
+            # with no copy, the rule is kept — dropping a distinct rule loses
+            # coverage, worse than a duplicate the Builder's dedup still catches.
+            if error_dict and error_dict.get("error_type") == "discard" \
+                    and error_dict.get("duplicate_of"):
+                discarded_here = {tuple(pending_key(e.get("rule", {}))) for e in section_errors
+                                  if e.get("error_type") == "discard"}
+                candidates = (list(prior_validated_rules) + validated_this_section
+                              + [r for r in section_rules if r is not rule
+                                 and tuple(pending_key(r)) not in discarded_here])
+                cited = error_dict["duplicate_of"]
+                copy_found = find_duplicate(cited, rule, candidates)
+                if copy_found is None:
+                    where = " | ".join(cited.get(k, "") for k in
+                                       ("openapi_object", "openapi_field", "openapi_value"))
+                    logger.info(f"    Duplicate discard without a copy [{section_id}]: "
+                                f"cited '{where}' — judging the rule again.")
+                    note = (f"Your verdict discarded this rule as a duplicate of the rule at "
+                            f"'{where}'. No rule other than this one exists at that address "
+                            f"(checked: rules validated in every section so far, and this "
+                            f"section's other rules). It is not a duplicate of itself. Judge "
+                            f"it again on its own merits; do NOT discard it as a duplicate "
+                            f"unless you cite a rule that exists.")
+                    valid_dict, error_dict, more_missing = _validate_semantically(
+                        rule=rule, section_content=section_content, chain_rule=chain_rule,
+                        already_validated_previous=already_validated_for_section,
+                        already_validated_this_iteration=validated_this_section,
+                        current_missing_rules=current_missing,
+                        similar_rules_other_sections=similar_other_sections,
+                        section_verdict=section_verdict, sibling_rules=sibling_rules_str,
+                        sibling_summary=build_sibling_summary(
+                            sections_index.get(section_id, {}).get("title", ""),
+                            state.get("parsed_sections", []) or [],
+                            analysis_by_id, exclude_id=section_id),
+                        declared_gaps=declared_gaps_str, helper_context=helper_context_str,
+                        contract_summary=contract_summary_str,
+                        previous_instruction=(
+                            (_prior_correction_for(rule) or {}).get("instruction", "")),
+                        duplicate_check=note,
+                    )
+                    new_missing = list(new_missing) + [m for m in more_missing
+                                                       if m not in new_missing]
+                    if (error_dict and error_dict.get("error_type") == "discard"
+                            and error_dict.get("duplicate_of")
+                            and find_duplicate(error_dict["duplicate_of"], rule,
+                                               candidates) is None):
+                        logger.info(f"    Kept [{section_id}]: discarded again as a duplicate "
+                                    f"with no copy.")
+                        valid_dict = ValidatedRule(
+                            **{k: v for k, v in rule.items()
+                               if k not in _REFLECTOR_ONLY_FIELDS | {"validation_notes"}},
+                            validation_notes=(f"Kept: the Validator called it a duplicate of "
+                                              f"'{where}', but no other rule exists there."),
+                            validation_passed=True,
+                        ).model_dump()
+                        error_dict = None
 
             # Accumulate new missing rules (deduplicated). On the last attempt a new
             # one can no longer reach the Extractor: it is recorded as unresolved.

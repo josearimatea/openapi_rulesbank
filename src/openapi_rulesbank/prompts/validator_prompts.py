@@ -43,6 +43,8 @@ from openapi_rulesbank.prompts.rule_type_definitions import rule_type_definition
 # The one definition of each rule type, the same in every stage (see
 # prompts/rule_type_definitions.py).
 _RULE_TYPE_DEFINITIONS = rule_type_definitions_for_template()
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -142,6 +144,18 @@ validator_section_init_prompt = ChatPromptTemplate.from_messages([
 # Stage 2 — Per-rule verdict
 # ---------------------------------------------------------------------------
 
+class DuplicateOf(BaseModel):
+    """The address of the rule a discarded rule is said to duplicate (Problems N.24)."""
+
+    openapi_object: str = Field(description="openapi_object of the existing rule.")
+    openapi_field: str = Field(description="openapi_field of the existing rule.")
+    openapi_value: str = Field(
+        default="",
+        description="openapi_value of the existing rule (required for request_body and "
+                    "response, whose media types share object and field).",
+    )
+
+
 class ValidationVerdict(BaseModel):
     """Per-rule semantic verdict produced by the Validator Node."""
 
@@ -196,6 +210,17 @@ class ValidationVerdict(BaseModel):
             "(2) response openapi_field=5XX same value'\n"
             "  discard: 'Discard — absence of parameters is not a valid OpenAPI rule'"
         )
+    )
+    duplicate_of: Optional[DuplicateOf] = Field(
+        default=None,
+        description=(
+            "ONLY when error_type='discard' BECAUSE this rule duplicates another rule "
+            "(or its only correction would turn it into one): the address of THAT "
+            "other rule, copied from where you saw it — already-validated rules, "
+            "this section's siblings, or similar rules of other sections. The code "
+            "checks that a rule exists at that address; the rule under review itself "
+            "never counts. Leave null for any other verdict or discard."
+        ),
     )
     new_missing_rules: list[str] = Field(
         default_factory=list,
@@ -435,7 +460,8 @@ RULES BUILT ON A DECLARED GAP — read what the gap actually says:
 
 ALREADY-VALIDATED RULES:
   If the rule under review duplicates one already validated, set valid=False,
-  error_type='discard', instruction='Duplicate of already-validated rule'.
+  error_type='discard', instruction='Duplicate of already-validated rule', and
+  give that rule's address in duplicate_of (copied from the list where you saw it).
   The same holds when the only correction you would give turns this rule INTO one
   already validated or present among this section's rules (e.g. "change rule_type
   to path_operation" where that path_operation already exists): the corrected rule
@@ -467,7 +493,9 @@ DUPLICATES ACROSS SECTIONS — discard ONLY a true duplicate; when unsure, KEEP:
   response media types). So for these two types a DIFFERENT value is a DIFFERENT
   rule — KEEP it; discard only when object, field AND value all match.
   Only when a rule is a duplicate: set valid=False, error_type='discard',
-  instruction='Duplicate of rule already validated in section <id>'.
+  instruction='Duplicate of rule already validated in section <id>', and the
+  address of that rule in duplicate_of. The rule under review is never its own
+  duplicate: its own address is not a copy of it.
 
   It is NOT a duplicate — KEEP it — when the target differs in ANY of these,
   however similar the rules look:
@@ -545,6 +573,10 @@ is NOT missing; never add it to new_missing_rules:
 Similar rules already validated in OTHER sections (discard this rule if it merely
 restates one of them — see DUPLICATES ACROSS SECTIONS):
 {similar_rules_other_sections}
+
+Duplicate check by the code — set only when your earlier verdict on THIS rule
+discarded it as a duplicate and no rule exists at the address you gave:
+{duplicate_check}
 
 Missing rules identified so far for this section (do NOT repeat these):
 {current_missing_rules}
