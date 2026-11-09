@@ -129,10 +129,26 @@ query_parameter
       this operation."
     - Path Item Object, parameters: "A list of parameters that are applicable for
       all the operations described under this path."
+    - Parameter Object, style: "Describes how the parameter value will be
+      serialized depending on the type of the parameter value. Default values
+      (based on value of in): for query - form".
+    - Parameter Object, explode: "When this is true, parameter values of type
+      array or object generate separate parameters for each value of the array
+      or key-value pair of the map. ... When style is form, the default value is
+      true."
   3GPP CONVENTION (observed, not in the reference):
     - The published YAMLs declare query parameters on the operation that accepts
       them, not on the path item. [Verified: the six TS 28.532 YAMLs in
-      data/inputs/yamls.]""",
+      data/inputs/yamls.]
+    - When the spec writes the parameter's serialization (style, explode — e.g.
+      under the data type in the method's query-parameter table), openapi_value
+      carries it after the schema, exactly as written: "<schema>; style: <style>;
+      explode: <true|false>". When the spec writes none for that parameter, write
+      none: the reference's defaults apply, and they are never inferred or
+      added. [Verified: TS 28.532 table 12.1.1.3.2.1.3.2-1 writes "scope | Scope
+      | style: form explode: true" and "attributes", "fields" | array(string) |
+      style: form explode: false", and nothing for filter and dataNodeSelector;
+      the ProvMnS YAML has exactly those, and none on the last two.]""",
 
 "request_body": """\
 request_body
