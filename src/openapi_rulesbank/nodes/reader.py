@@ -9,7 +9,8 @@ No LLM call. No RAG. Purely deterministic text loading and filtering.
 HOW IT WORKS:
     1. Loads the main 3GPP document from a local file path.
     2. Splits the document into sections using utils.parsers.parse_sections(),
-       which splits on '## ' headers and optionally filters sections by keywords
+       which cuts on every heading (qdrant_3gpp_rag's split_sections) and optionally
+       filters sections by keywords
        (see FILTER_SYMBOLIC_TITLES and FILTER_BY_KEYWORDS in settings.py).
     3. Loads each auxiliary 3GPP document and truncates to 2000 chars each,
        joining them into a single helper_context string. If a legacy_yaml_path
@@ -63,7 +64,8 @@ def reader_node(state: RuleBankState) -> dict:
     main_doc = state["main_doc_path"]
     raw_main = load_markdown(main_doc)
 
-    # parse_sections() splits by ## headers and filters sections (see parsers.py).
+    # parse_sections() cuts by headings (qdrant_3gpp_rag's split_sections) and filters
+    # sections (see parsers.py).
     # Returns both the kept sections and those excluded by the reader-level filters.
     parsed_sections, excluded_sections_reader = parse_sections(raw_main)
 

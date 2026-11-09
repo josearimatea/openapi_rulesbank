@@ -32,9 +32,9 @@ NODE DESCRIPTIONS
   │                                                                             │
   │ Steps:                                                                      │
   │   1. Load main 3GPP document (.md, pre-converted from .docx).               │
-  │   2. Split into sections on '## ' headers via utils.parsers.parse_sections. │
-  │      Setext headings (----/====) are normalized to ATX first, so .md from   │
-  │      any pandoc version parses. Optional symbolic-title/keyword filters.    │
+  │   2. Split into sections via utils.parsers.parse_sections, which uses     │
+  │      qdrant_3gpp_rag's split_sections: every heading level, ATX or setext,  │
+  │      plus unstyled clause titles. Optional symbolic-title/keyword filters.  │
   │   3. Load auxiliary 3GPP documents (truncated to 2000 chars each).          │
   │   4. If legacy_yaml_path is set, append that previous-release YAML as extra   │
   │      context (e.g. a Rel-17 YAML when targeting Rel-18).                      │

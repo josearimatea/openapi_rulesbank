@@ -5,10 +5,12 @@ Unit tests for clause headings the source left as plain text — no external dep
 
 A clause title written as a paragraph line ("12.1.1.4.1a.10 Type X") must become a
 section of its own, and nothing else may: not a paragraph, not a table-of-contents
-entry repeating a real heading.
+entry, not a number that does not continue the clause in progress. The rule is
+qdrant_3gpp_rag's (split_sections, unstyled_titles=True); these tests pin that
+parse_sections uses it.
 """
 
-from openapi_rulesbank.utils.parsers import _promote_plain_clause_headings, parse_sections
+from openapi_rulesbank.utils.parsers import parse_sections
 
 DOC = """## 1.1 Parent
 
@@ -22,30 +24,40 @@ text b
 """
 
 
+def _titles(md: str) -> list[str]:
+    kept, _ = parse_sections(md)
+    return [s["title"] for s in kept]
+
+
 def test_a_plain_clause_title_becomes_a_section():
     kept, _ = parse_sections(DOC)
-    titles = [s["title"] for s in kept]
-    assert "1.1.10 Type B" in titles
+    assert "1.1.10 Type B" in [s["title"] for s in kept]
     b = next(s for s in kept if s["title"] == "1.1.10 Type B")
     assert "text b" in b["content"]
     a = next(s for s in kept if s["title"] == "1.1.9 Type A")
     assert "text b" not in a["content"]
 
 
-def test_it_takes_its_sibling_level():
-    assert "\n###### 1.1.10 Type B\n" in _promote_plain_clause_headings(DOC)
+def test_a_lettered_clause_continues_the_numbering():
+    md = "## 1.1 Parent\n\n### 1.1.1 Type A\n\ntext a\n\n1.1.1a Type B\n\ntext b\n"
+    assert "1.1.1a Type B" in _titles(md)
 
 
 def test_a_table_of_contents_line_is_left_alone():
-    toc = "## 1.1 Parent\n\n1.1 Parent [3](#parent)\n\n1.1 Parent\n\n"
-    assert _promote_plain_clause_headings(toc) == toc
+    md = "## 1.1 Parent\n\n1.1 Parent [3](#parent)\n\ntext\n"
+    assert _titles(md) == ["1.1 Parent"]
 
 
 def test_a_line_inside_a_paragraph_is_left_alone():
-    text = "## 1.1 Parent\n\nSee clause\n1.1.2 Type C for details.\n"
-    assert _promote_plain_clause_headings(text) == text
+    md = "## 1.1 Parent\n\nSee clause\n1.1.2 Type C for details.\n"
+    assert _titles(md) == ["1.1 Parent"]
 
 
-def test_a_number_with_no_known_sibling_or_parent_is_left_alone():
-    text = "## 1.1 Parent\n\n7.4.2 Something\n\n"
-    assert _promote_plain_clause_headings(text) == text
+def test_a_sentence_alone_in_its_paragraph_is_left_alone():
+    md = "## 1.1 Parent\n\n1.1.1 Spurious responses are applicable.\n\ntext\n"
+    assert _titles(md) == ["1.1 Parent"]
+
+
+def test_a_number_that_does_not_continue_the_numbering_is_left_alone():
+    md = "## 1.1 Parent\n\n7.4.2 Something\n\ntext\n"
+    assert _titles(md) == ["1.1 Parent"]

@@ -11,6 +11,8 @@ Functions:
 """
 
 import re
+from qdrant_3gpp_rag.spec_sections import split_sections
+
 from openapi_rulesbank.config.settings import FILTER_SYMBOLIC_TITLES, FILTER_BY_KEYWORDS
 
 # Keywords used to filter sections relevant to OpenAPI rule extraction.
@@ -338,104 +340,47 @@ def _is_embedded_openapi_annex(title: str, content: str) -> bool:
     )
 
 
-# Setext level-2 heading: a non-empty text line immediately followed by a line
-# of dashes (----). Older pandoc versions (used to build the original TSpec .md
-# corpus) emit setext headings, while newer pandoc emits ATX (## ). We normalize
-# setext level-2 headings to ATX so parse_sections() works for both, without
-# altering the .md on disk.
-_SETEXT_H2_RE = re.compile(r'^(?P<title>[^\n]+)\n-{2,}[ \t]*$', re.MULTILINE)
-
-
-def _normalize_setext_headings(md_text: str) -> str:
-    """Rewrites setext level-2 headings ('Title\\n----') as ATX ('## Title')."""
-    return _SETEXT_H2_RE.sub(lambda m: f"## {m.group('title').strip()}", md_text)
-
-
-# A clause heading the source document left as plain text: the converter dropped
-# its heading style, so the line reads like a paragraph ("12.1.1.4.1a.10 Type X").
-_NUMBERED_ATX_RE = re.compile(r'^(#{1,6})[ \t]+(\d+(?:\.\d+[a-z]?)*[a-z]?)[ \t]', re.MULTILINE)
-_PLAIN_CLAUSE_RE = re.compile(r'^(\d+(?:\.\d+[a-z]?)+)[ \t]+\S.*$')
-
-
-def _promote_plain_clause_headings(md_text: str) -> str:
-    """Rewrites as headings the clause titles the document left as plain text.
-
-    A line is taken as a clause heading only when all of these hold, so a paragraph
-    or a table-of-contents entry is never taken:
-      - it is a clause number with a title, alone between blank lines;
-      - that number is not a heading already (a table-of-contents line repeats
-        a real heading's number);
-      - its previous sibling or its parent IS a heading. It gets the sibling's
-        level, or one below the parent's.
-    Without this, the clause's content falls into the section before it and the
-    rules it defines are judged as another clause's.
-    """
-    levels = {m.group(2): len(m.group(1)) for m in _NUMBERED_ATX_RE.finditer(md_text)}
-    lines = md_text.split("\n")
-    for i, line in enumerate(lines):
-        m = _PLAIN_CLAUSE_RE.match(line)
-        if not m or "](#" in line or m.group(1) in levels:
-            continue
-        if (i > 0 and lines[i - 1].strip()) or (i + 1 < len(lines) and lines[i + 1].strip()):
-            continue
-        number = m.group(1)
-        parent, _, last = number.rpartition(".")
-        sibling = f"{parent}.{int(last) - 1}" if last.isdigit() and int(last) > 1 else ""
-        if sibling in levels:
-            level = levels[sibling]
-        elif parent in levels:
-            level = min(levels[parent] + 1, 6)
-        else:
-            continue
-        lines[i] = f"{'#' * max(level, 2)} {line.strip()}"
-        levels[number] = max(level, 2)
-    return "\n".join(lines)
-
-
 def parse_sections(md_text: str) -> tuple[list[dict], list[dict]]:
     """
     Splits a Markdown document into sections and separates relevant from excluded.
 
     HOW IT WORKS:
-        0. Normalizes setext level-2 headings ('Title\n----') to ATX ('## Title')
-           so documents produced by older pandoc (setext) parse the same as those
-           produced by newer pandoc (ATX). See _normalize_setext_headings().
-        1. Splits the full document text on '## ' (level-2 headers), which is
-           the standard header level used for sections in 3GPP Markdown specs.
-        2. For each section, separates the first line (title) from the rest (content).
+        1. Cuts the document with qdrant_3gpp_rag's split_sections, the same cut
+           its chunking (and so the RAG index of this document) uses: every heading
+           level, ATX and setext, pandoc {#attrs} removed from the title, and the
+           clause titles the document left as plain text (unstyled_titles=True).
+           One cut for every repo; see qdrant_3gpp_rag/spec_sections.py.
+        2. The text before the first heading (the cover page) is excluded as
+           "front_matter".
         3. If FILTER_SYMBOLIC_TITLES is True, discards sections whose title contains
            no real words (e.g. cover-page table borders like '+------+---+').
-        4. If FILTER_BY_KEYWORDS is True, discards sections that contain none of the
+        4. Excludes the annex embedding the finished OpenAPI document.
+        5. If FILTER_BY_KEYWORDS is True, discards sections that contain none of the
            RELEVANT_KEYWORDS. Disabled by default — enable only after validating the
            keyword list covers all relevant terminology in the target document.
-        5. Returns both the surviving sections and the excluded ones (with reasons).
+        6. Returns both the surviving sections and the excluded ones (with reasons).
 
     Returns:
         tuple(kept, excluded) where each element is a list[dict]:
           kept:
-            section_id (str) — sequential index of the section in the document
-            title      (str) — the section header text (first line after '## ')
-            content    (str) — the body text of the section
+            section_id (str) — sequential index of the kept section
+            title      (str) — the section heading text, without {#attrs}
+            content    (str) — the body text of the section, up to the next heading
           excluded:
-            section_id (str) — sequential index
+            section_id (str) — index in the document
             title      (str) — section header text
-            reason     (str) — "symbolic_title" | "keyword_filter"
+            reason     (str) — "front_matter" | "symbolic_title" | "openapi_annex"
+                               | "keyword_filter"
     """
-    md_text = _normalize_setext_headings(md_text)
-    md_text = _promote_plain_clause_headings(md_text)
-    raw_sections = [s.strip() for s in md_text.split('## ') if s.strip()]
-
     sections: list[dict] = []
     excluded: list[dict] = []
 
-    for i, section in enumerate(raw_sections):
-        lines = section.splitlines()
+    for i, sec in enumerate(split_sections(md_text, unstyled_titles=True)):
+        title, content = sec.title, sec.body
 
-        # First line is the section title (the text that followed '## ')
-        title = lines[0].strip()
-
-        # Everything after the title is the section body
-        content = "\n".join(lines[1:]).strip()
+        if not sec.heading:
+            excluded.append({"section_id": str(i), "title": title, "reason": "front_matter"})
+            continue
 
         # Discard sections with symbolic/non-word titles (e.g. cover-page tables)
         if FILTER_SYMBOLIC_TITLES and not _has_real_words(title):
@@ -462,7 +407,8 @@ def parse_sections(md_text: str) -> tuple[list[dict], list[dict]]:
             continue
 
         # Optionally filter by keywords (disabled by default — see settings.py)
-        if FILTER_BY_KEYWORDS and not any(kw in section.lower() for kw in RELEVANT_KEYWORDS):
+        text = f"{title}\n{content}".lower()
+        if FILTER_BY_KEYWORDS and not any(kw in text for kw in RELEVANT_KEYWORDS):
             excluded.append({"section_id": str(i), "title": title, "reason": "keyword_filter"})
             continue
 
