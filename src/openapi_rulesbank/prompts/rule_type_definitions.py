@@ -246,7 +246,39 @@ schema_property
       schema, never an inline copy. [Verified: TS 28.532 YAMLs.]
     - A type built on a base type is allOf: [$ref to the base, its own
       properties]; the base's fields are not repeated. [Verified: TS 28.532
-      PerfMnS YAML — NotifyThresholdCrossing is allOf NotificationHeader.]""",
+      PerfMnS YAML — NotifyThresholdCrossing is allOf NotificationHeader.]
+    - A row with NO attribute name ("n/a" or empty) whose type is map(T) is the
+      schema's additionalProperties: openapi_field "additionalProperties",
+      openapi_value T written the way a property value is written
+      (map(array(object)) -> "array of object"; a named T -> its $ref). Never
+      "properties.n/a": "n/a" is no property name. The keys of the map are not
+      fixed by the type (e.g. the class names of contained objects). [Verified:
+      TS 28.532 12.1.1.4.1a.1 gives "n/a | map(array(object)) | Name contained
+      objects" and the ProvMnS YAML has Resource.additionalProperties {type:
+      array, items: {type: object}}; TS 32.158 clause 7.7 keys a contained object
+      by its class name and holds several instances in a JSON array; the OpenAPI
+      reference writes a map as type object + additionalProperties.]
+    - "required" lists only the properties EVERY message carries. The support
+      qualifier "M" alone does not decide it: list an M attribute only when it has
+      a name and the spec does not make its presence conditional, in its
+      description ("present only for ...", "optional ...", "shall be absent ...")
+      or elsewhere (a value or an operation for which the spec says the attribute
+      is absent). O, CM and CO attributes are never listed.
+    - EXCEPT for the representation of a resource / managed object instance (its
+      attributes are the object's own: "id", its class, an "attributes" object,
+      its name-contained objects): there the support column is a requirement on
+      the producer, not presence, and only the attributes a design rule says are
+      always present are listed — a design rule in the section's context decides
+      (TS 32.158 7.6, "Only the id is required to be always present"; TS 32.160
+      6.1.10, "some attributes like the id naming attribute shall be always
+      present"). That rule applies to resource representations only, never to
+      other data types. [Verified: TS 28.532 PatchItem — "from: Present only
+      for copy and move", and the value is absent for "remove" (12.1.1 stage 2,
+      "shall be absent for remove operations") — YAML required [op, path];
+      MoiChange.value "Optional old value of the deleted resource" — YAML required
+      [notificationId, op, path]; Scope.scopeLevel "shall be absent or ignored"
+      with BASE_ONLY (Enumeration ScopeType) — YAML Scope has no required;
+      Resource — YAML required [id], as TS 32.158 7.6.]""",
 
 "security_scheme": """\
 security_scheme
