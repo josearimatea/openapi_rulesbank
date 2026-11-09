@@ -72,7 +72,7 @@ from openapi_rulesbank.tools.rag_tools import (
     drop_target_spec_collection,
 )
 from openapi_rulesbank.utils.diagnostic import _diagnostic
-from openapi_rulesbank.utils.pending_refs import apply_to_bank, register_awaiting
+from openapi_rulesbank.utils.pending_refs import apply_to_bank, pending_key, register_awaiting
 
 logger = get_logger(__name__)
 
@@ -207,29 +207,33 @@ def builder_node(state: RuleBankState) -> dict:
     memory_updates: dict = {}
     is_last_section = (current_section_idx + 1) >= len(plan_sections)
 
-    # Force-include semantic errors when the section exhausted its retry budget.
+    # Force-include semantic errors when the section exhausted its retry budget:
+    # a rule the Validator asked to correct and that was not corrected (or not sent
+    # back) enters marked validation_passed=False, with the instruction. A DISCARD
+    # never enters: the Validator decided the rule should not exist (Problems N.26).
     # Structural errors are not force-included — they indicate a malformed rule.
     if section_iteration_count >= MAX_ITERATIONS and validation_errors:
-        semantic_errors = [e for e in validation_errors if e.get("stage") == "semantic"]
+        for err in validation_errors:
+            if err.get("stage") == "semantic" and err.get("error_type") == "discard":
+                logger.info(
+                    f"  Not force-included (discarded by the Validator) "
+                    f"[{err.get('rule', {}).get('section_id', '?')}]: "
+                    f"{err.get('rule', {}).get('rule_text', '')[:80]} — {err.get('instruction', '')[:120]}"
+                )
+        semantic_errors = [e for e in validation_errors
+                           if e.get("stage") == "semantic" and e.get("error_type") != "discard"]
         if semantic_errors:
             logger.warning(
                 f"[{current_section_id}] Max attempts reached — checking "
                 f"{len(semantic_errors)} semantic error(s) for force-inclusion."
             )
-            validated_identity = {
-                (r.get("section_id", ""), r.get("rule_type", ""), r.get("source_name", ""),
-                 r.get("openapi_mapping", {}).get("openapi_field", ""))
-                for r in validated_rules
-            }
+            # The rule's full identity (object and value included): two media types of
+            # one body share section, type, name and field, and only differ there.
+            validated_identity = {tuple(pending_key(r)) for r in validated_rules}
             force_count = 0
             for err in semantic_errors:
                 rule_dict = err.get("rule", {})
-                key = (
-                    rule_dict.get("section_id",  ""),
-                    rule_dict.get("rule_type",   ""),
-                    rule_dict.get("source_name", ""),
-                    rule_dict.get("openapi_mapping", {}).get("openapi_field", ""),
-                )
+                key = tuple(pending_key(rule_dict))
                 if key in validated_identity:
                     continue
                 try:
@@ -326,6 +330,7 @@ def builder_node(state: RuleBankState) -> dict:
             excluded_by_reader=        excluded_by_reader_clauses,
             excluded_by_planner=       excluded_by_planner_clauses,
             rules_never_completed=     never_completed,
+            unresolved_missing=        list(state.get("unresolved_missing", []) or []),
         ),
         summary=RulesBankSummary(
             rules_validated_count= len([r for r in rule_outputs if r.validation_passed]),
@@ -394,15 +399,9 @@ def builder_node(state: RuleBankState) -> dict:
     # they were never returned by the Validator so operator.add never saw them.
     # Return them here so they are accumulated into the state for subsequent sections.
     state_rules   = state.get("validated_rules") or []
-    state_rule_set = {
-        (r.get("section_id",""), r.get("rule_type",""), r.get("source_name",""),
-         r.get("openapi_mapping",{}).get("openapi_field",""))
-        for r in state_rules
-    }
+    state_rule_set = {tuple(pending_key(r)) for r in state_rules}
     force_included = [
-        r for r in validated_rules
-        if (r.get("section_id",""), r.get("rule_type",""), r.get("source_name",""),
-            r.get("openapi_mapping",{}).get("openapi_field","")) not in state_rule_set
+        r for r in validated_rules if tuple(pending_key(r)) not in state_rule_set
     ]
 
     result = {

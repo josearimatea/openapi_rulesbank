@@ -203,6 +203,14 @@ class RuleBankState(TypedDict):
     # Reset to [] by Builder when advancing to the next section.
     validator_section_reflection: list[dict]
 
+    # Missing rules the Validator asked for and the Extractor never created, found
+    # on a section's LAST attempt (Problems N.26). Accumulated over the run and
+    # written by the Builder to metadata.unresolved_missing. Each entry:
+    # {section_id, section_title, request, origin}, origin "asked_not_created"
+    # (asked before the last attempt, confirmed still missing by Stage 1) or
+    # "found_at_last_attempt" (a new one, never sent to the Extractor).
+    unresolved_missing: Annotated[list[dict], operator.add]
+
     # Running memory of types imported from OTHER specs, collected by the
     # Extractor's pre-analyzer as it reads each section in document order:
     # {imported_type_name: source_spec}, e.g. {"NotificationHeader": "TS 28.623"}.

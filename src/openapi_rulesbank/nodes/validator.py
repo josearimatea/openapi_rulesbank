@@ -290,6 +290,14 @@ def _validate_semantically(
             instruction=verdict.instruction,
         )
         return None, error.model_dump(), new_missing
+    for c in candidates:
+        if c is rule:
+            continue
+        m = c.get("openapi_mapping", {}) or {}
+        if (_norm(m.get("openapi_object")) == obj and _norm(m.get("openapi_field")) == field
+                and (not value or _norm(m.get("openapi_value")) == value)):
+            return c
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -496,6 +504,23 @@ def validator_node(state: RuleBankState) -> dict:
     is_last_iteration = (state.get("section_iteration_count", 0) or 0) >= MAX_ITERATIONS
     skip_missing = is_last_iteration
 
+    # What the Extractor was asked to create before this attempt (the previous
+    # Validator's missing list). On the last attempt nothing goes back to the
+    # Extractor, so what is still missing is recorded instead (Problems N.26):
+    # metadata.unresolved_missing in the bank, never silently dropped.
+    asked_before: dict[str, list[str]] = {
+        sr["section_id"]: list(sr.get("missing_rules", []) or [])
+        for sr in (state.get("validator_section_reflection", []) or [])
+        if sr.get("missing_rules")
+    }
+    unresolved_missing: list[dict] = []
+
+    def _unresolved(section_id: str, requests: list[str], origin: str) -> None:
+        title = sections_index.get(section_id, {}).get("title", "")
+        for req in requests:
+            unresolved_missing.append({"section_id": section_id, "section_title": title,
+                                       "request": req, "origin": origin})
+
     def _discard_key(e: dict) -> tuple:
         r = e.get("rule", {})
         return (
@@ -577,8 +602,8 @@ def validator_node(state: RuleBankState) -> dict:
         """Re-attach discards from earlier iterations, so they are never forgotten
         WHILE the section still loops back to the Extractor. Deduplicated by key.
         On the LAST iteration (no more retries — this result goes straight to the
-        Builder) we do NOT carry them: the Builder force-includes leftover errors,
-        and a discarded rule must not be resurrected there. So the accumulation only
+        Builder) we do NOT carry them: they are not needed there, and the Builder
+        never force-includes a discard anyway (Problems N.26). So the accumulation only
         serves the retry loop, never the final output.
 
         Unanswered corrections are re-attached on EVERY iteration, the last one
@@ -596,12 +621,18 @@ def validator_node(state: RuleBankState) -> dict:
         return errors + pending + carried
 
     if not structurally_valid:
-        # Nothing to semantically validate — skip LLM stages
+        # Nothing to semantically validate — skip LLM stages. On the last attempt
+        # nothing valid came back, so everything asked is still missing (no LLM
+        # needed to tell).
+        if is_last_iteration:
+            for sid, asked in asked_before.items():
+                _unresolved(sid, asked, "asked_not_created")
         result = {
             "validated_rules":              [],
             "validation_errors":            _with_prior_discards(validation_errors),
             "validator_section_reflection": [],
             "validated_rules_by_section":   _build_validated_by_section(prior_validated_rules, []),
+            "unresolved_missing":           unresolved_missing,
         }
         if memory_updates:
             result["other_spec_ref_memory"] = memory_updates
@@ -647,13 +678,27 @@ def validator_node(state: RuleBankState) -> dict:
             f"{len(previous_missing)} previous missing rule(s)."
         )
 
-        # Stage 1 — Filter previous missing rules. Skipped on the last attempt: the
-        # missing list feeds the Extractor's next retry, which will not happen (the
-        # section goes to the Builder). Stage 2 (per-rule verdict, incl. discards
-        # that the force-include depends on) still runs.
+        # Stage 1 — Filter previous missing rules. On the last attempt the list will
+        # not go back to the Extractor (the section goes to the Builder), so Stage 1
+        # runs only to learn which of the rules asked before this attempt are STILL
+        # missing; those are recorded as unresolved (Problems N.26). Without a list
+        # asked before, there is nothing to check and no call is made.
         if is_last_iteration:
-            current_missing = []
-            logger.debug("  Stage 1 skipped — last attempt (missing not acted on).")
+            asked = asked_before.get(section_id, [])
+            current_missing = _run_section_init(
+                section_id=        section_id,
+                current_rules=     section_rules,
+                already_validated= already_validated_for_section,
+                previous_missing=  asked,
+                chain_init=        chain_init,
+                section_verdict=   section_verdict,
+                helper_context=    helper_context_str,
+                contract_summary=  contract_summary_str,
+                validated_elsewhere= elsewhere_str,
+            ) if asked else []
+            _unresolved(section_id, current_missing, "asked_not_created")
+            logger.debug(f"  Stage 1 (last attempt): {len(current_missing)} of {len(asked)} "
+                         f"rule(s) asked before are still missing — recorded as unresolved.")
         else:
             current_missing = _run_section_init(
                 section_id=        section_id,
@@ -726,10 +771,13 @@ def validator_node(state: RuleBankState) -> dict:
                     (_prior_correction_for(rule) or {}).get("instruction", "")),
             )
 
-            # Accumulate new missing rules (deduplicated)
+            # Accumulate new missing rules (deduplicated). On the last attempt a new
+            # one can no longer reach the Extractor: it is recorded as unresolved.
             for m in new_missing:
                 if m not in current_missing:
                     current_missing.append(m)
+                    if is_last_iteration:
+                        _unresolved(section_id, [m], "found_at_last_attempt")
 
             if error_dict:
                 flag_note = " [flagged]" if rule.get("reflection_flagged") else ""
@@ -797,6 +845,16 @@ def validator_node(state: RuleBankState) -> dict:
                 "reasoning":     "",
             })
 
+    # A section asked for rules that sent none back on the last attempt: all of them
+    # are still missing.
+    if is_last_iteration:
+        for sid, asked in asked_before.items():
+            if sid not in sections_with_rules:
+                _unresolved(sid, asked, "asked_not_created")
+    if unresolved_missing:
+        logger.info(f"Last attempt: {len(unresolved_missing)} missing rule(s) never created — "
+                    f"recorded in metadata.unresolved_missing.")
+
     # Build validated_rules_by_section (all iterations)
     all_validated = list(prior_validated_rules) + validated_rules
     validated_rules_by_section = _build_validated_by_section(prior_validated_rules, validated_rules)
@@ -828,6 +886,7 @@ def validator_node(state: RuleBankState) -> dict:
         "validation_errors":            _with_prior_discards(validation_errors),
         "validator_section_reflection": new_section_reflection,
         "validated_rules_by_section":   validated_rules_by_section,
+        "unresolved_missing":           unresolved_missing,
     }
     if memory_updates:
         result["other_spec_ref_memory"] = memory_updates

@@ -128,6 +128,15 @@ class RulesBankMetadata(BaseModel):
         ),
         default_factory=list,
     )
+    unresolved_missing: list[dict] = Field(
+        description=(
+            "Rules the Validator asked for that the Extractor never created, found on "
+            "a section's last attempt. They are NOT in `rules` (there is no rule to "
+            "include); each entry: section_id, section_title, request (the Validator's "
+            "text), origin ('asked_not_created' or 'found_at_last_attempt')."
+        ),
+        default_factory=list,
+    )
 
 
 class RulesBankSummary(BaseModel):

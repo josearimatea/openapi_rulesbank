@@ -302,6 +302,7 @@ def build_initial_state(
         "validation_errors":            [],  # cleared by Builder after each section
         "section_reflection":           [],  # Reflector Fase 2 output; reset by Builder
         "validator_section_reflection": [],  # Validator final missing-rules; reset by Builder
+        "unresolved_missing":           [],  # never-created missing rules, last attempts; accumulated
         "current_section_idx":          0,   # advanced by Builder after each section
         "section_iteration_count":      0,   # reset by Builder after each section
         "other_spec_ref_memory":        {},  # Extractor pre-analyzer: type->spec refs, merged across sections
