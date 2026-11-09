@@ -198,15 +198,36 @@ response
     - Media Types: "The media type definitions SHOULD be in compliance with
       RFC6838."
   3GPP CONVENTION (observed, not in the reference):
-    - A clause that gives a response BODY with no status code (an operation's
-      mapping table: "<parameter> | response body | <Type>") does not decide the
-      response: its status codes are given by the clause of the resource's HTTP
-      method. Write no response rule from it — never under `default`, which holds
-      what the codes leave uncovered: in these specs, the error body. [Verified:
-      the 46 `default` responses of the eight TS 28.532 YAMLs in data/inputs/yamls
-      are all error schemas; TS 28.532 table 12.1.1.1.2-2 gives "attributeListOut
-      | response body | Resource" with no code, and the ProvMnS YAML carries that
-      body in the PUT's 200 and 201, which 12.1.1.3.2.1.3.1 HTTP PUT gives.]""",
+    - A clause can give a response BODY with no status code (an operation's
+      mapping table: "<parameter> | response body | <name> | <Type>"). What that
+      row makes depends on WHICH body it is:
+        * the operation's RESULT (e.g. "attributeListOut | response body | n/a |
+          Resource"): no response rule. Its status codes (200, 201 ...) are given
+          by the clause of the resource's HTTP method, and the rule comes from
+          there. Never put it under `default`.
+        * the operation's ERROR body (the row of the "status" parameter whose SS
+          parameter name is "error", or whose type is an error schema such as
+          ErrorResponse...): ONE response rule with openapi_field `default` and
+          that type as the value. When the row gives alternatives ("A, or B"), the
+          value is oneOf of them. Never give it a status code the row does not
+          write (4XX, 5XX, 400 ...): such a code is invented, and duplicates the
+          4xx/5xx responses the HTTP method clause gives (those stay as that
+          clause writes them).
+      `default` holds what the codes leave uncovered: in these specs, the error
+      body. [Verified: the 46 `default` responses of the eight TS 28.532 YAMLs in
+      data/inputs/yamls are all error schemas; TS 28.532 table 12.1.1.1.2-2 gives
+      "attributeListOut | response body | Resource" with no code, and the ProvMnS
+      YAML carries that body in the PUT's 200 and 201, which 12.1.1.3.2.1.3.1
+      HTTP PUT gives; the same table gives "status | response body | error |
+      ErrorResponseDefault" with no code, and the YAML carries it as the PUT's
+      `default`; table 12.1.1.1.4.2-2 gives "ErrorResponseDefault, or
+      ErrorResponsePatch", and the YAML's PATCH `default` is oneOf of the two.]
+    - A status code named only as an EXAMPLE in prose ("an error response with
+      an appropriate error response code such as \"400 Bad Request\"") declares
+      no response: write no rule for it. The error body is the `default` above.
+      [Verified: TS 28.532 12.1.1.1.4.2 says "such as 400 Bad Request" for the
+      PATCH; the ProvMnS YAML has no 400 response.]""",
+
 
 "schema_property": """\
 schema_property
