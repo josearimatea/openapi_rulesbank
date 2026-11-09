@@ -340,6 +340,40 @@ def _is_embedded_openapi_annex(title: str, content: str) -> bool:
     )
 
 
+# The specs whose role is to give the DESIGN RULES of a solution set (TS 32.158
+# "Design rules for REST Solution Sets", TS 32.160 "Management service template",
+# TS 29.501 "Principles and Guidelines for Services Definition"). Known by their
+# title in the References clause, not by number (Problems N.30). "template" alone
+# would also take TS 32.404 ("Performance measurements; Definitions and template").
+_DESIGN_RULES_TITLE = re.compile(
+    r"design rules|principles and guidelines|service template", re.IGNORECASE)
+_REFERENCE_ENTRY = re.compile(
+    r'^\\?\[\w+\\?\]\s+3GPP\s+(?P<spec>T[SR]\s*\d+\.\d+)\s*:?\s*(?P<title>.*)$', re.S)
+
+
+def design_rule_specs(sections: list[dict]) -> list[dict]:
+    """The design-rule specs the document lists in its References clause.
+
+    Each entry: {"spec": "TS 32.158", "title": "..."}. The References clause is the
+    section titled "<n> References" (a section of its own since the qdrant cut, N.29);
+    each paragraph of it is one entry. [] when the document has none.
+    """
+    refs = next((s for s in sections
+                 if re.match(r"^\d*\s*References$", (s.get("title") or "").strip())), None)
+    if not refs:
+        return []
+    found: list[dict] = []
+    for para in re.split(r"\n\s*\n", refs.get("content", "")):
+        m = _REFERENCE_ENTRY.match(" ".join(para.split()))
+        if not m:
+            continue
+        title = m.group("title").replace("\\", "").strip().strip('".').strip()
+        spec = " ".join(m.group("spec").split())
+        if _DESIGN_RULES_TITLE.search(title) and spec not in {f["spec"] for f in found}:
+            found.append({"spec": spec, "title": title})
+    return found
+
+
 def parse_sections(md_text: str) -> tuple[list[dict], list[dict]]:
     """
     Splits a Markdown document into sections and separates relevant from excluded.

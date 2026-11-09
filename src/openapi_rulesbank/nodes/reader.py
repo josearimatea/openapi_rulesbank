@@ -51,7 +51,7 @@ from openapi_rulesbank.config.settings import (
 from openapi_rulesbank.graph.state import RuleBankState
 from openapi_rulesbank.tools.document_tools import load_markdown, load_openapi_reference
 from openapi_rulesbank.tools.rag_tools import target_spec_number
-from openapi_rulesbank.utils.parsers import parse_sections
+from openapi_rulesbank.utils.parsers import design_rule_specs, parse_sections
 
 logger = get_logger(__name__)
 
@@ -144,6 +144,12 @@ def reader_node(state: RuleBankState) -> dict:
     # the pipeline continues without OpenAPI context (guard is inside the function).
     openapi_reference_context = load_openapi_reference()
 
+    # --- Design-rule specs of the solution set (Problems N.30) ---
+    rule_specs = design_rule_specs(parsed_sections)
+    logger.info("Reader: design-rule specs in the References clause: "
+                + (", ".join(f"{r['spec']} ({r['title'][:60]})" for r in rule_specs)
+                   or "none"))
+
     logger.info("Reader Node complete.")
 
     # Return only the fields this node is responsible for writing.
@@ -153,6 +159,7 @@ def reader_node(state: RuleBankState) -> dict:
         "excluded_sections_reader": excluded_sections_reader,
         "helper_context":           helper_context,
         "annex_text":               annex_text,
+        "design_rule_specs":        rule_specs,
         "target_spec_number":       target_spec_number(main_doc),
         "openapi_reference_context": openapi_reference_context,
     }

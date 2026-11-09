@@ -91,6 +91,12 @@ class RuleBankState(TypedDict):
     # Never fed to the Planner or extraction prompts. Empty when there is no annex.
     annex_text: str
 
+    # The design-rule specs the document lists in its References clause
+    # (utils/parsers.design_rule_specs): [{"spec": "TS 32.158", "title": ...}].
+    # Written by the Reader; shown to the Extractor's Phase 1, which may ask to
+    # consult one of them (Problems N.30).
+    design_rule_specs: list[dict]
+
     # Spec number of the document being processed, as the corpus records it
     # ("28532"). Corpus searches leave this spec out (its content comes from its own
     # run-time collection) when settings.EXCLUDE_TARGET_SPEC_FROM_CORPUS is on.

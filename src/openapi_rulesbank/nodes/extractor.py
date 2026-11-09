@@ -78,11 +78,16 @@ from openapi_rulesbank.tools.rag_tools import (
     # does not fit it: what it points at is a procedure or a design rule, not a
     # schema block. It goes to the cited spec with the clause's own words instead.
     search_cited_spec,
+    search_3gpp_corpus,
+    spec_number_of,
     resolve_external_filename,
     umbrella_mns_for as _umbrella_mns,
 )
 
 logger = get_logger(__name__)
+
+# How search_3gpp_corpus joins the chunks it returns.
+_CHUNK_SEP = "\n\n---\n\n"
 
 
 def _build_sections_index(parsed_sections: list[dict]) -> dict[str, dict]:
@@ -142,6 +147,7 @@ def _analyze_section(
     contract_summary: str = "",
     annex_text: str = "",
     target_spec: str = "",
+    rule_specs: list[dict] | None = None,
 ) -> tuple[SectionAnalysis | None, dict]:
     """Triage a section before extraction: build reference memory + extractor guidance.
 
@@ -177,6 +183,8 @@ def _analyze_section(
         imports: SectionImports = p1_chain.invoke({
             "contract_summary": contract_summary,
             "ref_memory":      _format_ref_memory(ref_memory),
+            "design_rule_specs": "\n".join(f"  - {r['spec']}: {r['title']}"
+                                           for r in (rule_specs or [])) or "None.",
             "section_title":   section_title,
             "section_content": section_content,
         })
@@ -186,7 +194,8 @@ def _analyze_section(
         logger.info(
             f"[analyzer {section_id}] phase1 refs: "
             f"{[(r.type_name, r.source_spec) for r in imports.references]} "
-            f"| context: {[(c.source_spec, c.subject[:40]) for c in imports.context_references]}"
+            f"| context: {[(c.source_spec, c.subject[:40]) for c in imports.context_references]} "
+            f"| design rules: {[(q.source_spec, q.subject[:60]) for q in imports.design_rule_queries]}"
         )
 
         # Run the RAG for every reference the section makes. Both kinds are looked
@@ -214,6 +223,33 @@ def _analyze_section(
             if fetched:
                 rag_blocks.append(
                     f"### CONTEXT from {cref.source_spec} — {cref.subject} "
+                    f"(no type defined here):\n{fetched}"
+                )
+        # Design-rule specs (Problems N.30): fetched only when Phase 1 asked, and only
+        # from a spec of the list it was given. Scoped to that spec and to its
+        # normative text (annex: False — the annexes hold informative examples, not
+        # rules); a chunk another query of this section already brought is dropped.
+        listed = {r["spec"] for r in (rule_specs or [])}
+        seen_chunks = {c.strip() for b in rag_blocks for c in b.split(_CHUNK_SEP)}
+        for q in imports.design_rule_queries:
+            number = spec_number_of(q.source_spec)
+            if q.source_spec not in listed or not number:
+                logger.info(f"[analyzer {section_id}] design-rule query ignored: "
+                            f"{q.source_spec!r} is not a listed design-rule spec")
+                continue
+            got = search_3gpp_corpus(q.subject, filters={"spec_number": number, "annex": False},
+                                     exclude_spec=target_spec)
+            chunks = [c for c in got.split(_CHUNK_SEP) if c.strip()] if got else []
+            new = [c for c in chunks if c.strip() not in seen_chunks]
+            seen_chunks.update(c.strip() for c in new)
+            fetched = _CHUNK_SEP.join(new)
+            logger.info(f"[analyzer {section_id}] design rules {q.source_spec} "
+                        f"'{q.subject[:60]}': {len(chunks)} chunk(s), {len(new)} new, "
+                        f"{len(fetched)} chars")
+            if fetched:
+                rag_blocks.append(
+                    f"### CONTEXT from {q.source_spec} — design rules of this solution "
+                    f"set, not cited by the section — {q.subject} "
                     f"(no type defined here):\n{fetched}"
                 )
         rag_results = "\n\n".join(rag_blocks) or "No definitions retrieved."
@@ -907,6 +943,7 @@ def extractor_node(state: RuleBankState) -> dict:
         contract_summary,
         state.get("annex_text", "") or "",
         state.get("target_spec_number", "") or "",
+        state.get("design_rule_specs", []) or [],
     )
     section_analysis = _format_analysis_guidance(analysis)
     # What earlier sections learned about how things relate, plus whatever this

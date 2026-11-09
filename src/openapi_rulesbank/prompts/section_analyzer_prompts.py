@@ -99,6 +99,32 @@ class ContextReference(BaseModel):
     )
 
 
+class DesignRuleQuery(BaseModel):
+    """A consult of one of the solution set's design-rule specs the section does not cite.
+
+    Asked only by a section that defines the representation of a resource / managed
+    object instance (Problems N.30): which of its properties are always present, how
+    its name-contained objects are represented. Only a spec from the list given in
+    the prompt.
+    """
+
+    source_spec: str = Field(
+        description="One of the design-rule specs listed in the prompt, e.g. 'TS 32.158'."
+    )
+    subject: str = Field(
+        description=(
+            "The retrieval query: ONE concept, a few words, in the terms the "
+            "design-rule spec uses for the rule — not this document's type names "
+            "or titles. E.g. 'attribute support qualifier and the required keyword', "
+            "'name-contained objects represented as JSON arrays'."
+        )
+    )
+    why: str = Field(
+        default="",
+        description="One short line on which rule of this section needs it."
+    )
+
+
 class TypeFilenamePresence(BaseModel):
     """Whether THIS section itself writes out an imported type's YAML filename.
 
@@ -151,6 +177,18 @@ class SectionImports(BaseModel):
             "spec."
         )
     )
+    design_rule_queries: list[DesignRuleQuery] = Field(
+        default_factory=list,
+        description=(
+            "Consults of the solution set's design-rule specs (listed in the prompt). "
+            "ONLY when this section defines the representation of a resource / "
+            "managed object instance: one entry per rule the design rules settle "
+            "for it (which properties are always present; how name-contained objects "
+            "are represented). Empty for every other section — other data types, "
+            "enumerations, mapping tables, URI and method clauses — and for a spec "
+            "the section cites (that goes in `context_references`)."
+        )
+    )
     filename_presence: list[TypeFilenamePresence] = Field(
         default_factory=list,
         description=(
@@ -184,8 +222,11 @@ class SectionImports(BaseModel):
 
 _STEP1_SYSTEM = """\
 You triage ONE 3GPP specification section before OpenAPI rule extraction. Your job
-here is narrow: find every reference this section makes to a type defined in
-ANOTHER specification, and set up its investigation.
+here is narrow, and has two parts:
+  1. find every reference this section makes to a type defined in ANOTHER
+     specification, and set up its investigation;
+  2. decide whether this section needs a consult of the solution set's DESIGN-RULE
+     SPECS (`design_rule_queries`, explained at the end) — usually it does not.
 
 A reference to another spec is a TRIGGER to look it up — you do not resolve it
 now, you say how to fetch it and why it is here:
@@ -277,6 +318,7 @@ exactly what the three checks already decide: TS 22.222 answers none of them.
 UNSURE ABOUT A SPEC THE SECTION POINTS AT? USE `context_references`. The lookup
 still happens, and no false origin enters the type memory.
 
+
 Document layouts differ: some declare imports in a table, some in prose, some not
 at all. Look for the link between type and spec, not for a table.
 
@@ -293,6 +335,50 @@ such full reference, set filename_in_section=False and leave filename empty. A
 filename is looked up outside the section text. One entry per type in
 `references`; do not guess a filename and never derive it from the spec number.
 
+`design_rule_queries` — THE SOLUTION SET'S DESIGN-RULE SPECS. They are listed in the
+user message (from the document's References clause). They give rules the clauses of
+this document apply without restating or citing them, so the section text alone
+cannot show them; a consult brings the rule in. Decide by WHAT THE SECTION DEFINES:
+
+  FILL IT when the section defines the REPRESENTATION OF A RESOURCE / MANAGED OBJECT
+  INSTANCE: a type whose attributes are those of the managed object itself — its
+  naming attribute "id", its object class, an "attributes" object holding the
+  object's attributes, its name-contained objects — the body that creates, reads or
+  returns resources. Two of its rules are settled by the design rules, not by its
+  table:
+    - WHICH PROPERTIES ARE ALWAYS PRESENT (its "required" list). For a resource
+      representation the support column (M/O) is a requirement on the producer, not
+      presence in every message.
+    - HOW NAME-CONTAINED OBJECTS ARE REPRESENTED, when the table has a row for them
+      (a row with no attribute name, a map).
+  One entry per question, to the listed spec whose title covers it: the REST design
+  rules for how resources are represented in the messages; the service template for
+  how stage-2 attributes map to JSON schema. When both cover it, ask both, with the
+  same subject.
+
+  HOW TO WRITE THE SUBJECT (it is the retrieval query, matched against the design-
+  rule spec's own headings and text):
+    - ONE concept per entry, a few words;
+    - in the terms the design-rule spec uses for the rule — the name a rule of that
+      kind would have there — not this section's names: no type name of this
+      document, no "this section", no clause title from here;
+    - the style, e.g.: "attribute support qualifier and the required keyword";
+      "attributes always present in a resource representation"; "name-contained
+      objects represented as JSON arrays".
+
+  LEAVE IT EMPTY in every other section. In particular:
+    - a data type that is NOT a resource representation — a patch item, a scope, a
+      change record, a notification payload, a header. Its own table and
+      descriptions decide its properties and its "required" (an M attribute is
+      required unless the text makes it conditional); the design rule on resource
+      representations does not apply to it, and fetching it would mislead;
+    - an enumeration, a simple data type, a mapping table of operations or
+      notifications, a resource URI, an HTTP method clause;
+    - a section that already CITES the design-rule spec ("further details ... are
+      provided in TS 32.158"): that is a `context_references` entry, not this list;
+    - a section whose own text states the rule.
+  Unsure whether the defined type is a resource representation? Leave it empty.
+
 Judge from the section text plus the memory. Do not invent a type or a spec that
 appears in neither. Return empty lists when the section references nothing.
 """
@@ -307,13 +393,18 @@ not one to look up here:
 Reference memory so far (types seen in earlier sections, 'type -> source spec'):
 {ref_memory}
 
+Design-rule specs of this solution set (from the document's References clause; for
+`design_rule_queries`):
+{design_rule_specs}
+
 Section Title: {section_title}
 
 Section content:
 {section_content}
 
-Return the external references this section makes, each with a fetch query, plus
-one explanation of why they are referenced here.
+Return the external references this section makes, each with a fetch query; the
+design-rule consults it needs (empty unless it defines a resource representation);
+and one explanation of why they are referenced here.
 """
 
 section_import_ref_prompt = ChatPromptTemplate.from_messages([
