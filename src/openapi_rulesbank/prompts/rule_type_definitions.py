@@ -302,7 +302,21 @@ callback
       (/notificationSink -> no callbacks in the PerfMnS and HeartbeatNtf YAMLs).]
     - The published YAMLs write the key as '{request.body#/<field>}', without the
       '$' of the reference's examples ('{$request.body#/id}'). [Verified: no
-      '$request' in data/inputs/yamls.]""",
+      '$request' in data/inputs/yamls.]
+    - The <field> of the key is a property of the request body (the reference's
+      body-reference is a JSON Pointer into the body): the field of the
+      subscription request that carries the consumer's address. It is the field
+      the spec names for the address placeholder ("<placeholder>: ... see <field>
+      defined in ..."), or the field the subscription defines as the consumer's
+      address. Never the name of the URI placeholder itself: a placeholder is not
+      a field of any body. [Verified: TS 28.532 12.1.1.3.2.4 defines
+      {notificationTarget} as "see notificationRecipientAddress defined in clause
+      4.3.22.2 in TS 28.622" and the ProvMnS YAML keys its callbacks
+      '{request.body#/notificationRecipientAddress}'; 12.6.1.3.2.4 says
+      "contained in the notification subscription", the subscribe operation
+      defines consumerReference as "Reference (address) of the MnS consumer", and
+      the FileDataReporting and FaultMnS YAMLs key theirs
+      '{request.body#/consumerReference}'.]""",
 }
 
 
