@@ -19,6 +19,8 @@ BASE: run completo ProvMnS de 07/nov, SEM a errata
 ESTADOS USADOS
   [CAUSA ACHADA]  defeito do pipeline com causa conferida no log/código; falta consertar
   [CÓDIGO]        consertado no código, sem medição em run completo
+  [A VERIFICAR]   mudança feita no código/prompt; NÃO está dado como consertado: verificar
+                  na sonda e revisar o resultado com o usuário antes de marcar consertado
   [ERRATA]        resolve-se pela entrada do usuário (--aux), não por código
   [DECIDIR]       depende de decisão do usuário
   [OBSERVAR]      não se repetiu em 07/nov; reabrir se voltar
@@ -28,13 +30,14 @@ ESTADOS USADOS
 1. DEFEITOS DO PIPELINE A CONSERTAR
 =============================================================================
 
-N.24 [CONSERTADO NO CÓDIGO (08/nov), FALTA MEDIR] DUPLICATA QUE NÃO EXISTE.
+N.24 [A VERIFICAR — mudança no código em 08/nov; verificar na sonda e revisar]
+  DUPLICATA QUE NÃO EXISTE.
   184 (198 no corte novo), 204 do callback notifyMOIChanges: o Validator descartou como
   "duplicate of the existing ... notifyMOIChanges.post.responses 204 No Content" — a própria
   regra. Uma tentativa só, e nenhuma cópia na seção, em outra seção ou na busca vetorial (log
   L6578-6585). As outras 4 respostas 204 da mesma seção passaram. É o faltante "204 do
   notifyMOIChanges" do run. O código não conferia se a duplicata alegada existe.
-  CONSERTO (08/nov):
+  MUDANÇA (08/nov):
     - o veredito ganhou o campo duplicate_of (openapi_object, openapi_field, openapi_value):
       o endereço da regra que o Validator diz ser a cópia; o prompt pede o endereço nos dois
       lugares onde manda descartar por duplicata e diz que a regra não é cópia de si mesma;
@@ -52,7 +55,8 @@ N.24 [CONSERTADO NO CÓDIGO (08/nov), FALTA MEDIR] DUPLICATA QUE NÃO EXISTE.
   preenche duplicate_of. A segunda chamada (custo) só acontece em descarte por duplicata
   sem cópia.
 
-N.25 [CAUSA ACHADA, NOVO; engloba §2.2 e §1.2] A LINHA `error` DA TABELA IS VIRA CÓDIGO
+N.25 [A VERIFICAR — mudança no prompt em 08/nov (D.1); verificar na sonda e revisar;
+  engloba §2.2 e §1.2] A LINHA `error` DA TABELA IS VIRAVA CÓDIGO
   INVENTADO. As tabelas IS de saída trazem "status | response body | error |
   ErrorResponseDefault" SEM código de status. O Extractor inventou o código:
     149 PUT 5XX -> ErrorResponseDefault       (duplica o 5XX da 174, com ErrorResponse)
@@ -63,10 +67,25 @@ N.25 [CAUSA ACHADA, NOVO; engloba §2.2 e §1.2] A LINHA `error` DA TABELA IS VI
   `default` (PUT, PATCH com oneOf, DELETE).
   CONFLITO COM A REGRA DO P9: rule_type_definitions diz "corpo sem código não gera regra,
   nunca em default". Ela nasceu do corpo de SUCESSO do PUT ($ref Resource em default).
-  PROPOSTA (semântica do OpenAPI, genérica): corpo de sucesso sem código -> sem regra; corpo
-  de ERRO sem código -> `default`. Precisa da decisão do item D.1.
+  POR QUE A REGRA DO P9 EXISTIA: no run de 02/nov a 148 pôs o Resource (corpo de SUCESSO sem
+  código) em default, e o Reflector aprovou citando a referência OpenAPI ("default: responses
+  other than the ones declared"). A referência não distingue sucesso de erro; quem decide é a
+  estrutura da spec: os códigos de sucesso vêm da cláusula do método (200/201). O RAG da
+  referência não tem como saber isso. A regra ficou larga demais ("nunca default" para
+  qualquer corpo) e, sem lugar para o corpo de erro, o Extractor inventou 4XX/5XX/400.
+  MUDANÇA (08/nov, D.1 aprovada): rule_type_definitions.py, response, convenção 3GPP:
+    - corpo do RESULTADO sem código -> nenhuma regra, nunca default (o que o P9 consertou fica);
+    - corpo de ERRO sem código (linha "status | response body | error | <Tipo>" ou tipo de
+      erro) -> UMA regra default com esse tipo; alternativas "A, or B" -> oneOf; nunca um
+      código que a linha não escreve;
+    - código citado só como exemplo em prosa ("such as 400 Bad Request") não declara resposta
+      (a 153 PATCH 400 veio daí; o oficial não tem 400).
+  Os 4xx/5xx ErrorResponse das cláusulas de método continuam como a spec escreve (seção 5).
+  Esperado na sonda: 149 PUT default ErrorResponseDefault (sem 5XX), 153 PATCH default oneOf
+  (sem 400), 154 DELETE só default (sem 4XX/5XX), e a 148 sem default.
 
-N.26 [CONSERTADO NO CÓDIGO (08/nov), FALTA MEDIR] FORCE-INCLUDE DE REGRA DESCARTADA.
+N.26 [A VERIFICAR — mudança no código em 08/nov; verificar na sonda e revisar]
+  FORCE-INCLUDE DE REGRA DESCARTADA.
   builder.py incluía na última tentativa QUALQUER erro semântico, descarte incluído.
   No run: 154 DELETE 5XX ("Discard — this section provides an error response body but no
   specific 5XX status": o Validator estava certo) e 197 NotifyEvent.allOf (descarte por
@@ -79,7 +98,7 @@ N.26 [CONSERTADO NO CÓDIGO (08/nov), FALTA MEDIR] FORCE-INCLUDE DE REGRA DESCAR
     c) descarte decidido na última tentativa            -> ENTRAVA à força (defeito)
     d) faltante pedida e nunca criada                   -> SUMIA sem registro (defeito):
        na última tentativa as Etapas 1 e 3 não rodavam e o Builder limpava a lista.
-  CONSERTO (08/nov, aprovado pelo usuário, opção B):
+  MUDANÇA (08/nov, aprovada pelo usuário, opção B):
     1. a e b continuam entrando, validation_passed=False, com a instrução do Validator.
     2. c não entra: o Builder pula error_type "discard" e registra no log
        ("Not force-included (discarded by the Validator)").
@@ -97,22 +116,53 @@ N.26 [CONSERTADO NO CÓDIGO (08/nov), FALTA MEDIR] FORCE-INCLUDE DE REGRA DESCAR
   Testes: tests/unit/test_builder_force_include.py (4). A parte do Validator (Etapa 1 na
   última tentativa) não tem teste de unidade (chama o LLM): medir na sonda.
 
-N.9 [CAUSA ACHADA] CHAVE DE CALLBACK. 5/5 saem {request.body#/notificationTarget}; oficial
+N.9 [A VERIFICAR — mudança no prompt em 08/nov; verificar na sonda e revisar] CHAVE DE
+  CALLBACK. 5/5 saem {request.body#/notificationTarget}; oficial
   {request.body#/notificationRecipientAddress}. A informação ESTÁ na spec: 12.1.1.3.2.4.2
   (L5928) diz que notificationTarget é o "notificationRecipientAddress defined in clause
   4.3.22.2 in TS 28.622", contido na assinatura que a requisição carrega. O agente mantém o
   nome da variável da URI em vez do campo que ela nomeia.
-  A FAZER: na definição de callback (rule_type_definitions.py), quando a spec define a
-  variável da URI como um campo, a expressão de runtime usa esse campo.
+  CONFERIDO (08/nov) — é genérico, não desta spec: a chave é uma expressão de runtime, e
+  $request.body#/<ponteiro> aponta para uma PROPRIEDADE do corpo da requisição (referência
+  OpenAPI 3.0.1, Runtime Expressions); a variável da URI não é campo do corpo. Nos dois
+  serviços com callback o campo é o que a spec indica como endereço do consumidor:
+    ProvMnS (L5926): "see notificationRecipientAddress defined in clause 4.3.22.2 in TS
+      28.622" -> oficial {request.body#/notificationRecipientAddress};
+    FileDataReporting (L11250): "contained in the notification subscription"; a subscribe
+      define consumerReference como "Reference (address) of the MnS consumer" (L4733) ->
+      oficial {request.body#/consumerReference} (FaultMnS idem).
+  MUDANÇA (08/nov, rule_type_definitions.py, callback): o ponteiro da chave é o campo
+  do corpo da requisição de inscrição que carrega o endereço do consumidor (o que a spec
+  indica para a variável da URI, ou o que ela define como endereço na inscrição), nunca o
+  nome da variável da URI. Regra pelo papel do campo; os nomes só no [Verified].
 
-N.27 [CAUSA ACHADA, NOVO] LINHA SEM NOME COM TIPO map(...) — Resource.additionalProperties.
+N.27 [A VERIFICAR — mudança no prompt em 08/nov; verificar na sonda e revisar] LINHA SEM NOME
+  COM TIPO map(...) — Resource.additionalProperties.
   Spec: "n/a | map(array(object)) | M" (objetos contidos). A 188 gerou properties.n/a; o
   Validator descartou ("n/a is a placeholder") sem pedir correção (log L7329-7336). Em runs
   anteriores saía; varia. Faltantes do run: Resource.additionalProperties e .items.
-  A FAZER: na definição de schema_property, uma linha sem nome de atributo e com tipo
-  map(T) é o additionalProperties do schema (valor T).
+  CONFERIDO (08/nov): spec (linha n/a, "Name contained objects"); referência OpenAPI ("Model
+  with Map/Dictionary Properties": type object + additionalProperties <tipo do valor>); YAML
+  oficial (Resource.additionalProperties: {type: array, items: {type: object}}); TS 32.158
+  7.7 (o objeto contido é chaveado pelo nome da classe; várias instâncias num array JSON); o
+  openapi_analysis já conta Resource.additionalProperties e o .items como regras (RULES.md).
+  A TS 32.160/32.156 não definem um tipo map(T); a notação só aparece na 28.532.
+  MUDANÇA (08/nov, rule_type_definitions.py, schema_property): uma linha sem nome de atributo
+  (n/a) com tipo map(T) é o additionalProperties do schema, com valor T escrito como o valor de
+  uma propriedade (map(array(object)) -> "array of object"); nunca properties.n/a.
+  INSTRUMENTO (openapi_analysis), mudança de 08/nov SEM COMMIT — A VERIFICAR ANTES DE RODAR AS
+  ANÁLISES: o instrumento contava, para o Resource, duas regras — additionalProperties (valor
+  "array") e "Resource · items" (valor object), endereço que diz que o Resource é um array. Era
+  a exceção de 07/nov no RULES.md de lá, errada para um mapa. Agora o valor de um
+  additionalProperties da raiz é parte dessa regra (extraction.py, _walk_schema). Efeito: só a
+  ProvMnS, 107 -> 106 regras oficiais (17.5.0: 97 -> 96; 17.7.0: 106 -> 105); nos bancos antigos
+  o total e os faltantes caem 1, cobertura e valores iguais; 222 testes de lá passam, com os
+  números travados atualizados. Registrado em openapi_analysis/docs/RASTREIO.md e RULES.md.
+  Revisar o diff de lá e commitar antes de medir; medições antes e depois desse commit não se
+  comparam no total da ProvMnS.
 
-N.8 [CAUSA ACHADA; a decisão "coluna M" fica respondida] REQUIRED COPIADO DA COLUNA M.
+N.8 [A VERIFICAR — mudança no prompt em 08/nov; verificar na sonda e revisar] REQUIRED
+  COPIADO DA COLUNA M.
   Conferido pela regra que o openapi_analysis já usa (ALIGNMENT_PLAN, seção 2): `M` é
   qualificador de suporte (TS 32.156 cl. 6; TS 32.160 6.1.10), não presença no JSON; um
   required a mais é ERRO quando rejeita mensagem que a spec aceita. A própria descrição da
@@ -122,16 +172,99 @@ N.8 [CAUSA ACHADA; a decisão "coluna M" fica respondida] REQUIRED COPIADO DA CO
     MoiChange.value  M, mas "Optional old value of the deleted ..."   -> erro do banco
     Scope.scopeLevel M, mas "shall be absent" com BASE_ONLY/BASE_ALL  -> erro do banco
     Scope.scopeType  M; o oficial não tem required                    -> extra útil
-    Resource.attributes M; na mesma tabela a linha n/a (objetos contidos) também é M e não é
-                     presença obrigatória; o corpo merge-patch é Resource parcial -> provável
-                     erro, A CONFIRMAR na TS 32.158
+    Resource.attributes M; CONFIRMADO na TS 32.158 7.6 (08/nov, corpus): "Only the "id" is
+                     required to be always present" -> erro do banco. A regra está na 32.158,
+                     que a cláusula Type Resource não cita: depende do N.30.
+    linha n/a        M, mas não tem nome para exigir e é um mapa (N.27)  -> erro do banco
   Então o oficial está certo nesses casos, não é spec x YAML.
-  A FAZER: required = atributos M cuja descrição não torna a presença condicional
-  ("present only", "shall be absent", "optional", CM/CO ficam fora). Medir nas duas MnS
-  (o required do PerfMnS é o mesmo caso).
+  MUDANÇA (08/nov, rule_type_definitions.py, schema_property): required = atributos M COM NOME
+  que a spec não torna condicionais — na descrição OU em outro lugar (o value do PatchItem é
+  ausente no remove só no stage 2, L2370; o scopeLevel, só na Enumeration ScopeType, L7341:
+  o Extractor pode não ver esses textos na seção; a sonda mostra). O, CM e CO nunca entram.
+  Quando uma regra de projeto no contexto da seção disser quais são sempre obrigatórios, ela
+  decide a lista; para o Resource isso depende do N.30 (a 32.158 7.6 só chega à seção com
+  ele). Medir nas duas MnS (o required
+  do PerfMnS é o mesmo caso). Não vai para a errata: a regra é geral da TS 32.158, não falta
+  da 28.532 (decisão do usuário, 08/nov).
 
+N.30 [A VERIFICAR — solução C aplicada em 08/nov; 2a checagem da Fase 1 ok; verificar na
+  sonda e revisar] A SPEC DE REGRAS DE PROJETO DO
+  SOLUTION SET SÓ É CONSULTADA QUANDO A CLÁUSULA A CITA.
+  Caso: Resource.attributes (N.8). A TS 32.158 7.6 diz "only the id is required"; está no
+  corpus, mas a cláusula 12.1.1.4.1a.1 não cita a 32.158, e no run de 07/nov a seção 188 não
+  fez nenhuma busca nela (log L7298-7333: só as buscas de regras parecidas do Validator).
+  Critérios que existem: (1) a Fase 1 da análise da seção lista as specs que a cláusula cita
+  (context_references) e o código busca nelas; (2) tipo importado -> busca pela definição;
+  (3) lacuna declarada -> o Reflector busca na spec, no corpus e na referência.
+  Alternativas avaliadas e recusadas: (A) busca automática por código em todo título que
+  define algo — 27 das 43 seções da 12.1.1 dispararia (54 buscas, ~300 mil caracteres a mais
+  na Fase 2) com pergunta fixa; (B) só seções Type — 22 buscas, pergunta ainda fixa;
+  errata — esconde a falha, a regra é geral. Um primeiro código de (A) foi escrito e revertido
+  (08/nov), sem commit.
+  SOLUÇÃO C (aprovada):
+    1. O Reader lê a cláusula "<n> References" da spec-alvo (por código, uma vez por run) e
+       guarda as specs cujo título diz o papel: "Design rules", "service template",
+       "Principles and Guidelines" (na 28.532: [15] TS 32.158 e [33] TS 32.160; "template"
+       sozinho pegaria a TS 32.404, de medições). Registro no log. Só funciona com o corte
+       do N.29: no corte antigo a cláusula 2 caía na capa excluída.
+    2. A Fase 1 da análise da seção (a LLM que já roda em toda seção) recebe essa lista, com o
+       papel de cada spec, e pode pedir uma consulta a ela pelo mesmo canal das specs citadas
+       (context_references: spec + assunto, o assunto escrito por ela a partir da seção),
+       quando uma regra da seção depender de uma regra de projeto que a cláusula não diz
+       (ex.: que propriedades são sempre obrigatórias; como se representam objetos contidos).
+    3. O código só busca o que ela pedir (filtro pelo número da spec). Nenhuma chamada de LLM
+       a mais; nada é buscado sem pedido.
+  VERIFICAR NA SONDA: no log, a Fase 1 da Type Resource pede a 32.158 sobre o que é
+  obrigatório, e o required sai [id]; seções que não precisam não pedem. Se não pedir:
+  voltar à (B).
+  APLICADO (08/nov): parsers.design_rule_specs (Reader, log "design-rule specs in the
+  References clause"); campo de saída novo da Fase 1, design_rule_queries (spec + assunto,
+  vazio na maioria das seções), com a lista no prompt; o Extractor busca com search_cited_spec
+  só se o campo vier preenchido e a spec estiver na lista; log "design rules: ..." na linha
+  phase1. Teste: tests/unit/test_design_rule_specs.py. O probe
+  tests/investigation/provmns/test_spec_references.py já estava sem o contract_summary e não
+  passa a nova variável.
+  1a CHECAGEM (08/nov, só a Fase 1, 3 chamadas): Type Resource, Type PatchItem e Enumeration
+  ScopeType -> design_rule_queries vazio nas três. Causa: o prompt não punha o campo na tarefa
+  nem no pedido final, o critério era abstrato e o texto puxava para o vazio.
+  CRITÉRIO REESCRITO (08/nov), conferido nas specs de regras de projeto: a TS 32.160 6.1.10 diz
+  que o qualificador M não é presença no JSON e que só atributos como o "id" ficam no required
+  — mas isso vale para a REPRESENTAÇÃO DE RECURSO / OBJETO GERENCIADO, não para todo tipo (o
+  oficial tem Resource [id] e PatchItem [op, path]). Então: preencher SÓ quando a seção define
+  a representação de um recurso (id, classe, "attributes", objetos contidos), perguntando o que
+  é sempre presente e como se representam os objetos contidos; deixar vazio em tipo de dado que
+  não é representação de recurso (patch item, scope, change record, payload de notificação,
+  header), enumeração, tabela de mapeamento, URI/método, seção que já cita a spec (vai em
+  context_references) ou que diz a regra. Na dúvida, vazio. A tarefa (início do system) e o
+  pedido final agora citam o campo. A convenção do N.8 (schema_property) passou a dizer que a
+  regra de projeto só vale para representação de recurso, nunca para outros tipos.
+  2a CHECAGEM (08/nov, 4 chamadas da Fase 1): Type Resource -> pede 32.158 "properties ...
+  always present (required)", 32.158 "name-contained objects", 32.160 "mapping ... to JSON
+  Schema"; PatchItem, MoiChange, ScopeType -> vazio (a MoiChange segue citando a 32.158 em
+  context_references, como antes). As buscas da 32.158 trazem "Only the id is required" e o
+  "JSON array" dos objetos contidos; a da 32.160 traz o mapeamento, não a 6.1.10.
+  AJUSTES (08/nov): (1) trecho já incluído por outra busca da seção é descartado; (2) as
+  buscas do campo filtram spec_number + annex: False (antes vinham exemplos do Anexo A da
+  32.158; a busca de spec citada, que já existia, não mudou); (3) instrução de como escrever o
+  subject, só deste campo: um conceito, poucas palavras, nos termos da spec de regras de
+  projeto, sem os nomes desta seção, com exemplos de estilo.
+  3a CHECAGEM (08/nov, fluxo real _analyze_section na Type Resource = 202 no corte novo; Fase 1
+  só nas outras): PatchItem, MoiChange, ScopeType -> vazio. Type Resource pede 4: 32.158
+  "attributes always present in a resource representation" (1o trecho: 7.6 "Only the id is
+  required"), 32.160 "attribute support qualifier and the required keyword" (1o trecho: 6.1.10),
+  32.158 e 32.160 "name-contained objects represented as JSON arrays" (7.7 / 6.1). Nenhum trecho
+  de anexo; na 3a busca 2 de 5 trechos eram repetidos e saíram. A Fase 2 tirou: cross-ref
+  "only the id property is required to be always present" (TS 32.158 7.6) e a guia "id
+  (string, required) ... n/a map(array(object)) row as additionalProperties containing arrays
+  of objects; do not create a property named n/a; do not make objectClass, objectInstance,
+  attributes ... required". FICA A VER: o volume (~39 mil caracteres nas 4 buscas da Type
+  Resource; a da 32.160 sobre objetos contidos trouxe 17 mil) e se o Extractor segue a guia
+  (sonda).
+  A TS 28.623 (definições comuns, [44]) não entra: define tipos, não regras de projeto; já é
+  coberta pela busca de tipo importado e pelo $ref pendente; o que ela não dá está na errata.
 
-N.29 [CONSERTADO NO CÓDIGO AQUI E NO GENERATOR (08/nov), FALTA MEDIR; ANALYSIS JÁ USAVA]
+N.29 [A VERIFICAR — mudança no código aqui e no generator em 08/nov; verificar na sonda e
+  revisar; o analysis já usava o corte do qdrant]
   CORTE DO DOCUMENTO E TÍTULO SEM ESTILO: O PADRÃO É O qdrant_3gpp_rag.
   O qdrant resolveu antes (b886257, 01/nov; RASTREIO de lá, 01/11): spec_sections.py,
   _UNSTYLED_TITLE e _continues_numbering. Medido em 920 arquivos do corpus: a primeira versão
@@ -154,7 +287,7 @@ N.29 [CONSERTADO NO CÓDIGO AQUI E NO GENERATOR (08/nov), FALTA MEDIR; ANALYSIS 
     - o título levava a âncora do pandoc ("HTTP PUT {#http-put .H6}");
     - o índice RAG da spec já usava o corte do qdrant (chunk_spec_sections): um run tinha dois
       cortes diferentes do mesmo documento.
-  CONSERTO (08/nov): parse_sections usa split_sections(text, unstyled_titles=True) do qdrant
+  MUDANÇA (08/nov): parse_sections usa split_sections(text, unstyled_titles=True) do qdrant
   (função pública, o repo já é dependência); a regra própria saiu. O texto antes do primeiro
   título sai como "front_matter". Testes: tests/unit/test_parsers_setext.py e
   test_parsers_plain_headings.py (38 testes da unidade passam).
@@ -180,7 +313,7 @@ N.29 [CONSERTADO NO CÓDIGO AQUI E NO GENERATOR (08/nov), FALTA MEDIR; ANALYSIS 
 
 
 =============================================================================
-2. CONSERTADO NO CÓDIGO OU NA ERRATA, FALTA MEDIR
+2. MUDANÇA NO CÓDIGO OU NA ERRATA (até 07/nov), FALTA MEDIR
 =============================================================================
 
 N.23 [CÓDIGO] faltante cobrada sem ver as regras de outras seções; inclui os 2 path params
@@ -196,7 +329,7 @@ SpecificProblem [ERRATA, ver seção 3] nunca se completa (NotifyEvent.specificP
 
 
 =============================================================================
-3. ENTRADA DO USUÁRIO (errata) — FEITO em 07/nov, falta o limite do Reader
+3. ENTRADA DO USUÁRIO (errata) — FEITO em 07/nov; limite do Reader mudado em 08/nov (N.28, a verificar)
 =============================================================================
 
 Regra do usuário (07/nov): vai para a errata toda informação que falta para produzir o banco,
@@ -218,10 +351,10 @@ ACRESCENTADO a data/inputs/auxiliary/user_errata_28532.md em 07/nov:
       callback notifyMOIChanges com application/yang-data+json, da 12.1.3.2.5 (D.2)
       Resource = oneOf [objeto da 12.1.1.4.1a.1, anyOf dos 19 NRMs] (§3.10)
 
-N.28 [CONSERTADO NO CÓDIGO (08/nov), FALTA VER NO LOG DO RUN] A ERRATA PASSAVA DO LIMITE DO
-  READER. reader.py cortava cada auxiliar em 2.000 caracteres (fixo no código); a errata tem
+N.28 [A VERIFICAR — mudança no código em 08/nov; ver no log da sonda que a errata entra
+  inteira e revisar] A ERRATA PASSAVA DO LIMITE DO READER. reader.py cortava cada auxiliar em 2.000 caracteres (fixo no código); a errata tem
   4.081. Metade dela sumia em silêncio.
-  CONSERTO: AUX_DOC_MAX_CHARS = 16000 (decisão do usuário, D.4). O valor está em:
+  MUDANÇA: AUX_DOC_MAX_CHARS = 16000 (decisão do usuário, D.4). O valor está em:
     - config/settings.py (AUX_DOC_MAX_CHARS, com o comentário do porquê);
     - o log do Reader: "Auxiliary doc '...': N chars, used whole (AUX_DOC_MAX_CHARS=16000)",
       ou WARNING "cut at AUX_DOC_MAX_CHARS=16000 — the rest is NOT used";
@@ -233,17 +366,29 @@ N.28 [CONSERTADO NO CÓDIGO (08/nov), FALTA VER NO LOG DO RUN] A ERRATA PASSAVA 
 4. DECISÕES PENDENTES (cada uma já mapeada no item indicado)
 =============================================================================
 
-D.1 (N.25, P9) A regra do P9 diz: "um corpo de resposta sem código de status não vira regra".
-    Ela acerta para o corpo de SUCESSO (o PUT com Resource em default), mas erra para o corpo
-    de ERRO: o oficial põe o ErrorResponseDefault em default. A errata já diz isso para esta
-    spec. A pergunta é se a regra genérica (rule_type_definitions.py) também muda: corpo de
-    erro sem código -> default; corpo de sucesso sem código -> nada. Sem a mudança, a errata e
-    a definição se contradizem.
-D.2 (§3.19) O yang-data+json do callback está na 12.1.3.2.5, cláusula do solution set
-    YANG/NETCONF, que o Planner pula de propósito. A errata agora o dá. A pergunta é se o
-    Planner também deve ler essa cláusula, ou se fica só a errata.
-D.3 (§3.5) style e explode dos query params (form, true/false) estão no oficial e não no
-    banco. A pergunta é se o banco deve guardar esses atributos.
+D.1 (N.25, P9) FECHADA em 08/nov: corpo de sucesso sem código -> nenhuma regra; corpo de erro
+    sem código -> default (oneOf quando há alternativas); código só de exemplo -> nenhuma regra.
+    A definição genérica e a errata agora dizem o mesmo.
+D.2 (§3.19) FECHADA em 08/nov: fica só na errata. O yang-data+json está na 12.1.3.2.5 (solution
+    set YANG/NETCONF, "and not application/json"); a 12.1.1.2.5 (REST) dá application/json. Juntar
+    os dois no corpo do callback do YAML REST foi escolha do autor do YAML, que a spec não escreve.
+    A errata explica isso (08/nov). O Planner continua sem ler a 12.1.3. Ver RASTREIO, "Errata: as
+    decisões e o motivo de cada entrada".
+D.3 (§3.5) FECHADA em 08/nov: o banco guarda style/explode QUANDO A SPEC ESCREVE. Não é
+    escolha do YAML: a tabela de query params do método (12.1.1.3.2.1.3.2-1 e a do DELETE) escreve
+    "style: form explode: true|false" sob o tipo; a referência OpenAPI define o sentido e os
+    padrões (query: form; explode true com form). O formato da regra nunca os tinha previsto (não
+    foi decisão). MUDANÇA (08/nov, rule_type_definitions.py, query_parameter): openapi_value =
+    "<schema>; style: <s>; explode: <b>" só quando a spec escreve, exatamente como escrito; sem
+    nada, nada (padrões nunca inferidos). Extractor (fase de extração), Reflector e Validator leem
+    a mesma definição.
+    TESTE (08/nov, sonda pelo grafo real com --aux, seções 12.1.1.1.3, 12.1.1.3.2.1.3.2 e
+    12.1.1.3.2.1.3.4; data/outputs/diagnostic/query_style_provmns_20261108.log; 98 chamadas,
+    US$ 0,32): GET scope "...Scope; style: form; explode: true", attributes e fields "array of
+    string; style: form; explode: false", filter e dataNodeSelector sem nada; DELETE scope com
+    form/true (a tabela do DELETE escreve), filter sem nada. Os 7 passaram no Validator. Igual à
+    spec e ao oficial (o DELETE com scope/filter segue sendo spec x YAML, seção 5).
+    FALTA: conferir se o openapi_generator escreve style/explode no parâmetro a partir do valor.
 D.4 (N.28) FECHADA em 08/nov: limite do Reader = 16.000 caracteres (AUX_DOC_MAX_CHARS).
 
 Fechadas em 07/nov pela regra do usuário acima: modificationsIn na errata; os fatos do
@@ -280,9 +425,28 @@ Anexo na errata; N.7 resolvido pela errata, sem ler o Anexo.
 7. ORDEM SUGERIDA
 =============================================================================
 
-  1. Decisões D.1-D.3; N.28 feito (08/nov, 16.000).
-  2. N.29: feito aqui e no generator (08/nov); o analysis já usava o corte do qdrant.
-  3. Consertos genéricos: N.26 e N.24 feitos (08/nov); N.25, N.9, N.27, N.8
-     (definições e prompts).
-  4. Sonda das seções afetadas (148/149, 153, 154, 159, 174, 177, 184, 188, 189, 191, 196,
-     197), depois run completo ProvMnS com --aux e PerfMnS completo.
+  Mudanças de 08/nov, A VERIFICAR na sonda e revisar (nenhuma dada como consertada):
+    N.29 (corte do qdrant), N.28 (limite 16.000), N.26 (force-include), N.24 (duplicata sem
+    cópia), N.25 (corpo de erro em default, D.1).
+  Também A VERIFICAR (prompt, 08/nov): N.9, N.27, N.8.
+  1. N.30 aplicado (08/nov, solução C + sem anexo, sem repetição, pergunta nos termos da
+     spec): A VERIFICAR na sonda, com os outros.
+  2. ANTES DE RODAR AS ANÁLISES: revisar e commitar a mudança do openapi_analysis (valor do
+     additionalProperties da raiz = uma regra; ProvMnS 107 -> 106 regras oficiais). Feita em
+     08/nov sem commit; ver N.27.
+  3. D.2 (só errata) e D.3 (style/explode no valor, testado) fechadas em 08/nov. Falta conferir
+     o generator com o style/explode.
+  4. Sonda das seções afetadas, com --aux. Os números do corte novo somam 14 na faixa da
+     12.1.1 (148->162, 149->163, 153->167, 154->168, 159->173, 174->188, 177->191, 184->198,
+     188->202, 189->203, 191->205, 196->210, 197->211): conferir pelo título ao montar.
+     Revisar o resultado com o usuário, item a item.
+  PENDÊNCIAS NOS OUTROS REPOS (registradas lá em 08/nov):
+    openapi_analysis — docs/RULES.md §5 e RASTREIO "Pendências vindas do rulesbank": verificar e
+      commitar o additionalProperties antes de medir; comparar style/explode?; mostrar
+      metadata.unresolved_missing?; remover o corte próprio de judge/spec_index.py?
+    openapi_generator — docs/PROBLEMS.md P11-P16 e RASTREIO "08/nov/2026": style/explode,
+      additionalProperties do Resource, required, default de erro, chave do callback,
+      metadata.unresolved_missing; e o corte do qdrant (b2afeb7) ainda não rodado lá.
+    (docs/problems/PROBLEMS_openapi_generator.md aqui é cópia de 02/nov, não atualizada.)
+  5. Depois: run completo ProvMnS com --aux e PerfMnS completo; medir N.23, N.10, N.21, N.7,
+     SpecificProblem (seção 2).

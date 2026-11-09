@@ -766,14 +766,56 @@ mais do usuário**, que registra que vieram de fora da spec. Por isso não conta
 | `anyOf` dos NRMs em `Resource` (§3.10) | "contained in the NRM definitions", sem nomes | 2 faltantes | **na errata** (07/nov), que é o helper_context |
 | 200 (`Resource`) e 204 do PATCH | saída e status sem código; delega à TS 32.158 cl. 6.4.2/6.4.3 | 2 faltantes | **na errata** (07/nov) |
 
-O `yang-data+json` do callback notifyMOIChanges **não** está nesta lista: a spec o dá na 12.1.3.2.5, e quem
-o deixa de fora é o Planner. Mesmo assim foi para a errata, para chegar ao banco sem mudar o escopo.
+O `yang-data+json` do callback notifyMOIChanges: a spec o dá na 12.1.3.2.5, mas no solution set YANG/NETCONF
+("and not application/json"). Pôr os DOIS media types no corpo do callback do YAML REST foi escolha do autor do
+YAML, coerente com as duas cláusulas e não escrita em lugar nenhum (corrigido em 08/nov; antes estava como "não é
+lacuna da fonte"). Ver "Errata: as decisões e o motivo de cada entrada", abaixo.
 
 **Decisão do usuário (07/nov): vai para a errata toda informação que falta para produzir o banco**, seja erro
 de redação, seja fato que só o YAML oficial define. Assim a errata também mapeia o que a spec não dá. Todos
 os itens acima foram acrescentados a `data/inputs/auxiliary/user_errata_28532.md`, que passou de 1.452 para
-4.081 caracteres. O Reader corta cada arquivo auxiliar em 2.000 (`reader.py:85`, fixo no código), então o
-próximo run depende de mudar esse limite (N.28).
+4.081 caracteres. O Reader cortava cada arquivo auxiliar em 2.000 (fixo no código); desde 08/nov o limite é
+`AUX_DOC_MAX_CHARS = 16000` em `settings.py` (N.28).
+
+### Errata: as decisões e o motivo de cada entrada (consolidado em 08/nov/2026)
+
+A errata (`data/inputs/auxiliary/user_errata_28532.md`, entrada `--aux`) é o canal para o que o pipeline **não
+tem como deduzir** lendo a spec. Ela não conserta o pipeline: se a informação está na spec ou numa spec que a
+cobre, o certo é o pipeline ler, e a falta é defeito dele. Critério de cada entrada, com o motivo:
+
+**1. Erro de redação da spec** — a spec escreve um nome ou media type errado, e a forma certa é a que a própria
+spec usa na maioria das vezes, a do anexo e a do YAML. O pipeline não deve adivinhar qual grafia vale (política
+de 13/set, substituída em 07/nov pela errata). Entradas: os nomes da tabela "Grafia de nomes" acima
+(`NotifyMoi*`, `NotifyEvent`, `noitifyMOIChanges`, `Error-Response`, `mOIChanges`,
+`notifyAttributeValueChanges`, `notifyMOIAttributeValueChange`) e os media types `vnd.3gpp.*-patch+json` do
+PATCH.
+
+**2. Contradição dentro da spec** — duas cláusulas dizem coisas diferentes, e só o YAML mostra qual vale.
+Entrada: `modificationsIn` (query na 12.1.1.1.8-1, corpo do PATCH na 12.1.1.1.4.2 e na cláusula SS).
+
+**3. Escolha do autor do YAML** — o YAML faz algo coerente com a spec, mas que nenhum texto da spec diz; é
+decisão editorial de quem escreveu o YAML (ou fato que só o Anexo A, que é o próprio YAML, registra). Ler o
+Anexo seria copiar a resposta. Entradas:
+- `ErrorResponseDefault/Patch/Get` em `TS28623_ComDefs.yaml` e `SpecificProblem` em `TS28532_FaultMnS.yaml`
+  (o arquivo de cada tipo; a spec dá o nome, nunca o `.yaml`);
+- o `default` de erro de cada método (PUT/DELETE `ErrorResponseDefault`, PATCH oneOf, GET `ErrorResponseGet`);
+- os três media types do GET 200 (json, `object-tree-hierarchical+json`, `object-tree-flat+json`);
+- o 200 (`Resource`) e o 204 do PATCH (a spec delega à TS 32.158 6.4.2/6.4.3);
+- o `yang-data+json` no corpo do callback notifyMOIChanges, junto com `application/json`: a 12.1.1.2.5 (REST)
+  dá `application/json`, a 12.1.3.2.5 (YANG/NETCONF) reusa o mapeamento com `yang-data+json` "and not
+  application/json" — cada uma fala do produtor do seu solution set; o YAML junta os dois porque o endpoint do
+  consumidor recebe de produtores de qualquer um, mas a spec não diz para juntar;
+- o `anyOf` dos 19 NRMs em `Resource` (a spec diz "contained in the NRM definitions", sem nomes; a lista cresce
+  por decisão editorial a cada release).
+
+**O que NÃO vai para a errata** (decisões do usuário, 08/nov):
+- regra geral de outra spec que se aplica a todas as MnS — ex.: "only the id is required" (TS 32.158 7.6): o
+  pipeline deve consultar a spec de regras de projeto (N.30), não a errata;
+- informação que a própria spec escreve e o pipeline não guarda — ex.: `style`/`explode` dos query params, que a
+  tabela do GET escreve (D.3): é o formato da regra que deve guardar;
+- defeito de leitura do pipeline (título sem estilo, corte do documento, chave do callback): conserto no código ou
+  nas definições.
+
 
 ### Títulos sem estilo: o padrão é o qdrant_3gpp_rag
 
@@ -792,15 +834,16 @@ dentro da 3.2), os níveis 3+ deixavam um `#` solto no fim da seção anterior e
 pandoc. O índice RAG da spec já usava o corte do qdrant, então um run tinha dois cortes do mesmo documento.
 Agora `parse_sections` chama `split_sections(text, unstyled_titles=True)` do `qdrant_3gpp_rag` e a regra
 própria saiu. Comparado antes e depois na i20 e na k00: nenhuma seção sumiu, entraram as 22 de nível 1, o resto
-difere só no `#` e na âncora. Os `section_id` mudam (+14 na 12.1.1; a 184 vira 198). Consertado no código,
-ainda não medido em run. No generator, `parse_sections` passou a chamar o mesmo `split_sections` (na i20 ganha
+difere só no `#` e na âncora. Os `section_id` mudam (+14 na 12.1.1; a 184 vira 198). Mudança feita, a verificar na sonda e
+revisar (não está dada como consertada). No generator, `parse_sections` passou a chamar o mesmo `split_sections` (na i20 ganha
 os 7 títulos sem estilo, que lá nunca tinham sido lidos). No analysis o índice que roda já usava o corte do qdrant
 (`chunk_spec_sections`); o corte próprio de `judge/spec_index.py` só é chamado pelos testes.
 
 **08/nov — o limite dos arquivos auxiliares (N.28).** O Reader cortava cada `--aux` em 2.000 caracteres, fixo no
 código, e a errata tem 4.081: metade sumia sem aviso. Agora o limite é `AUX_DOC_MAX_CHARS = 16000`
 (`config/settings.py`, decisão do usuário), o Reader registra no log o tamanho de cada arquivo e o limite, e avisa
-quando corta. O teste `tests/unit/test_aux_doc_limit.py` falha se a errata passar do limite.
+quando corta. O teste `tests/unit/test_aux_doc_limit.py` falha se a errata passar do limite. A verificar no log
+da sonda e revisar.
 
 **08/nov — o que entra à força na última tentativa (N.26).** Conferido no código: ao fim das 3 tentativas, a
 correção não feita entrava à força (certo), o descarte decidido na última tentativa também entrava (errado: foi
@@ -809,14 +852,77 @@ sem registro (as Etapas 1 e 3 não rodavam na última tentativa e o Builder limp
 incluir o que o Validator pediu e o Extractor não conseguiu consertar; descarte de verdade fica fora. Agora o
 Builder não inclui descarte, usa a chave completa (`pending_key`, que separa os media types), e o banco ganha
 `metadata.unresolved_missing`: na última tentativa a Etapa 1 roda só para confirmar o que ainda falta da lista
-pedida antes (opção B, preferida à de guardar a lista sem conferência, que teria falsos positivos). Consertado no
-código, não medido.
+pedida antes (opção B, preferida à de guardar a lista sem conferência, que teria falsos positivos). Mudança feita, a
+verificar na sonda e revisar.
 
 **08/nov — descarte por duplicata só com cópia (N.24).** No run de 07/nov o 204 do callback notifyMOIChanges foi
 descartado como duplicata de si mesmo, e nenhum código conferia a cópia alegada. O veredito agora traz
 `duplicate_of` (o endereço da cópia), o código procura uma regra nesse endereço (a própria não conta), e sem cópia a
-regra é julgada de novo com essa informação; se o Validator insistir sem cópia, a regra fica. Consertado no código,
-não medido.
+regra é julgada de novo com essa informação; se o Validator insistir sem cópia, a regra fica. Mudança feita, a verificar
+na sonda e revisar.
+
+**08/nov — corpo sem código: sucesso não, erro em `default` (D.1, N.25).** A regra do P9 ("corpo sem código nunca em
+`default`") nasceu do `Resource` que a 148 pôs em `default` no run de 02/nov, aprovado pelo Reflector com a frase da
+referência OpenAPI ("default: responses other than the ones declared"). A referência não separa sucesso de erro; a
+spec separa: os códigos de sucesso estão na cláusula do método. Mas a regra ficou larga demais e tirou do corpo de
+erro o único lugar certo: o Extractor inventou 4XX/5XX/400 (N.25). Conferido nas três fontes: referência (default =
+o que os códigos não cobrem), spec (tabela IS com "error | ErrorResponseDefault" sem código; cláusula do método com
+200/201 e "ErrorResponse | 4xx/5xx") e YAML oficial (`default: ErrorResponseDefault`; PATCH oneOf; sem 400). Decisão
+do usuário: corpo de sucesso sem código não vira regra; corpo de erro sem código vira `default`; código citado só
+como exemplo ("such as 400") não vira regra. Mudança no prompt, a verificar na sonda e revisar.
+
+**08/nov — as specs de regras de projeto (N.30) e a conferência de N.9, N.27, N.8.** Conferido nas fontes: o ponteiro
+da chave do callback aponta para uma propriedade do corpo (referência OpenAPI), o campo que carrega o endereço do
+consumidor (ProvMnS `notificationRecipientAddress`, FileDataReporting `consumerReference`); a linha `n/a |
+map(array(object))` é o `additionalProperties` do Resource (referência, YAML oficial e TS 32.158 7.7); e a TS 32.158
+7.6 diz "only the id is required", o que fecha o `Resource.attributes` do N.8. Essa regra está no corpus, mas a
+cláusula Type Resource não cita a 32.158 e o pipeline só busca em spec citada (N.30). O usuário recusou pô-la na
+errata (é regra geral da 32.158, não falta da 28.532). Para o N.30 foram avaliadas três formas: busca automática
+por código em todo título que define algo (54 buscas na ProvMnS, pergunta fixa — um primeiro código foi escrito sem
+aprovação e revertido), só nas seções Type, e a escolhida (C): o Reader lê a cláusula 2 References e acha as specs
+de regras de projeto pelo título (32.158 e 32.160 na 28.532); a Fase 1 da análise da seção recebe essa lista e
+decide se consulta e com que pergunta, pelo mesmo canal das specs citadas. Nada aplicado ainda.
+
+**08/nov — N.9, N.27 e N.8 nas definições.** `callback`: o ponteiro da chave é o campo do corpo da inscrição que
+carrega o endereço do consumidor, nunca o nome do placeholder da URI. `schema_property`: linha sem nome com tipo
+`map(T)` é o `additionalProperties` (valor T como o de uma propriedade); `required` só lista os atributos M com nome
+que a spec não torna condicionais (na descrição ou em outro lugar), e uma regra de projeto no contexto que diga o que
+é sempre obrigatório decide a lista. O N.30 (a Fase 1 consultar as specs de regras de projeto) fica para depois, à
+parte, porque muda o prompt da Fase 1. Ponto aberto: o openapi_analysis conta o `additionalProperties` da raiz do
+Resource como duas regras (ele e o `items`), o banco escreve uma. Mudança no prompt, a verificar na sonda e revisar.
+
+**08/nov — o instrumento conta o mapa do Resource como uma regra (openapi_analysis, sem commit).** O problema estava
+no instrumento: a exceção de 07/nov fazia o `items` do valor do `additionalProperties` do Resource virar a regra
+`Resource · items`, que diz que o Resource é um array. Agora o valor de um `additionalProperties` da raiz é parte
+dessa regra, como o de uma propriedade. Só a ProvMnS muda (107 -> 106 regras oficiais); 222 testes de lá passam.
+A verificar e commitar lá antes de rodar as análises; medições de antes e de depois não se comparam no total.
+
+**08/nov — N.30 aplicado como campo da Fase 1; a primeira checagem não pediu.** O Reader lê a cláusula 2 References e
+passa as specs de regras de projeto (32.158, 32.160) à Fase 1, que ganhou o campo opcional `design_rule_queries`; o
+Extractor só busca se o campo vier preenchido. Checagem só da Fase 1 em Type Resource, Type PatchItem e Enumeration
+ScopeType: o campo veio vazio nas três. Pendente: reforçar o critério no prompt ou voltar à busca só nas seções Type.
+
+**08/nov — o critério do N.30 reescrito.** O prompt não punha o campo na tarefa nem no pedido final, o critério era
+abstrato e puxava para o vazio. Conferido nas specs de regras de projeto: a TS 32.160 6.1.10 diz que o qualificador M
+não é presença no JSON e que só o "id" fica no required — para a representação de recurso/objeto gerenciado, não para
+todo tipo (o PatchItem oficial tem required [op, path]). O critério ficou: preencher só quando a seção define a
+representação de um recurso; deixar vazio nos demais casos, listados. A convenção do N.8 diz o mesmo. Segunda
+checagem: a Type Resource pede a 32.158 (required e objetos contidos) e a 32.160; PatchItem, MoiChange e ScopeType
+não pedem; a busca traz o "Only the id is required". A verificar na sonda e revisar.
+
+**08/nov — busca do N.30 sem anexo, sem repetição, com pergunta nos termos da spec.** As buscas do campo novo passaram
+a filtrar `annex: False` e a descartar trecho já trazido na seção; a instrução do `subject` pede um conceito, nos
+termos da spec de regras de projeto. Na Type Resource, pelo fluxo real: a 32.160 agora traz a 6.1.10 em 1º lugar,
+nenhum exemplo de anexo vem, e a Fase 2 escreveu "id (string, required)", o mapa como `additionalProperties` e "não
+tornar objectClass, objectInstance, attributes required". PatchItem, MoiChange e ScopeType não pedem. Fica a ver o
+volume de texto (~39 mil caracteres na Type Resource) e se o Extractor segue a guia (sonda).
+
+**08/nov — D.2 e D.3 fechadas.** D.2: o `yang-data+json` do callback fica só na errata, agora com a explicação (cada
+cláusula fala do produtor do seu solution set; juntar os dois foi escolha do autor do YAML). D.3: `style`/`explode`
+estão na spec (tabela de query params do método), não são escolha do YAML; o formato da regra nunca os previa. A
+definição `query_parameter` passou a pô-los no valor, depois do schema, só quando a spec escreve. Sonda pelo grafo
+real (GET e DELETE, `data/outputs/diagnostic/query_style_provmns_20261108.log`): os 7 parâmetros saíram como a spec e
+o oficial, e passaram no Validator. Falta conferir o generator.
 
 **Conferido no YAML oficial (07/nov):** todos são erros da spec. O ProvMnS v18.2.0 só usa a
 forma correta, e nenhuma das erradas aparece nele: `NotifyMoiAttributeValueChanges`,
