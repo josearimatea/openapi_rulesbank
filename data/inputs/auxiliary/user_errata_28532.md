@@ -64,8 +64,12 @@ PATCH responses (from TS 32.158 clauses 6.4.2 and 6.4.3, which the spec refers t
 - 200: application/json, $ref Resource.
 - 204: no body.
 
-The callback notifyMOIChanges request body also has application/yang-data+json, $ref
-NotifyMoiChanges (clause 12.1.3.2.5).
+The callback notifyMOIChanges request body has two media types, both with $ref
+NotifyMoiChanges: application/json (RESTful solution set, clause 12.1.1.2.5) and
+application/yang-data+json (YANG/NETCONF solution set, clause 12.1.3.2.5, which reuses the
+RESTful mapping with this media type). The consumer's notification endpoint receives
+notifications from producers of either solution set, so the request body accepts both. The
+"and not application/json" of clause 12.1.3.2.5 applies to a NETCONF/YANG producer only.
 
 Resource is oneOf [the object of clause 12.1.1.4.1a.1, anyOf of the NRM resource types].
 The anyOf lists these $refs, all of them under #/components/schemas/:
