@@ -1,0 +1,318 @@
+=============================================================================
+04 — PROBLEMS ProvMnS / PerfMnS (VERSÃO VIVA)  |  criado em 09/nov/2026  |  última atualização em 09/nov/2026
+=============================================================================
+
+Só o que está EM ABERTO ou A DECIDIR depois do run completo de 09/nov. O que foi conferido
+como OK nesse run (N.24, N.25, N.26, N.9, N.27, N.30, N.29, N.28, D.3, N.23, N.10, N.21), o
+histórico e a evidência de cada item ficam em 03_Problems_ProvMnS.txt (congelado em 09/nov),
+e antes dele nos legados 01 e 02. Mesma numeração (N.x, D.x). Só este documento recebe
+atualização; uma versão nova seria a 05.
+
+BASE: run completo ProvMnS de 09/nov, COM a errata (commit 2c6a675)
+  banco     rules_bank_28532-i20_full_20261109_102214.json (121 regras, 31 seções com regra)
+  material  docs/run_provmns_20261109/ (run_completo.log em DEBUG, banco.json, diagnostico.json)
+  custo     US$ 1,94, 574 chamadas, ~62 min
+  referência YAML Rel-18: data/inputs/yamls/rel18_TS28532_ProvMnS.yaml (18.2.0), o da i20.
+            O TS28532_ProvMnS.yaml sem prefixo é o 17.5.0: não usar para a i20.
+  instrumento openapi_analysis f128a04 + 698cbf8 (additionalProperties da raiz = uma regra;
+            ProvMnS 106 regras oficiais; 214 testes passam). Medição do banco de 09/nov: feita
+            (relatório 2026-11-09_20-17-07); resultado e revisão do juiz na seção 4, passo 0.
+
+ESTADOS USADOS
+  [CAUSA ACHADA]  defeito com causa conferida no log/código; falta decidir e fazer o conserto
+  [ABERTO]        defeito visto no run; causa não conferida por inteiro
+  [DECIDIR]       depende de decisão do usuário (spec x YAML, escolha do autor do YAML)
+  [SEM PROVA]     mudança feita que o run não exercitou; medir quando acontecer
+  [A VERIFICAR]   mudança feita no código/prompt, ainda não conferida em run
+  [DECIDIDO]      critério decidido pelo usuário; falta aplicar no código
+
+
+=============================================================================
+1. DEFEITOS ABERTOS
+=============================================================================
+
+N.7 [CAUSA ACHADA] $ref DOS TIPOS DE ERRO NUNCA SE COMPLETAM, MESMO COM A ERRATA.
+  Run 09/nov: 7 regras com $ref local "#/components/schemas/ErrorResponse..." em
+  rules_never_completed ("no section stated whether ... is local or imported"):
+    163 PUT default ErrorResponseDefault       164 GET default ErrorResponseGet
+    167 PATCH default oneOf [Default, Patch]   168 DELETE default ErrorResponseDefault
+    189 GET 4XX e 5XX ErrorResponseGet (estas duas são também o N.32)
+  Rel-18: TS28623_ComDefs.yaml#/components/schemas/ErrorResponse{Default,Get,Patch}.
+  A errata diz o arquivo e chega ao prompt: o Validator a cita (log L560, L1039).
+  CAUSA: utils/pending_refs.py só completa um $ref pendente quando uma SEÇÃO estabelece o tipo
+  na memória de tipos (other_spec_ref_memory). Nenhuma seção da 28.532 estabelece esses tipos,
+  e a errata não entra nessa memória.
+  A DECIDIR: como a origem de tipo dada pela errata entra na memória de tipos (ou no
+  completamento). Nada mudado no código.
+
+SpecificProblem [CAUSA ACHADA] mesma causa do N.7. 211 NotifyEvent.specificProblem =
+  "#/components/schemas/SpecificProblem"; Rel-18 TS28532_FaultMnS.yaml. A errata diz o arquivo.
+
+N.32 [CAUSA ACHADA] GET 4XX/5XX COM O TIPO ERRADO.
+  A tabela SS da 12.1.1.3.2.1.3.2 (seção 189, spec L5786) diz ErrorResponse 4xx/5xx; o banco pôs
+  $ref ErrorResponseGet. Na PUT (188) e na PATCH (190) ficou ErrorResponse
+  (TS28623_ComDefs.yaml), como a spec.
+  CAUSA (Reflector, log L3925-3948): "Although the table generically names the error type as
+  ErrorResponse, the supplied authoritative auxiliary context states that GET error responses
+  use ErrorResponseGet". A linha da errata "Error responses: an error body with no status code
+  goes under default: ... GET: ErrorResponseGet" foi aplicada ao 4xx/5xx da tabela SS, que TEM
+  código.
+  Decisão vigente: os 4xx/5xx das tabelas SS ficam como a spec escreve (ver D.10).
+
+N.33 [CAUSA ACHADA] DELETE 4XX/5XX DESCARTADOS.
+  A tabela SS da 12.1.1.3.2.1.3.4 (191, spec L5902) diz ErrorResponse 4xx/5xx M. Na 191:
+    4XX descartado "Duplicate of rule already validated in section 168";
+    5XX mandado corrigir para ErrorResponseDefault e, na 2a tentativa, descartado
+    ("correcting the response field to default would duplicate the existing DELETE
+    ErrorResponseDefault").
+  CAUSA (Reflector, log ~L4600-4680): "the provided auxiliary context specifies that DELETE
+  error bodies with no individual status code are represented under default, not under 5XX".
+  Mesma causa do N.32.
+  A DECIDIR (N.32 e N.33 juntos): a linha da errata deixar explícito que vale só para o corpo
+  de erro SEM código (a linha "status | response body | error" das tabelas IS), e não para as
+  linhas 4xx/5xx das tabelas SS; ou outra forma.
+
+N.8 [CAUSA ACHADA] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
+  Certos no run 09/nov (iguais ao Rel-18): Resource, MoiChange, CorrelatedNotification,
+  NotifyMoiAttributeValueChanges, NotifyMoiChanges, NotifyEvent.
+  Errados:
+    PatchItem required [op, path, value] — Rel-18 [op, path]. O value é ausente no remove
+              (RFC 6902; a spec diz no stage 2, L2370), fora da seção do tipo (210).
+    Scope     required [scopeType, scopeLevel] — Rel-18 sem required. O scopeLevel é ausente
+              com BASE_ONLY/BASE_ALL (Enumeration ScopeType, L7341), fora da seção do tipo (203).
+              O scopeType M sem condição: no Rel-18 também fora ("extra útil" no 03).
+  CAUSA: a regra do prompt (required = M com nome que a spec não torna condicional) está certa,
+  mas a condição está em outra seção, que o Extractor da seção do tipo não vê.
+  A DECIDIR: como a condição escrita em outra seção chega à seção do tipo.
+
+N.34 [CAUSA ACHADA] NotifyMoiAttributeValueChanges.additionalText = $ref AdditionalText.
+  Seção 208. A tabela do tipo (12.1.1.4.1a.7) diz string; o Rel-18 e as notificações 206 e 207
+  têm string. O $ref nunca se completou (rules_never_completed).
+  CAUSA: AdditionalText é o tipo escrito nas tabelas de mapeamento das notificações (12.1.1.2.x,
+  L5416-5484). A Fase 1 das seções 174-176 o pôs na memória de tipos; a Fase 2 da 208 recebeu a
+  memória com "AdditionalText" (log L7436) e decidiu "pending reference to
+  #/components/schemas/AdditionalText" contra a própria tabela da seção. O Reflector e o
+  Validator aceitaram.
+  Correto: string (a tabela do tipo).
+  PARA A ERRATA (contradição da spec): as tabelas de mapeamento (L5416, L5450, L5484) escrevem
+  AdditionalText; a tabela do tipo (12.1.1.4.1a.7) escreve string. AdditionalText não existe na
+  28.532, na 28.622 nem na 28.623. Rel-18: string.
+
+N.36 [ABERTO] MoiChange.value E MoiChange.oldValue = object.
+  Seção 205. A tabela 12.1.1.4.1a.4 diz "any type" para os dois; Rel-18: value: {} e
+  oldValue: {}. "object" rejeita escalares e arrays. Achado na medição de 09/nov (juiz: errado,
+  confirmado na revisão). O PatchItem.value (210), também "any type", saiu {} — certo.
+  Não conferido: por que a 205 escreveu object.
+
+N.37 [ABERTO — desenho proposto] default E 4XX + 5XX NA MESMA OPERAÇÃO (critério: D.10).
+  O PROBLEMA. A spec escreve o erro de cada método em DOIS lugares, com tipos diferentes:
+    - tabela de mapeamento IS->SS: "erro -> <tipo>", SEM código          -> vira default
+    - tabela do método (SS):       "ErrorResponse 4xx/5xx", COM código   -> vira 4XX e 5XX
+  Cada seção gera a sua regra e está certa sozinha; juntas, a operação fica com as duas formas.
+  No PUT são 3 regras de 2 seções:
+
+    regra  seção  de onde vem na spec                         endereço              valor
+    1      163    tabela de mapeamento ("erro", sem código)    put.responses.default ErrorResponseDefault
+    2      188    tabela do método ("ErrorResponse 4xx/5xx")   put.responses.4XX     ErrorResponse
+    3      188    idem                                         put.responses.5XX     ErrorResponse
+
+  Pela OpenAPI, um erro 404 casa com o mais específico (4XX); default só vale para código não
+  declarado. Com 4XX e 5XX declarados, nenhum erro chega ao default: uma das formas sobra.
+  Um oneOf [A, B] num default é UMA regra só (o valor carrega os dois tipos).
+
+  OFICIAL x BANCO (run 09/nov), por operação:
+
+    operação   oficial Rel-18                      banco 09/nov                              situação
+    PUT        default ErrorResponseDefault        163 default ErrorResponseDefault          as duas formas
+                                                   188 4XX, 5XX ErrorResponse
+    PATCH      default oneOf [Default, Patch]      167 default oneOf [Default, Patch]        as duas formas
+                                                   190 4XX, 5XX ErrorResponse
+    GET        default ErrorResponseGet            164 default ErrorResponseGet              as duas formas;
+                                                   189 4XX, 5XX ErrorResponseGet             ranges com tipo
+                                                                                             errado (N.32)
+    DELETE     default ErrorResponseDefault        168 default ErrorResponseDefault          só default; ranges
+                                                                                             descartados (N.33)
+    5 callbacks default ErrorResponse              198 4XX, 5XX ErrorResponse                só ranges: melhoria
+
+  O oficial põe UMA resposta de erro por operação, sempre em default. ErrorResponse (callbacks)
+  e ErrorResponseDefault/Get/Patch (operações) aparecem no mesmo arquivo, mas em operações
+  diferentes — isso não é conflito. O conflito do banco é ter as duas formas NA MESMA operação.
+
+  POR QUE PASSOU: o N.24 procura cópia só no mesmo endereço; default e 4XX/5XX são endereços
+  diferentes. No DELETE (N.33) o Validator já fez uma versão disto, com o critério errado: viu o
+  default da 168 e descartou os ranges da 191 como "duplicata".
+
+  CORRETO: o critério da D.10, aplicado pelo Validator (abaixo).
+
+  DESENHO PROPOSTO (10/nov; nada mudado no código):
+    O Validator decide quando a SEGUNDA forma aparece (seja default depois dos ranges, seja o
+    contrário — quem chega depois dispara):
+    1. Busca: o find_duplicate (N.24) passa a procurar também "resposta de erro já validada na
+       mesma operação" (default quando chega range; ranges quando chega default). Estrutural,
+       sem nome de tipo.
+    2. Contexto: o Validator recebe a regra antiga E o texto da seção dela (parsed_sections fica
+       no estado o run todo; a regra tem section_id).
+    3. Pergunta (genérica; a LLM decide pela spec e pelo RAG, ver D.10): o tipo do default traz
+       algo que a spec restringe a esta operação ou a uma condição dela, que os ranges não
+       carregam? Sem evidência: não descarta nada e registra no diagnóstico.
+    4. Descartar a regra nova: já existe.
+    5. Descartar a regra antiga: NOVO. validated_rules só acumula (operator.add); precisa de uma
+       lista de retiradas no estado, que o Builder filtra ao escrever o banco (ele já filtra a
+       cada escrita com _dedupe_rules).
+  Alternativa avaliada: passada global no fim (Builder da última seção, depois de completar os
+  $ref e antes de apagar as coleções). Vê os $ref já completados, mas exige nó novo ou LLM no
+  Builder. Preferida a do Validator: reaproveita o find_duplicate e o contexto que ele já tem.
+  No openapi_generator NÃO: o generator escreve o que a regra diz (PROBLEMS.md R3 e "Não são
+  defeitos"); a tabela da D.10 de lá está desatualizada e muda quando esta fechar.
+
+N.35 [ABERTO] PATH PARAMS REPETIDOS NA OPERAÇÃO.
+  A 168 (deleteMOI) criou parameters[in=path] className e id em paths./{className}={id}.delete,
+  na 1a tentativa, sem cobrança. A 162 já os tem em paths./{className}={id}.
+  Referência OpenAPI 3.0.1 (Path Item Object): os parameters do path valem para todas as
+  operações dele; a operação só os repete para sobrescrever. Rel-18: só no nível do path.
+  Correto: só no nível do path. 2 extras.
+  Por que passou: o N.24 procura a cópia só no endereço citado, e aqui o objeto é outro.
+  Não conferido: por que o Extractor da 168 os criou (na 167, PATCH, não criou).
+
+N.31 [ABERTO] RESOURCE SEM O oneOf/anyOf DA ERRATA (§3.10).
+  A errata: Resource = oneOf [objeto da 12.1.1.4.1a.1, anyOf dos 19 NRMs]. A 202 gerou só as
+  propriedades do objeto; nenhuma regra com oneOf/anyOf.
+  Conferido: a errata chega à Fase 2 e à extração (helper_context, extractor.py L322 e L1069);
+  a guia da Fase 2, os candidatos (log L6183), o Reflector (0 faltantes) e o Validator (0
+  faltantes) não mencionam o oneOf.
+  Não conferido: se o formato da regra (um campo por regra em components/schemas/Resource)
+  comporta um oneOf que envolve as propriedades do objeto, e como o openapi_analysis conta isso.
+
+
+=============================================================================
+2. A DECIDIR — banco x YAML oficial (perguntas do usuário em 09/nov, "ponto 4")
+=============================================================================
+
+Critério: a spec e a referência OpenAPI decidem; o YAML oficial mostra a escolha do autor.
+
+D.5 [DECIDIDO 10/nov: diferente, mas certo] PatchItem.value: banco {} ; Rel-18 {nullable: true}.
+  Spec (12.1.1.4.1a.9): "any type". OpenAPI 3.0.1: um Schema Object sem type aceita qualquer
+  tipo; null só entra com nullable: true. O {} é a leitura literal da spec; o nullable: true do
+  oficial libera null (um valor JSON válido no JSON Patch), o que a spec não escreve.
+  Proposta: o banco está certo pela spec; registrar como spec x YAML (escolha do autor).
+  Conferir como o openapi_analysis compara {} com {nullable: true}.
+
+D.6 [DECIDIDO 10/nov: melhoria] DELETE 200 array(Uri) e 204: banco segue a spec.
+  A tabela SS da 12.1.1.3.2.1.3.4 escreve 200 com array(Uri) (com query) e 204 sem corpo (sem
+  query). Rel-18: 200 sem corpo e default; sem 204. Já estava no 03, seção 5 (N.3a), e o
+  openapi_analysis conta como melhoria. Correto = spec.
+
+D.7 [DECIDIDO 10/nov: equivalente] MoiChange.path: banco string ; Rel-18 $ref Uri.
+  A tabela 12.1.1.4.1a.4 diz string. Já estava no 03, seção 5. Correto = spec.
+
+D.8 (= N.34) additionalText: correto = string (a tabela do tipo). Defeito do banco.
+D.9 (= N.35) path params na operação: correto = só no nível do path. Defeito do banco.
+  Na medição: extra errado (decidido 10/nov), não "útil" nem "melhor".
+
+D.10 [DECIDIDO 10/nov] RESPOSTAS DE ERRO: default x 4XX/5XX NA MESMA OPERAÇÃO.
+  (Corrige o texto do 03, seção 5, que dizia só "convenção, não defeito". O problema e as
+  tabelas oficial x banco estão no N.37.)
+  Critério, por operação:
+
+    no banco, na mesma operação        default          4XX / 5XX
+    só default                         certo            —
+    só 4XX + 5XX                       —                melhoria (juntos fazem o papel do default)
+    4XX + 5XX + default genérico       errado (sobra)   melhoria
+    4XX + 5XX + default específico     certo            errados (perdem o tipo específico)
+    default + um só range              certo            o range: errado
+    um só range, sem default           faltando         o range: errado
+
+  Em qualquer caso, um $ref local para tipo não definido é errado (N.7).
+
+  GENÉRICO x ESPECÍFICO: quem decide é a LLM, pela evidência da spec (texto da seção de origem
+  e RAG). NUNCA por nome de tipo no código ou no prompt (as regras são genéricas, valem para
+  qualquer spec). A pergunta: "o tipo do default traz algo que a spec restringe a esta operação
+  ou a uma condição dela, e que os ranges não carregam?"
+    específico  a spec usa o tipo só nesta operação, ou o liga a uma condição (ex. na 28.532,
+                L5218-5225: "For JSON Patch ... ErrorResponsePatch is used" — o tipo depende do
+                media type do PATCH, não do código)
+    genérico    a spec usa o mesmo tipo para os erros de várias operações
+    sem evidência  -> indeciso (analysis) / não descarta nada e registra (banco)
+  Por que não basta comparar os valores: "valores diferentes" pode ser o mesmo conceito com
+  outro nome (PUT: ErrorResponseDefault x ErrorResponse), os ranges podem carregar MAIS que o
+  default, ou a diferença pode ser só o $ref local x externo (N.7). As linhas sem comparação
+  (só default, só ranges, um range sozinho) e a de valores idênticos são determinísticas; só
+  "4XX + 5XX + default com valores diferentes" vai para a LLM.
+  Onde aplica: no banco, o Validator (desenho no N.37); no openapi_analysis, a contagem — lá é
+  mais fácil, porque o default oficial está ao lado (seção 4, pendências).
+
+  Aplicação no run de 09/nov (exemplos desta spec, para conferência; não entram em código):
+    PUT        (default ErrorResponseDefault, genérico) ranges melhoria; default errado (N.37)
+    PATCH      (default oneOf [Default, Patch], específico) default certo; ranges errados (N.37)
+    GET        (default ErrorResponseGet, específico) default certo; ranges errados (N.37; o tipo
+               ErrorResponseGet nos ranges, N.32, não muda isso)
+    DELETE     só default: certo. Os ranges da spec descartados (N.33) seriam melhoria (default
+               genérico), não correção.
+    callbacks  só ranges ErrorResponse (default oficial ErrorResponse, genérico): melhoria
+  Os default de PUT, PATCH, GET e DELETE continuam errados hoje pelo $ref local (N.7).
+  Falta aplicar: aqui, o N.37; no openapi_analysis, a regra de contagem (seção 4, pendências).
+
+
+=============================================================================
+3. SEM PROVA / A MEDIR
+=============================================================================
+
+N.26 [SEM PROVA] origem "asked_not_created" do unresolved_missing: não aconteceu no run de
+  09/nov (unresolved_missing vazio, certo). Medir quando uma faltante pedida não for criada.
+N.9  [SEM PROVA fora da ProvMnS] chave do callback em FileDataReporting/FaultMnS
+  ({request.body#/consumerReference}): só num run dessas MnS.
+N.23 custo da lista validated_elsewhere (7-15 mil caracteres por chamada): não medido.
+N.14 tentativas: 167 e 198 chegaram à 3a; 162, 164, 189, 191, 210 a 2. Motivo não conferido.
+Score baixo aprovado: 198 corpo application/json do notifyMOIChanges (0,10; a regra está certa).
+N.29 / D.3 no openapi_generator: o corte do qdrant (b2afeb7) e o style/explode ainda não
+  rodados lá.
+request_body do POST /notificationSink da PerfMnS (memória "request_body lost in 562"): medir
+  no run completo da PerfMnS.
+
+
+=============================================================================
+4. ORDEM SUGERIDA
+=============================================================================
+
+  0. [FEITO] Medição do banco de 09/nov (openapi_analysis, relatório
+     data/outputs/reports/ProvMnS/rulesbank/2026-11-09_20-17-07.txt; juiz gpt-5.6-luna,
+     judge-v24; 33 julgamentos, US$ 0,15):
+       oficial (106): igual 85, diferente-certo 1, melhor 7, errado 4, faltando 2,
+                      indeciso 7 -> reproduzido certo 87,7% (93/106)
+       banco (121):   igual 90, diferente-certo 1, melhor 17, errado 4, extra errado 2,
+                      indeciso 7 -> certo 89,3% (108/121)
+     07/nov: 95/107, fidelidade 83,9% (total oficial era 107; não comparável direto).
+     REVISÃO DOS 33 (usuário + Claude): o juiz acertou 17 e errou 16.
+       Erros do juiz (veredito -> correto):
+         default GET, PUT, DELETE        indeciso -> errado ($ref local não definido; N.7)
+         specificProblem                 indeciso -> errado (N.7)
+         additionalText (208)            indeciso -> errado (string; N.34)
+         GET 5XX                         melhor   -> errado (tipo; N.32; o 4XX igual deu errado)
+         204 PUT, PATCH, 5 callbacks     melhor/útil -> igual (204 sem content = sem corpo)
+         PatchItem.value {}              melhor   -> diferente, mas certo (D.5)
+         className, id no DELETE         melhor   -> redundante (N.35)
+       Acertos do juiz: MoiChange.value/oldValue errado (N.36), Scope/PatchItem required errado
+         (N.8), Resource oneOf/anyOf faltando (N.31), PATCH default errado (N.7), DELETE 200/204
+         /scope/filter melhor (D.6), MoiChange.path equivalente (D.7), PUT 4XX/5XX melhor
+         (D.10). PATCH 4XX/5XX "melhor" virou erro do juiz com a D.10 revista em 10/nov
+         (default específico): o placar passa a 15 acertos, 18 erros.
+       Errado de fato no banco: 13 regras (4 default com $ref local, specificProblem,
+         additionalText, GET 4XX/5XX, MoiChange.value/oldValue, required de Scope e PatchItem)
+         + o Resource sem composição + os default que sobram (N.37, pela D.10).
+  1. N.7 + SpecificProblem: decidir como a errata entra na memória de tipos.
+  2. N.32 + N.33: decidir o texto da errata (ou outra forma).
+  3. N.8, N.34 (+ errata do AdditionalText), N.35, N.31, N.36, N.37.
+  4. D.5-D.7: confirmar.
+  5. Run completo PerfMnS com --aux; depois rodar o generator.
+  PENDÊNCIAS NOS OUTROS REPOS:
+    openapi_analysis — comparar style/explode?; mostrar metadata.unresolved_missing?
+      (docs/RULES.md §5). O corte próprio de judge/spec_index.py foi removido (698cbf8).
+      Da medição de 09/nov:
+        - D.10 na contagem (tabela de critérios na seção 2): agrupar default/4XX/5XX da mesma
+          operação numa unidade; linhas estruturais e de valor idêntico determinísticas; o
+          genérico x específico pelo juiz, com evidência da spec, nunca por nome de tipo.
+        - 204 sem content: comparado como texto ('' x "No response body"); 7 falsos
+          "diferente" que chegaram ao juiz. Devia ser igual na camada 1.
+        - Juiz incoerente entre valores iguais: GET 4XX errado x 5XX melhor; default PATCH
+          errado x GET/PUT/DELETE indeciso (mesmo defeito de $ref local).
+    openapi_generator — docs/PROBLEMS.md P11-P16 e RASTREIO "08/nov/2026"; docs não commitados.

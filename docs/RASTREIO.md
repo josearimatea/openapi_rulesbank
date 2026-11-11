@@ -816,6 +816,86 @@ Anexo seria copiar a resposta. Entradas:
 - defeito de leitura do pipeline (título sem estilo, corte do documento, chave do callback): conserto no código ou
   nas definições.
 
+**Escolha do autor em que o banco já está certo — fora da errata** (decisão do usuário, 10/nov). Aqui o YAML
+oficial escreve diferente do banco, mas o banco segue a spec e aceita os mesmos valores. Não é erro de redação
+nem lacuna, então **não entra na errata**. Fica registrado só como caminho, caso um dia se queira o banco
+idêntico ao do autor: aí bastaria uma entrada no critério 3 com o valor dele.
+- `MoiChange.path` (D.7 do 04_Problems): a spec (tabela 12.1.1.4.1a.4) diz `string`, e o banco (seção 205)
+  escreveu `type: string`. O Rel-18 escreve `$ref: 'TS28623_ComDefs.yaml#/components/schemas/Uri'`, e o `Uri`
+  da 28.623 é `type: string`. **O banco está certo:** segue literalmente a tabela da spec, e o valor aceito é o
+  mesmo (qualquer string); o oficial só dá nome ao tipo, porque o campo guarda segmentos de caminho de URI. A
+  medição de 09/nov o julgou "different, but right (same meaning)". Entrada possível, se um dia se quiser igual
+  ao autor: "MoiChange.path: `$ref TS28623_ComDefs.yaml#/components/schemas/Uri`".
+
+
+### Respostas de erro: `default` × `4XX`/`5XX` na mesma operação (D.10 e N.37, 09–10/nov/2026)
+
+**O problema.** A spec escreve o erro de cada método em **dois lugares**, com tipos diferentes: a tabela de
+mapeamento IS→SS diz "erro → <tipo>" **sem código** (vira `default`), e a tabela do método diz "ErrorResponse
+4xx/5xx" **com código** (vira `4XX` e `5XX`). Cada seção gera a sua regra e está certa sozinha; juntas, a mesma
+operação fica com as duas formas. No PUT são 3 regras de 2 seções:
+
+| Regra | Seção | De onde vem na spec | Endereço | Valor |
+|---|---|---|---|---|
+| 1 | 163 | tabela de mapeamento ("erro", sem código) | `put.responses.default` | ErrorResponseDefault |
+| 2 | 188 | tabela do método ("ErrorResponse 4xx/5xx") | `put.responses.4XX` | ErrorResponse |
+| 3 | 188 | idem | `put.responses.5XX` | ErrorResponse |
+
+Pela OpenAPI, um erro 404 casa com o mais específico (`4XX`); `default` só vale para código não declarado. Com
+`4XX` e `5XX` declarados, nenhum erro chega ao `default`: uma das formas sobra. Um `oneOf [A, B]` num `default` é
+**uma** regra só (o valor carrega os dois tipos).
+
+**Oficial × banco (run de 09/nov):**
+
+| Operação | Oficial (Rel-18) | Banco (09/nov) | Situação do banco |
+|---|---|---|---|
+| PUT | `default` → ErrorResponseDefault | `default` → ErrorResponseDefault (163)<br>`4XX`, `5XX` → ErrorResponse (188) | as duas formas juntas |
+| PATCH | `default` → oneOf [ErrorResponseDefault, ErrorResponsePatch] | `default` → oneOf [ErrorResponseDefault, ErrorResponsePatch] (167)<br>`4XX`, `5XX` → ErrorResponse (190) | as duas formas juntas |
+| GET | `default` → ErrorResponseGet | `default` → ErrorResponseGet (164)<br>`4XX`, `5XX` → ErrorResponseGet (189) | as duas formas; nos ranges o tipo está errado (N.32) |
+| DELETE | `default` → ErrorResponseDefault | `default` → ErrorResponseDefault (168) | só `default`; os ranges da spec foram descartados (N.33) |
+| 5 callbacks | `default` → ErrorResponse | `4XX`, `5XX` → ErrorResponse (198) | só os ranges: melhoria |
+
+O oficial põe **uma** resposta de erro por operação, sempre em `default`. `ErrorResponse` (callbacks) e
+`ErrorResponseDefault/Get/Patch` (operações) estão no mesmo arquivo, mas em operações diferentes: isso não é
+conflito. O defeito do banco é ter as duas formas **na mesma** operação.
+
+**A decisão (D.10, do usuário, 10/nov).** Por operação:
+
+| No banco, na mesma operação | `default` | `4XX` / `5XX` |
+|---|---|---|
+| só `default` | certo | — |
+| só `4XX` + `5XX` | — | melhoria |
+| `4XX` + `5XX` + `default` genérico | errado (sobra) | melhoria |
+| `4XX` + `5XX` + `default` específico | certo | errados (perdem o tipo específico) |
+| `default` + um só range | certo | o range: errado |
+| um só range, sem `default` | faltando | o range: errado |
+
+Em qualquer caso, um `$ref` local para tipo não definido é errado (N.7).
+
+**Genérico × específico é decisão da LLM, pela spec — nunca por nome de tipo.** As regras do pipeline são
+genéricas; uma lista de nomes ("ErrorResponse e ErrorResponseDefault são genéricos") só valeria para a 28.532 e
+foi recusada pelo usuário. A pergunta, com o texto da seção de origem e o RAG: *o tipo do `default` traz algo que
+a spec restringe a esta operação ou a uma condição dela, e que os ranges não carregam?* Específico: a spec usa o
+tipo só nesta operação, ou o liga a uma condição (na 28.532, L5218-5225: "For JSON Patch … ErrorResponsePatch is
+used" — o tipo depende do media type do PATCH, não do código). Genérico: a spec usa o mesmo tipo para os erros de
+várias operações. Sem evidência: indeciso, e no banco nada é descartado.
+
+Comparar só os valores não basta: valores diferentes podem ser o mesmo conceito com outro nome (PUT), os ranges
+podem carregar mais que o `default`, ou a diferença pode ser só `$ref` local × externo. Por isso as linhas sem
+comparação e a de valores idênticos são determinísticas, e só "`4XX` + `5XX` + `default` com valores diferentes"
+vai para a LLM.
+
+**Onde aplicar.** No `openapi_analysis` é fácil: o `default` oficial está ao lado, e o juiz julga o grupo da
+operação como uma unidade (isso também acaba com vereditos diferentes para valores iguais, como o GET `4XX`
+"errado" e o `5XX` "melhor" na medição de 09/nov). No banco é difícil: as duas formas nascem em seções distantes
+(163 e 188), e a evidência de "específico" está no texto de uma só delas. Desenho proposto (N.37, nada mudado no
+código): o **Validator decide quando a segunda forma aparece** — o `find_duplicate` (N.24) passa a procurar também
+resposta de erro já validada na mesma operação; o Validator recebe a regra antiga e o texto da seção dela
+(`parsed_sections` fica no estado o run todo); descarta a nova (já existe) ou a antiga (novo: uma lista de
+retiradas que o Builder filtra ao escrever o banco). Alternativa avaliada: uma passada global no Builder da última
+seção, depois de completar os `$ref`; exige nó novo ou LLM no Builder. O `openapi_generator` não resolve isto: ele
+escreve o que a regra diz (lá, PROBLEMS.md R3 e "Não são defeitos", cuja tabela está desatualizada).
+
 
 ### Títulos sem estilo: o padrão é o qdrant_3gpp_rag
 

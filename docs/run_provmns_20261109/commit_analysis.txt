@@ -1,0 +1,8 @@
+363c49e
++ alterações não commitadas no working tree (git status abaixo)
+ M docs/RASTREIO.md
+ M docs/RULES.md
+ M src/openapi_analysis/rulesbank/extraction.py
+ M tests/judge/test_parts.py
+ M tests/rulesbank/test_extraction.py
+ M tests/services/test_results.py
