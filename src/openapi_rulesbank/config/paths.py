@@ -19,7 +19,12 @@ PARENT_REPO    = f"{ROOT}/../.."
 DATA_DIRECTORY = f"{PARENT_REPO}/Dataset"
 
 # Specific dataset paths
-TSPEC_DATA_TEST_FILE = f"{DATA_DIRECTORY}/TSpec-LLM/3GPP-clean/Rel-18/28_series/28532-i00.md"
+# The spec the probes and tests read by default: the same release the full runs
+# use (main.py --doc data/inputs/3gpp/md/28532-i20.md). It pointed at the corpus
+# copy of 28532-i00 until 16/nov/2026, which lacks clauses (e.g. 11.1.1.4a
+# changeMOIs) and numbers the sections differently, so probes measured another
+# version of the spec without saying so.
+TSPEC_DATA_TEST_FILE = f"{ROOT}/data/inputs/3gpp/md/28532-i20.md"
 TSPEC_DATA_TEST = f"{DATA_DIRECTORY}/TSpec-LLM/3GPP-clean/Rel-18/28_series/"
 TSPEC_DATA_PROD = f"{DATA_DIRECTORY}/TSpec-LLM/3GPP-clean"
 

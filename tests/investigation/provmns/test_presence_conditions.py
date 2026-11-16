@@ -21,6 +21,9 @@ evidence arrives and what the Extractor makes of it.
 import json
 
 from openapi_rulesbank.config.llm_config import usage_tracker
+# 28532-i20, the release the full runs use. The first run of this probe (13/nov)
+# read the old default, 28532-i00, which has no changeMOIs clause: its results
+# were void. The default is i20 since 16/nov.
 from openapi_rulesbank.config.paths import TSPEC_DATA_TEST_FILE
 from openapi_rulesbank.config.settings import TARGET_YAML
 from openapi_rulesbank.nodes.contract_builder import contract_builder_node

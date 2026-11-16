@@ -285,7 +285,8 @@ def main():
     out_dir = rules_dir_for(TARGET_YAML)
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(
-        out_dir, f"rules_bank_28532-i00_TEST-gap-loop_{stamp}.json"
+        out_dir, f"rules_bank_{os.path.splitext(os.path.basename(TSPEC_DATA_TEST_FILE))[0]}"
+                 f"_TEST-gap-loop_{stamp}.json"
     )
     _write_bank({**base, **carried,
                  # Without it the file records source_document: "unknown".

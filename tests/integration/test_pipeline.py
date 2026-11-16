@@ -4,7 +4,7 @@
 Integration test for the full Rules Bank pipeline.
 
 Runs the complete LangGraph flow (Reader → Planner → Extractor → Reflector →
-Validator → Builder) against the standard test document (28532-i00.md) and
+Validator → Builder) against the standard test document (28532-i20.md) and
 verifies the output JSON is well-formed and internally consistent.
 
 Makes real LLM calls — run explicitly with:

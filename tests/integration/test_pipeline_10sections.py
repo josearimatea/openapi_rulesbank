@@ -4,12 +4,15 @@
 Integration test for the Rules Bank pipeline scoped to 10 sections.
 
 Runs the complete LangGraph flow against a hand-picked set of 10 sections from
-the standard test document (28532-i00.md). Sections were chosen to cover both
-paths of the pipeline:
-  - HTTP method sections (326, 327, 328, 346, 347, 348, 349, 356) — expected to
+the standard test document (28532-i20.md, the release the full runs use; until
+16/nov/2026 it was 28532-i00 and the ids were 323-356). Sections were chosen to
+cover both paths of the pipeline:
+  - HTTP method sections (143, 144, 145, 163, 164, 165, 166, 174) — expected to
     produce rules and exercise the Extractor/Reflector/Validator loop.
-  - Higher-level mapping sections (323, 325) — expected to be discarded by the
+  - Higher-level mapping sections (140, 142) — expected to be discarded by the
     Planner, exercising the exclusion path.
+  Same clauses as before (11.6.1.2.1, 11.6.1.3, 11.6.1.3.1-3, 12.1.1.1.2-4.1,
+  12.1.1.2.2), renumbered by the i20 parse.
 
 Makes real LLM calls — run explicitly with:
     pytest tests/integration/test_pipeline_10sections.py -v
@@ -29,7 +32,7 @@ from openapi_rulesbank.graph.rule_bank_flow import (
     build_initial_state, get_compiled_graph_from_planner,
 )
 
-TARGET_IDS = {"323", "325", "326", "327", "328", "346", "347", "348", "349", "356"}
+TARGET_IDS = {"140", "142", "143", "144", "145", "163", "164", "165", "166", "174"}
 
 # Target service the rules are scoped to (the ContractBuilder builds the scope
 # contract for it). It is the service *name*, not a YAML to inject.
