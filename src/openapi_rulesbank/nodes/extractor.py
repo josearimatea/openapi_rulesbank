@@ -90,6 +90,10 @@ logger = get_logger(__name__)
 
 # How search_3gpp_corpus joins the chunks it returns.
 _CHUNK_SEP = "\n\n---\n\n"
+# The wording a spec uses to make an attribute or parameter absent: what a chunk
+# must contain to be passed on as a presence condition (Problems N.8).
+_ABSENCE = re.compile(r"\babsent\b|present only|only present|not (?:be )?present|"
+                      r"ignored if present|shall be omitted|is omitted", re.I)
 
 
 def _build_sections_index(parsed_sections: list[dict]) -> dict[str, dict]:
@@ -278,6 +282,11 @@ def _analyze_section(
                 got = search_target_spec(q.query, spec_collection, k=PRESENCE_RETRIEVE_CHUNKS,
                                          filters=filters, exclude=exclude)
                 chunks = [c for c in (got.split(_CHUNK_SEP) if got else []) if c.strip()]
+                # Only a chunk that states an absence can hold a presence condition.
+                # The search returns its k chunks whether or not one exists; passing
+                # the rest on made the Extractor read conditions into unrelated text
+                # (probe of 13/nov: MoiChange required [] from notification tables).
+                chunks = [c for c in chunks if _ABSENCE.search(c)]
                 new = [c for c in chunks if c.strip() not in seen_presence]
                 seen_presence.update(c.strip() for c in new)
                 logger.info(f"[analyzer {section_id}] presence '{q.attribute}' "
@@ -288,12 +297,16 @@ def _analyze_section(
             if blocks:
                 presence_conditions = (
                     "PRESENCE CONDITIONS — text of OTHER clauses of this specification, "
-                    "found for the M attributes of the type this section defines. Where "
-                    "it makes an attribute absent, optional or ignored for some "
-                    "operation, value or mode, that attribute is NOT in \"required\" "
-                    "(it counts like a condition in the section's own text; the clause "
-                    "may name the same data another way). Text that sets no such "
-                    "condition decides nothing.\n" + "\n\n".join(blocks))
+                    "found for the M attributes of the type this section defines. An M "
+                    "attribute leaves \"required\" ONLY when a sentence here (1) names "
+                    "THAT attribute — or a name the text itself ties to the same data, "
+                    "such as the abstract parameter that carries it — AND (2) says it is "
+                    "absent, present only in some case, or ignored, for some operation, "
+                    "value or mode. That counts like a condition in the section's own "
+                    "text. Anything else here decides nothing: a sentence about another "
+                    "attribute, a table listing parameters as M or O, or text that only "
+                    "mentions the attribute. When unsure, the M attribute STAYS in "
+                    "\"required\".\n" + "\n\n".join(blocks))
                 rag_blocks.append("### " + presence_conditions)
         rag_results = "\n\n".join(rag_blocks) or "No definitions retrieved."
 

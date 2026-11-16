@@ -275,7 +275,11 @@ schema_property
       when it is in the abstract (stage 2) part of the specification, or names the
       same data another way: the section's pre-analysis lists the ones it found as
       PRESENCE CONDITIONS. Never dismiss one because its clause is not this section
-      or is not a stage 3 clause.
+      or is not a stage 3 clause. A condition is a sentence that names the
+      attribute (or the data it carries) and says it is absent, present only in
+      some case, or ignored; text that only mentions the attribute, or lists
+      parameters as M or O in another table, is none. When unsure, an M attribute
+      stays in "required".
     - EXCEPT for the representation of a resource / managed object instance (its
       attributes are the object's own: "id", its class, an "attributes" object,
       its name-contained objects): there the support column is a requirement on
