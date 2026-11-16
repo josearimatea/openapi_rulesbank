@@ -937,6 +937,22 @@ seção, depois de completar os `$ref`; exige nó novo ou LLM no Builder. O `ope
 escreve o que a regra diz (lá, PROBLEMS.md R3 e "Não são defeitos", cuja tabela está desatualizada).
 
 
+### Nenhum nome nem resposta da 28.532 nas definições de regra (13/nov/2026)
+
+O `rule_type_definitions.py` (o bloco que todas as etapas leem) trazia, em cada convenção 3GPP, uma nota
+"[Verified: …]" dizendo onde ela foi observada: tabelas, tipos e o conteúdo dos YAMLs da 28.532 — por exemplo
+"PatchItem — YAML required [op, path]", "Scope has no required", "Resource — YAML required [id]". Num run da 28.532
+isso dá ao LLM a resposta do YAML oficial (copiar a resposta, e a medição fica inflada); em outra spec, puxa para os
+nomes e as formas da 28.532. E nem ajudou: com a nota no prompt, o `required` de `PatchItem` e `Scope` saiu errado (N.8).
+
+**Decisão do usuário (13/nov): tem que mudar.** As 20 notas saíram do prompt, sem alteração, para
+[`docs/RULE_CONVENTIONS_EVIDENCE.md`](RULE_CONVENTIONS_EVIDENCE.md), por tipo de regra — continuam servindo a nós para
+reconferir uma convenção quando uma spec nova divergir. No texto das regras, os exemplos com nomes da 28.532 viraram
+formas neutras, e a regra de projeto do `required` de um recurso deixou de citar a TS 32.158 7.6 (a Fase 1 a busca
+no RAG da spec de regras de projeto, N.30). Os outros prompts (Extractor, pré-análise, Validator, Reflector,
+ContractBuilder) ainda têm nomes da 28.532 em exemplos: a tratar caso a caso (04, N.32/N.33).
+
+
 ### A errata em todas as camadas (N.7, 12–13/nov/2026)
 
 **O problema.** A errata existe para corrigir a spec e dar o que ela não dá, então a regra certa muitas vezes

@@ -155,10 +155,24 @@ N.33 [A VERIFICAR] DELETE 4XX/5XX DESCARTADOS.
   DECISÃO DO USUÁRIO (13/nov): nenhuma lógica nova. O banco gera as regras 4XX/5XX E as default,
   como a spec escreve; o autor decide depois, ao gerar o YAML, quais usar (ver N.37).
 
-  A REVISAR (13/nov): a convenção "response" do rule_type_definitions.py cita nomes desta spec
-  — "an error schema such as ErrorResponse..." e os colchetes "[Verified: ... TS 28.532 ...]".
-  A regra é genérica, mas os exemplos usam nomes de tipo da 28.532 (contra "nenhum nome de tipo
-  em prompt"). Decidir se troca por exemplos neutros.
+  FEITO (13/nov) — NOMES DA 28.532 NAS DEFINIÇÕES DE REGRA: o rule_type_definitions.py tinha 20
+  notas "[Verified: ...]" com tipos, tabelas e o conteúdo dos YAMLs da 28.532 (ex. "PatchItem —
+  YAML required [op, path]", "Scope has no required", "Resource — YAML required [id]"). Num run da
+  28.532 isso entrega ao LLM a resposta do YAML oficial e infla a medição (e mesmo assim o N.8
+  saiu errado: nem ajudou); em outra spec, enviesa. Decisão do usuário: tem que mudar.
+  Aplicado: as 20 notas saíram do prompt, sem alteração, para docs/RULE_CONVENTIONS_EVIDENCE.md
+  (por tipo de regra, para reconferir uma convenção quando outra spec divergir); os exemplos do
+  texto das regras ficaram neutros ("<outputParameter> | response body | n/a | <Type>"; "an error
+  schema"; tipo nomeado sem "Uri"/"Scope"; a regra de projeto do required de um recurso sem citar
+  TS 32.158 7.6 / TS 32.160 6.1.10 — a Fase 1 a busca no RAG, N.30). Pode mudar o comportamento
+  onde o LLM se apoiava nas notas: medir no run, junto com o resto.
+  PENDENTE: os outros prompts também têm nomes da 28.532 em exemplos (extractor: className 10x,
+  Resource, NotificationHeader, notifyMOICreation, MnSRoot, ProvMnS, /notificationSink,
+  /eventListener, TS 32.158, TS 28.532; section_analyzer: NotificationHeader 8x, TS 32.158 4x,
+  Resource, ErrorResponse, className, NotifyThresholdCrossing; validator: notifyMOICreation,
+  ErrorResponse, ProvMnS, /notificationSink, /eventListener; reflector: notifyMOICreation,
+  NotificationHeader, Resource, notificationTarget, className; contract_builder: ProvMnS, PerfMnS).
+  Tratar caso a caso, depois.
 
 N.8 [CAUSA ACHADA] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
   Certos no run 09/nov (iguais ao Rel-18): Resource, MoiChange, CorrelatedNotification,
