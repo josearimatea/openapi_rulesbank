@@ -12,7 +12,8 @@
 #   state.py           → defines WHAT travels between them (shared memory)
 #
 # FIELD OWNERSHIP (which node writes each field):
-#   Reader          → parsed_sections, helper_context, openapi_reference_context
+#   Reader          → parsed_sections, helper_context, legacy_yaml_context,
+#                     openapi_reference_context
 #   ContractBuilder → service_contract
 #   Planner   → extraction_plan
 #   Extractor → raw_rules
@@ -47,8 +48,9 @@ class RuleBankState(TypedDict):
     # Absolute path to the main 3GPP specification file (e.g., TS 28.312)
     main_doc_path: str
 
-    # Absolute paths to auxiliary 3GPP specification files (e.g., TS 32.160).
-    # Empty list if no auxiliary documents are provided.
+    # Absolute paths to the user's errata files (main.py --aux): corrections and
+    # facts for THIS spec and THIS service — drafting errors, contradictions the
+    # user settled, information the spec does not give. Empty list if none.
     auxiliary_doc_paths: list[str]
 
     # Target OpenAPI YAML document the rules are built for, e.g. "ProvMnS".
@@ -82,9 +84,14 @@ class RuleBankState(TypedDict):
     # where the extraction_plan is manually overridden after the Planner runs.
     excluded_sections_planner: list[dict]
 
-    # Concatenated summary of auxiliary 3GPP documents.
-    # Used as background context by the Planner and Extractor nodes.
+    # The user's errata (the --aux files), concatenated. Highest precedence in every
+    # prompt that receives it: errata > section text > legacy YAML > conventions
+    # (prompts/user_context.py). Holds ONLY the errata.
     helper_context: str
+
+    # The previous-release OpenAPI YAML (main.py --legacy-yaml), cut at
+    # LEGACY_YAML_MAX_CHARS. Background only, below the section text. "" if none.
+    legacy_yaml_context: str
 
     # Text of the document's embedded OpenAPI annex, carried ONLY so the external
     # $ref filename cascade can look up the YAML file an imported type lives in.

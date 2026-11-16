@@ -60,7 +60,7 @@ from openapi_rulesbank.utils.diagnostic import _diagnostic
 from openapi_rulesbank.utils.parsers import (
     format_section_verdict, format_corrections, build_sibling_summary,
     format_references as _format_references, format_rule, format_rules,
-    validated_elsewhere,
+    path_level_counterpart, validated_elsewhere,
 )
 from openapi_rulesbank.utils.pending_refs import (
     format_settled, mark_awaiting, pending_key, register_awaiting,
@@ -173,6 +173,7 @@ def _run_section_init(
     chain_init,
     section_verdict: str = "",
     helper_context: str = "",
+    legacy_yaml_context: str = "",
     contract_summary: str = "",
     validated_elsewhere: str = "",
 ) -> list[str]:
@@ -189,6 +190,7 @@ def _run_section_init(
 
     result: SectionAnalysisResult = chain_init.invoke({
         "helper_context":        helper_context or "None provided.",
+        "legacy_yaml_context":        legacy_yaml_context or "None provided.",
         "contract_summary":      contract_summary or "No service contract available.",
         "section_id":            section_id,
         "current_rules":         _format_rules_compact(current_rules),
@@ -217,9 +219,11 @@ def _validate_semantically(
     sibling_summary: str = "",
     declared_gaps: str = "",
     helper_context: str = "",
+    legacy_yaml_context: str = "",
     contract_summary: str = "",
     previous_instruction: str = "",
     duplicate_check: str = "",
+    path_level_parameter: str = "",
 ) -> tuple[dict | None, dict | None, list[str]]:
     """
     Semantic verdict for one rule.
@@ -268,9 +272,11 @@ def _validate_semantically(
         "section_content":         section_content,
         "declared_gaps":           declared_gaps or "None declared.",
         "helper_context":          helper_context or "None provided.",
+        "legacy_yaml_context":          legacy_yaml_context or "None provided.",
         "contract_summary":        contract_summary or "No service contract available.",
         "previous_instruction":    previous_instruction or "None — this rule was not under correction.",
         "duplicate_check":         duplicate_check or "None.",
+        "path_level_parameter":    path_level_parameter or "None",
     })
 
     new_missing = verdict.new_missing_rules or []
@@ -343,6 +349,7 @@ def _run_reflector_review(
     section_verdict: str = "",
     corrections: str = "",
     helper_context: str = "",
+    legacy_yaml_context: str = "",
     contract_summary: str = "",
     validated_elsewhere: str = "",
 ) -> list[str]:
@@ -369,6 +376,7 @@ def _run_reflector_review(
         "section_verdict":                section_verdict or "No pre-analysis verdict for this section.",
         "corrections":                    corrections or "None",
         "helper_context":                 helper_context or "None provided.",
+        "legacy_yaml_context":                 legacy_yaml_context or "None provided.",
         "contract_summary":               contract_summary or "No service contract available.",
         "validated_elsewhere":            validated_elsewhere or "None",
     })
@@ -385,6 +393,7 @@ def _settle_ref_completions(
     sections_index: dict,
     memory: dict,
     updates: dict,
+    helper_context: str = "",
 ) -> None:
     """Accept or refuse each $ref completion, and mark its waiting entry.
 
@@ -410,6 +419,7 @@ def _settle_ref_completions(
                     "content", "Section content not available."),
                 "reflector_score":      f"{rule.get('reflector_score', 0.0):.2f}",
                 "reflection_reasoning": rule.get("reflection_reasoning", ""),
+                "helper_context":       helper_context or "None provided.",
             })
         if verdict is None or verdict.valid:
             done = {t for e in (memory or {}).values()
@@ -456,6 +466,7 @@ def validator_node(state: RuleBankState) -> dict:
     # outrank the modelling conventions, so a rule following one of those is only
     # wrong where this says otherwise.
     helper_context_str           = state.get("helper_context", "") or "None provided."
+    legacy_yaml_str              = state.get("legacy_yaml_context", "") or "None provided."
     # Which service the rules are for. It is what settles whether an identifier
     # in a rule is this service's own or recalled from another.
     contract_summary_str         = (
@@ -482,6 +493,7 @@ def validator_node(state: RuleBankState) -> dict:
             completions,
             ref_completion_validator_prompt | llm.with_structured_output(ValidationVerdict),
             sections_index, memory, memory_updates,
+            state.get("helper_context", "") or "None provided.",
         )
     reflected_rules_input = reflected_rules
     reflected_rules = [r for r in reflected_rules if not r.get("completes")]
@@ -722,6 +734,7 @@ def validator_node(state: RuleBankState) -> dict:
                 chain_init=        chain_init,
                 section_verdict=   section_verdict,
                 helper_context=    helper_context_str,
+                legacy_yaml_context=    legacy_yaml_str,
                 contract_summary=  contract_summary_str,
                 validated_elsewhere= elsewhere_str,
             ) if asked else []
@@ -737,6 +750,7 @@ def validator_node(state: RuleBankState) -> dict:
                 chain_init=        chain_init,
                 section_verdict=   section_verdict,
                 helper_context=    helper_context_str,
+                legacy_yaml_context=    legacy_yaml_str,
                 contract_summary=  contract_summary_str,
                 validated_elsewhere= elsewhere_str,
             )
@@ -772,6 +786,14 @@ def validator_node(state: RuleBankState) -> dict:
                 [r for r in section_rules if r is not rule] + already_validated_for_section
             )
 
+            # The same parameter already validated at the path level, for a parameter
+            # written at an operation (Problems N.35). The code only finds it; the
+            # verdict decides whether this rule is a redundant copy or an override.
+            path_level_str = format_rules(
+                path_level_counterpart(rule, prior_validated_rules + validated_this_section),
+                empty="None",
+            )
+
             valid_dict, error_dict, new_missing = _validate_semantically(
                 rule=                           rule,
                 section_content=                section_content,
@@ -793,11 +815,13 @@ def validator_node(state: RuleBankState) -> dict:
                 ),
                 declared_gaps=                  declared_gaps_str,
                 helper_context=                 helper_context_str,
+                legacy_yaml_context=                 legacy_yaml_str,
                 contract_summary=               contract_summary_str,
                 # The instruction this rule already got and did not fix it — so a
                 # repeat failure gets a clearer instruction, not the same one.
                 previous_instruction=           (
                     (_prior_correction_for(rule) or {}).get("instruction", "")),
+                path_level_parameter=           path_level_str,
             )
 
             # A discard for duplication stands only if the copy exists (Problems
@@ -839,10 +863,12 @@ def validator_node(state: RuleBankState) -> dict:
                             state.get("parsed_sections", []) or [],
                             analysis_by_id, exclude_id=section_id),
                         declared_gaps=declared_gaps_str, helper_context=helper_context_str,
+                        legacy_yaml_context=legacy_yaml_str,
                         contract_summary=contract_summary_str,
                         previous_instruction=(
                             (_prior_correction_for(rule) or {}).get("instruction", "")),
                         duplicate_check=note,
+                        path_level_parameter=path_level_str,
                     )
                     new_missing = list(new_missing) + [m for m in more_missing
                                                        if m not in new_missing]
@@ -921,6 +947,7 @@ def validator_node(state: RuleBankState) -> dict:
                 section_verdict=              section_verdict,
                 corrections=                  corrections_str,
                 helper_context=               helper_context_str,
+                legacy_yaml_context=               legacy_yaml_str,
                 contract_summary=            contract_summary_str,
                 validated_elsewhere=          elsewhere_str,
             )

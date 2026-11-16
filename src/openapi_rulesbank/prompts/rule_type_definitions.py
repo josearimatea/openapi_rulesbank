@@ -257,6 +257,35 @@ schema_property
       modifier property: format." The formats it defines: integer (int32,
       int64), number (float, double), string (byte, binary, date, date-time,
       password), boolean.
+    - Data Types: "null is not supported as a type (see nullable for an
+      alternative solution)." Schema Object, nullable: "Allows sending a null
+      value for the defined schema. Default value is false."
+    - Schema Object, type: taken from JSON Schema, "Value MUST be a string.
+      Multiple types via an array are not supported." items: "MUST be present if
+      the type is array." The Schema Object is "an extended subset of JSON Schema
+      Specification Wright Draft 00": a keyword it does not carry constrains
+      nothing, so a schema with no `type` accepts any JSON value (null only with
+      nullable: true).
+  HOW EACH DATA TYPE THE SPECIFICATION WRITES IS WRITTEN — one row per form; take
+  the row of the form the specification's table writes, and no other:
+    - "string", "integer", "number", "boolean"  -> that type ("type: string" ...).
+    - "object"                                  -> "type: object".
+    - a NAMED type (defined in this document or imported: "Uri", "Scope", a
+      "Type <Name>" or "Enumeration <Name>" clause)  -> a $ref to that schema (see
+      the convention below), never an inline copy.
+    - "array(X)"   -> "type: array" with items written by THIS table for X
+                      (array(string) -> items type string; array(<Named>) -> items
+                      $ref to it).
+    - "map(X)" in a row with no attribute name -> additionalProperties (see the
+                      convention below).
+    - "any type"   -> a schema with NO type: "{}". It accepts any JSON value
+                      except null; "type: object" would accept only objects and is
+                      WRONG here. Use it ONLY where the specification writes "any
+                      type".
+    - a data type the specification does NOT give (blank, or a type found
+      nowhere) -> no form at all: report it in missing_context. Never "{}" and
+      never "object" — "{}" says the specification allows any value, which it did
+      not say.
   3GPP CONVENTION (observed, not in the reference):
     - An attribute whose type is a named type defined elsewhere is a $ref to that
       schema, never an inline copy. [Verified: TS 28.532 YAMLs.]

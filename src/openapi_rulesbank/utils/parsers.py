@@ -257,6 +257,37 @@ def validated_elsewhere(section_rules: list[dict], validated_rules: list[dict],
             if r.get("section_id") != section_id and _address_root(r) in roots]
 
 
+_OPERATION_OBJECT = re.compile(r"^(paths\./[^.]*)\.(get|put|post|delete|options|head|patch|trace)$")
+
+
+def path_level_counterpart(rule: dict, validated_rules: list[dict]) -> list[dict]:
+    """The same parameter, already validated at the PATH level, for an operation's parameter.
+
+    OpenAPI 3.0.1, Path Item Object, parameters: "A list of parameters that are
+    applicable for all the operations described under this path. These parameters
+    can be overridden at the operation level, but cannot be removed there." So a
+    parameter written at an operation (paths./x.delete) with the same location and
+    name (the same openapi_field) as one at its path (paths./x) is either a
+    redundant copy or an override. The code only finds it; the Validator decides
+    which (Problems N.35). [] for any other rule.
+    """
+    m = rule.get("openapi_mapping", {}) or {}
+    field = (m.get("openapi_field") or "").replace(" ", "")
+    op = _OPERATION_OBJECT.match((m.get("openapi_object") or "").strip())
+    if not op or not field.startswith("parameters["):
+        return []
+    path_obj = op.group(1)
+    out = []
+    for r in validated_rules or []:
+        rm = r.get("openapi_mapping", {}) or {}
+        if r is rule:
+            continue
+        if ((rm.get("openapi_object") or "").strip() == path_obj
+                and (rm.get("openapi_field") or "").replace(" ", "") == field):
+            out.append(r)
+    return out
+
+
 def format_rules(rules: list[dict], empty: str = "None") -> str:
     """Several rules, each whole (format_rule); `empty` when there are none."""
     return "\n".join(format_rule(r) for r in (rules or [])) or empty

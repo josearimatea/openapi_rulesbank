@@ -27,7 +27,8 @@ HOW IT WORKS:
 State reads:
     parsed_sections         (list[dict]) — full section content from reader_node
     extraction_plan         (dict)       — sections_to_extract from planner_node
-    helper_context          (str)        — auxiliary 3GPP documents context
+    helper_context          (str)        — the user's errata (--aux)
+    legacy_yaml_context     (str)        — previous-release YAML, background
     service_contract        (dict)       — scope contract from contract_builder_node;
                                            the LLM extracts only rules that belong to
                                            the target service's OpenAPI YAML
@@ -148,6 +149,7 @@ def _analyze_section(
     annex_text: str = "",
     target_spec: str = "",
     rule_specs: list[dict] | None = None,
+    legacy_yaml_context: str = "",
 ) -> tuple[SectionAnalysis | None, dict]:
     """Triage a section before extraction: build reference memory + extractor guidance.
 
@@ -187,6 +189,8 @@ def _analyze_section(
                                            for r in (rule_specs or [])) or "None.",
             "section_title":   section_title,
             "section_content": section_content,
+            # The user's errata: CHECK 3b reads where a type is defined from it.
+            "helper_context":  helper_context or "None provided.",
         })
         # Both lists are logged: the split between them is what has to be verified,
         # and a type wrongly recorded as imported is invisible when only the type
@@ -320,6 +324,7 @@ def _analyze_section(
             # First step of the callback-anchor cascade: a decision stated here
             # outranks the document, the convention and the OpenAPI reference.
             "helper_context":     helper_context or "None provided.",
+            "legacy_yaml_context":     legacy_yaml_context or "None provided.",
         })
 
         # A later section that reports a type it merely USES knows its spec from
@@ -450,6 +455,7 @@ def _scope_section(
     existing_rules: str,
     sibling_summary: str,
     contract_summary: str = "",
+    helper_context: str = "",
 ) -> tuple[str, str]:
     """Phase 3 — the section's candidate rules (from its text) and the skip list.
 
@@ -462,6 +468,11 @@ def _scope_section(
     Extractor prompt; on failure, neutral text so extraction still proceeds.
     """
     try:
+        # What the skip is judged from (Problems N.35): the rules of other sections the
+        # rules RAG brought. Logged whole, so a skip that misses an owned rule can be
+        # traced to whether that rule was retrieved at all.
+        logger.info(f"[scope {section_id}] existing rules shown to the scope:\n"
+                    f"{existing_rules or 'None yet.'}")
         chain = section_scope_prompt | llm.with_structured_output(SectionScope)
         scope: SectionScope = chain.invoke({
             "contract_summary": contract_summary,
@@ -471,6 +482,8 @@ def _scope_section(
             "section_verdict": section_verdict,
             "sibling_summary": sibling_summary or "No sibling sections listed.",
             "existing_rules":  existing_rules or "None yet.",
+            # The user's errata: what it adds or removes for this section.
+            "helper_context":  helper_context or "None provided.",
         })
         logger.info(f"[scope {section_id}] candidates: {scope.candidate_rules} | skip: {scope.skip}")
         if scope.candidate_rules:
@@ -811,7 +824,8 @@ def extractor_node(state: RuleBankState) -> dict:
 
     sections_index          = _build_sections_index(state["parsed_sections"])
     all_plan_sections       = state["extraction_plan"]["sections_to_extract"]
-    helper_context          = state.get("helper_context", "") or "No auxiliary context provided."
+    helper_context          = state.get("helper_context", "") or "None provided."
+    legacy_yaml_context     = state.get("legacy_yaml_context", "") or "None provided."
     contract_summary        = (
         format_contract_summary(state.get("service_contract", {}))
         or "No service contract provided."
@@ -944,6 +958,7 @@ def extractor_node(state: RuleBankState) -> dict:
         state.get("annex_text", "") or "",
         state.get("target_spec_number", "") or "",
         state.get("design_rule_specs", []) or [],
+        legacy_yaml_context=legacy_yaml_context,
     )
     section_analysis = _format_analysis_guidance(analysis)
     # What earlier sections learned about how things relate, plus whatever this
@@ -971,7 +986,7 @@ def extractor_node(state: RuleBankState) -> dict:
     candidate_rules, skip_rules = _scope_section(
         section_id, section_title, section["content"],
         section_analysis, existing_rules, sibling_summary,
-        contract_summary,
+        contract_summary, helper_context,
     )
 
     # --- Pending $refs settled here, before the extraction call ---
@@ -1067,6 +1082,7 @@ def extractor_node(state: RuleBankState) -> dict:
         "candidate_rules":            candidate_rules,
         "skip_rules":                 skip_rules,
         "helper_context":             helper_context,
+        "legacy_yaml_context":             legacy_yaml_context,
         "contract_summary":           contract_summary,
         "correction_task":            correction_task,
     })

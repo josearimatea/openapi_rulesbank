@@ -21,9 +21,11 @@ Arguments:
     --target       NAME   OpenAPI YAML document to build rules for (e.g. ProvMnS).
                           Required. The Reader uses only this document's Annex A
                           subsection as format context.
-    --aux          PATH…  Paths to auxiliary 3GPP documents (optional).
+    --aux          PATH…  The user's errata for this spec and service (optional):
+                          drafting errors, contradictions settled, information the
+                          spec does not give. Outranks the section text.
     --legacy-yaml  PATH   Optional previous-release OpenAPI YAML (e.g. a Rel-17
-                          ProvMnS.yaml) added as extra context for the rules.
+                          ProvMnS.yaml), background only: below the section text.
 """
 
 import argparse
@@ -66,13 +68,13 @@ def _parse_args() -> argparse.Namespace:
         nargs="*",
         default=[],
         metavar="PATH",
-        help="Paths to auxiliary 3GPP specification files (optional).",
+        help="User errata files for this spec and service (optional); they outrank the section text.",
     )
     parser.add_argument(
         "--legacy-yaml",
         default=None,
         metavar="PATH",
-        help="Optional previous-release OpenAPI YAML file used as extra context.",
+        help="Optional previous-release OpenAPI YAML file, background only (below the section text).",
     )
     return parser.parse_args()
 

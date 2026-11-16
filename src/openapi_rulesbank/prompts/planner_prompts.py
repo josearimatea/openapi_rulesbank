@@ -21,6 +21,7 @@ Constants:
 """
 
 from langchain_core.prompts import ChatPromptTemplate
+from openapi_rulesbank.prompts.user_context import USER_CONTEXT_BLOCK
 from pydantic import BaseModel, Field, create_model
 
 from openapi_rulesbank.prompts.rule_type_definitions import rule_type_definitions_for_template
@@ -224,9 +225,7 @@ Document sections to analyze (section_id | title | path: … | content preview |
 tables: … | signals: …):
 {sections_summary}
 
-Auxiliary context (from supporting 3GPP documents, if any):
-{helper_context}
-
+""" + USER_CONTEXT_BLOCK + """
 Decide every section above, one decision field per row. The code keeps the
 included ones in document order; a priority never changes that order.
 """

@@ -35,9 +35,9 @@ NODE DESCRIPTIONS
   │   2. Split into sections via utils.parsers.parse_sections, which uses     │
   │      qdrant_3gpp_rag's split_sections: every heading level, ATX or setext,  │
   │      plus unstyled clause titles. Optional symbolic-title/keyword filters.  │
-  │   3. Load auxiliary 3GPP documents (truncated to 2000 chars each).          │
-  │   4. If legacy_yaml_path is set, append that previous-release YAML as extra   │
-  │      context (e.g. a Rel-17 YAML when targeting Rel-18).                      │
+  │   3. Load the user's errata (--aux) into helper_context — errata only.      │
+  │   4. If legacy_yaml_path is set, load that previous-release YAML into       │
+  │      legacy_yaml_context (background, below the section text).              │
   │   5. Read local OpenAPI spec snapshot from data/references/openapi_reference│
   │                                                                             │
   │ The document's Annex A (the embedded target YAML) is deliberately NOT used   │
@@ -46,8 +46,8 @@ NODE DESCRIPTIONS
   │ Input  (state):  main_doc_path, auxiliary_doc_paths, target_yaml,            │
   │                  legacy_yaml_path                                            │
   │ Output (state):  parsed_sections   — list[{section_id, title, content}]     │
-  │                  helper_context    — aux docs (+ optional legacy YAML),       │
-  │                                      joined                                   │
+  │                  helper_context    — the user's errata (--aux), joined      │
+  │                  legacy_yaml_context — previous-release YAML, or ""         │
   │                  openapi_reference_context — full OpenAPI spec text         │
   └─────────────────────────────────────────────────────────────────────────────┘
 
@@ -289,7 +289,7 @@ def build_initial_state(
     Args:
         main_doc_path:       absolute path to the main 3GPP spec (.md).
         target_yaml:         OpenAPI document to build rules for (e.g. "ProvMnS").
-        auxiliary_doc_paths: optional auxiliary 3GPP .md paths.
+        auxiliary_doc_paths: optional paths to the user's errata files (--aux).
         legacy_yaml_path:    optional previous-release YAML path ("" if none).
     """
     return {

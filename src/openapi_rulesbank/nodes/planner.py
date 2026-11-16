@@ -20,7 +20,8 @@ HOW IT WORKS:
 
 State reads:
     parsed_sections           (list[dict]) — sections from reader_node
-    helper_context            (str)        — auxiliary 3GPP documents context
+    helper_context            (str)        — the user's errata (--aux)
+    legacy_yaml_context       (str)        — previous-release YAML, background
     openapi_reference_context (str)        — first 3000 chars used as OpenAPI overview
     service_contract          (dict)       — scope contract from contract_builder_node;
                                              strongly informs which sections are in scope
@@ -236,7 +237,8 @@ def planner_node(state: RuleBankState) -> dict:
 
     sections_summary    = _build_sections_summary(stage3_sections, state["parsed_sections"])
     openapi_overview    = state["openapi_reference_context"][:_OPENAPI_OVERVIEW_CHARS]
-    helper_context      = state.get("helper_context", "") or "No auxiliary context provided."
+    helper_context      = state.get("helper_context", "") or "None provided."
+    legacy_yaml_context = state.get("legacy_yaml_context", "") or "None provided."
     contract_summary    = (
         format_contract_summary(service_contract)
         or "No service contract provided."
@@ -254,6 +256,7 @@ def planner_node(state: RuleBankState) -> dict:
         "sections_summary":    sections_summary,
         "openapi_reference_overview": openapi_overview,
         "helper_context":      helper_context,
+        "legacy_yaml_context": legacy_yaml_context,
         "contract_summary":    contract_summary,
     }
     try:

@@ -38,6 +38,7 @@ Constants:
 """
 
 from langchain_core.prompts import ChatPromptTemplate
+from openapi_rulesbank.prompts.user_context import USER_CONTEXT_BLOCK
 from openapi_rulesbank.prompts.rule_type_definitions import rule_type_definitions_for_template
 
 # The one definition of each rule type, the same in every stage (see
@@ -124,13 +125,12 @@ this section's to produce: drop it from the missing list rather than carrying it
 forward:
 {contract_summary}
 
-Auxiliary context — supporting documents and any instruction the user gave for
-this run. A join it settles is not a missing rule:
-{helper_context}
-
+For missing rules: a join the errata below settles is not a missing rule; a rule it
+ADDS to this section and that is absent IS missing.
+""" + USER_CONTEXT_BLOCK + """
 Which of the previous missing rules are still genuinely absent? (Drop inherited
-fields, rules owned by another section, and anything the auxiliary context or a
-modelling convention already settles — a callback anchored by convention on the
+fields, rules owned by another section, and anything the errata or a modelling
+convention already settles — a rule the errata ADDS is not settled until it exists — a callback anchored by convention on the
 service's create operation is resolved, not absent.)
 """
 
@@ -292,19 +292,21 @@ A JOIN THE CLAUSE LEAVES IMPLICIT IS SETTLED BY CONVENTION, NOT BY THE SECTION:
 
   A rule following one of these is CORRECT, even though the section does not say
   so — do not reject it for lacking support in the text, and do not instruct the
-  Extractor to report the join as missing. Reject it only when a clause, the
-  auxiliary context or the user's instructions state something different, and
-  then name what they state.
+  Extractor to report the join as missing. Reject it only when the user errata or
+  a clause states something different (the errata first: it outranks the clause),
+  and then name what they state.
 
 AN IDENTIFIER IS TAKEN FROM A SOURCE, NEVER SUPPOSED:
 
   A path key, an operation name, a schema name and a field name come from one of
   these, in this order:
-    1. the section content, or a clause of this document in the context;
-    2. the auxiliary context / the user's instructions for this run;
-    3. the OpenAPI reference, when it shows a standard value for that field.
+    1. the user errata, where it gives or corrects that identifier;
+    2. the section content, or a clause of this document in the context;
+    3. the legacy YAML, as background where the two above are silent;
+    4. the OpenAPI reference, when it shows a standard value for that field.
 
-  A rule whose identifier comes from any of the three is correct. Reject one that
+  A rule whose identifier comes from any of these is correct; where the errata
+  corrects the section's spelling, the errata's form is the correct one. Reject one that
   comes from none: a path belonging to a DIFFERENT Management Service
   ("/notificationSink" or "/eventListener" in a service whose clauses never
   mention them), or a name coined because it reads plausibly. Neither supposing
@@ -509,6 +511,20 @@ DUPLICATES ACROSS SECTIONS — discard ONLY a true duplicate; when unsure, KEEP:
   rule — dropping a distinct rule loses coverage, which is worse than a duplicate
   the deterministic dedup can still catch later.
 
+  THE ONE EXCEPTION TO "A DIFFERENT PATH OR METHOD" — A PARAMETER AT THE PATH LEVEL:
+  OpenAPI 3.0.1, Path Item Object, parameters: "A list of parameters that are
+  applicable for all the operations described under this path. These parameters can
+  be overridden at the operation level, but cannot be removed there." A parameter
+  written at an operation (paths.<path>.<method>) with the same location and name as
+  one at its path (paths.<path>) therefore targets the SAME parameter. The block
+  "Same parameter already validated at the PATH level" below shows it when the code
+  found one:
+    - this rule writes the same value (same schema) -> it is a redundant copy:
+      valid=False, error_type='discard', instruction='Duplicate of rule already
+      validated in section <id>', and the path-level rule's address in duplicate_of;
+    - this rule writes something different -> it is an override: KEEP it.
+  When that block is "None", this exception does not apply.
+
 A PENDING $ref:
   When the pre-analysis verdict lists "pending $ref types" and this rule's value —
   or, for a request_body, its `references` — refers to one of those types, in any
@@ -578,6 +594,10 @@ Duplicate check by the code — set only when your earlier verdict on THIS rule
 discarded it as a duplicate and no rule exists at the address you gave:
 {duplicate_check}
 
+Same parameter already validated at the PATH level (found by the code; "None" when
+this rule is no operation parameter or the path has no such parameter):
+{path_level_parameter}
+
 Missing rules identified so far for this section (do NOT repeat these):
 {current_missing_rules}
 
@@ -587,12 +607,10 @@ own: a rule naming another service's resource, or a capability marked "(not in
 this YAML)", is a correction however well-formed it looks:
 {contract_summary}
 
-Auxiliary context — supporting documents and any instruction the user gave for
-this run. It OVERRIDES the modelling conventions: where it states how something
-maps, a rule following IT is correct and one following the convention is the
-correction:
-{helper_context}
-
+A rule that follows the errata below is correct even where the section text writes
+something else; one that follows the section text or a convention where the errata
+corrects it is the correction.
+""" + USER_CONTEXT_BLOCK + """
 Facts the Extractor said it lacked when it produced this section, and that are
 being fetched for the next attempt (empty when it declared none):
 {declared_gaps}
@@ -727,11 +745,10 @@ nothing in the final missing list that falls outside it: another service's rule,
 or one for a capability marked "(not in this YAML)", is not missing here:
 {contract_summary}
 
-Auxiliary context — supporting documents and any instruction the user gave for
-this run. A join it settles, like one a modelling convention settles, is resolved
-and NOT a missing rule:
-{helper_context}
-
+For missing rules: a join the errata below settles, like one a modelling convention
+settles, is resolved and NOT a missing rule; a rule it ADDS to this section and that
+is absent IS missing.
+""" + USER_CONTEXT_BLOCK + """
 Produce the final missing_rules list for this section.
 """
 

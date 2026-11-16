@@ -7,7 +7,7 @@ The Extractor processes one section at a time. For each section it receives:
   - The full section content from the 3GPP document
   - The extraction_focus defined by the Planner for that section
   - The OpenAPI spec overview as reference
-  - Optional helper context from auxiliary 3GPP documents
+  - The user's errata (helper_context) and an optional legacy YAML
 
 It returns a structured list of RawRule objects.
 
@@ -19,6 +19,7 @@ Constants:
 """
 
 from langchain_core.prompts import ChatPromptTemplate
+from openapi_rulesbank.prompts.user_context import USER_CONTEXT_BLOCK
 from openapi_rulesbank.prompts.rule_type_definitions import rule_type_definitions_for_template
 
 # The one definition of each rule type, the same in every stage (see
@@ -96,7 +97,10 @@ from; everything else only helps you phrase what is already there:
     do not emit it.
   - The other inputs are REFERENCE, never a source. Do NOT turn anything found only
     in the "Stage 2 context", the "Sibling stage 3 context", the OpenAPI reference,
-    or the auxiliary context into a rule. They exist solely to correct or complete
+    or the legacy YAML into a rule. The USER ERRATA is the exception: it outranks
+    the section text, so what it corrects in this section is written in its
+    corrected form, and what it adds to what this section covers IS a rule of this
+    section. They exist solely to correct or complete
     a rule the section content already supports — e.g. the canonical operation
     name, the real resource path, the exact schema name/casing. If a property,
     path, or code is in one of those contexts but NOT in the section content, it is
@@ -272,11 +276,12 @@ IS THE VALUE SPECIFIED IN THE SPEC?
           rule, AND report it in missing_context, naming the field and the value.
         AN IDENTIFIER OF THIS SERVICE — a path key, an operation name, a schema
           name, a field name. Take it from a source, in this order:
-            1. this section, or a clause of this document in the context above —
+            1. the user errata, where it gives or corrects that identifier;
+            2. this section, or a clause of this document in the context above —
                a section stating "Resource URI: {{X}}" has declared its path key,
                and that is the value, not a gap;
-            2. the auxiliary context / the user's instructions for this run;
-            3. the OpenAPI reference, where it shows a standard value for that
+            3. the legacy YAML, as background where the two above are silent;
+            4. the OpenAPI reference, where it shows a standard value for that
                field.
           Never suppose one and never invent one. Forbidden above all is carrying
           one over from where it does not apply: another Management Service in
@@ -286,7 +291,7 @@ IS THE VALUE SPECIFIED IN THE SPEC?
           is that failure — the rule looks complete and points at a resource that
           does not exist here. Nor is a non-identifier a safer answer: an empty
           path key, or the notification's own name used as one, is not.
-          When none of the three sources gives it, emit what the section does
+          When none of these sources gives it, emit what the section does
           support and report the missing identifier in missing_context.
 
   Both halves of the OPENAPI DETAIL case are required. Emit the rule: silence in a
@@ -332,10 +337,9 @@ placeholder, do not fall back to a shape you know is wrong.
     parameters, request body media type, named types as $ref, allOf for a base
     type): apply them the same way.
 
-  PRECEDENCE, highest first: what a clause of this document states; the auxiliary
-  context or the user's instructions; these conventions. A convention is the
-  answer only where the two above are silent, and it is overridden the moment
-  either speaks.
+  PRECEDENCE, highest first: the user errata; what a clause of this document
+  states; the legacy YAML; these conventions. A convention is the answer only
+  where the three above are silent, and it is overridden the moment one speaks.
 
 RULE TYPES — for each rule, assign exactly one rule_type and fill openapi_mapping accordingly:
 
@@ -805,16 +809,20 @@ type is in:
      element (items); a map value (additionalProperties); a member of
      allOf / oneOf / anyOf; a schema that is itself just a $ref.
 
+A DEFINITION TABLE WRITES ITS OWN DATA TYPES. When this section defines a type, each
+attribute takes the data type its table gives (a primitive such as string or
+integer, or a named type). A type name written for an attribute of the same name
+elsewhere — a mapping table of another clause, the reference memory, the pending
+list above — never replaces it: an attribute the table types as string is a string
+property, not a $ref, even when another clause names a type for it.
+
 A type is never taken as local merely because it is missing from the memory —
 being unlisted means its origin has not been stated yet, not that it is local.
 {ref_memory}
 
-Auxiliary context — supporting 3GPP documents and any instructions the user
-supplied for this run. Anything here about how to map something OVERRIDES the
-modelling conventions above: it is the decision for this service, and the
-conventions are only the default where it is silent. Empty when none was given:
-{helper_context}
-
+Write the corrected form wherever the errata below corrects the specification, and
+every rule it adds for this section.
+""" + USER_CONTEXT_BLOCK + """
 {correction_task}
 """
 

@@ -12,9 +12,11 @@ HOW IT WORKS:
        which cuts on every heading (qdrant_3gpp_rag's split_sections) and optionally
        filters sections by keywords
        (see FILTER_SYMBOLIC_TITLES and FILTER_BY_KEYWORDS in settings.py).
-    3. Loads each auxiliary 3GPP document and truncates to 2000 chars each,
-       joining them into a single helper_context string. If a legacy_yaml_path
-       is provided, that previous-release YAML is also appended as extra context.
+    3. Loads each --aux file (the user's errata), cut at AUX_DOC_MAX_CHARS, and
+       joins them into helper_context — the errata and nothing else. If a
+       legacy_yaml_path is provided, that previous-release YAML goes to its own
+       field, legacy_yaml_context (it ranks below the section text; the errata
+       ranks above it).
        The rules are built from the spec sections only; the document's Annex A
        (the embedded target YAML) is deliberately NOT used as context.
     4. Reads the local OpenAPI specification snapshot from
@@ -33,9 +35,10 @@ State writes:
     parsed_sections           (list[dict]) — relevant sections from the main doc.
                                              Each dict: {section_id, title, content}.
                                              Only sections with OpenAPI keywords are kept.
-    helper_context            (str)        — auxiliary docs (+ optional legacy YAML),
-                                             concatenated. Used by Planner and Extractor
-                                             for background context.
+    helper_context            (str)        — the user's errata (--aux), concatenated.
+                                             Highest precedence in every prompt.
+    legacy_yaml_context       (str)        — previous-release YAML (--legacy-yaml),
+                                             background only; "" if none.
     openapi_reference_context (str)        — full text of the local OpenAPI spec snapshot.
                                              Used by Planner as overview reference.
                                              Empty string if data/references/openapi_reference/
@@ -106,22 +109,26 @@ def reader_node(state: RuleBankState) -> dict:
     # target YAML) is deliberately not injected as context.
     target_yaml = state.get("target_yaml") or TARGET_YAML
 
+    # helper_context holds ONLY the user's errata: it outranks the section text in
+    # every prompt (prompts/user_context.py), so nothing of lower rank may ride in it.
+    helper_context = "\n\n---\n\n".join(helper_parts)
+
     # --- Legacy OpenAPI YAML (optional, previous release) ---
     # When a legacy YAML path is provided (main.py --legacy-yaml), load it as
-    # extra context for building the rules (e.g. a Rel-17 YAML when targeting
-    # Rel-18). It is a valid .yaml file, so loaded as-is and truncated.
+    # background for building the rules (e.g. a Rel-17 YAML when targeting
+    # Rel-18). Kept in its own field: it ranks BELOW the section text, unlike the
+    # errata, so the two must never share a block.
+    legacy_yaml_context = ""
     legacy_yaml_path = state.get("legacy_yaml_path", "")
     if legacy_yaml_path:
         legacy_yaml = load_markdown(legacy_yaml_path)[:LEGACY_YAML_MAX_CHARS]
-        helper_parts.append(
+        legacy_yaml_context = (
             f"Legacy OpenAPI YAML for reference ({target_yaml}):\n" + legacy_yaml
         )
         logger.info(
-            f"Appended legacy YAML from '{legacy_yaml_path}' to helper_context "
+            f"Loaded legacy YAML from '{legacy_yaml_path}' into legacy_yaml_context "
             f"({len(legacy_yaml)} chars)."
         )
-
-    helper_context = "\n\n---\n\n".join(helper_parts)
 
     # --- Annex text, kept ONLY to resolve external $ref filenames ---
     # The embedded OpenAPI annex was excluded from extraction (see parse_sections),
@@ -158,6 +165,7 @@ def reader_node(state: RuleBankState) -> dict:
         "parsed_sections":          parsed_sections,
         "excluded_sections_reader": excluded_sections_reader,
         "helper_context":           helper_context,
+        "legacy_yaml_context":      legacy_yaml_context,
         "annex_text":               annex_text,
         "design_rule_specs":        rule_specs,
         "target_spec_number":       target_spec_number(main_doc),

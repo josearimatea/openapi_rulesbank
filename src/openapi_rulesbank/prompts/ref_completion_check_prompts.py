@@ -17,6 +17,8 @@ Exports:
 
 from langchain_core.prompts import ChatPromptTemplate
 
+from openapi_rulesbank.prompts.user_context import ERRATA_BLOCK
+
 _TASK = """\
 A rule that ALREADY EXISTS — written and judged in its own section, with the target of
 its $ref to a type pending, because no section had stated where that type is defined —
@@ -31,9 +33,11 @@ Check ONLY the completion:
   2. That is the only change: the rest of the value (media type, array and items,
      allOf / oneOf / anyOf members, other $refs) and the other references are as
      they were before.
-  3. The settled facts themselves are plausible: what THIS section's text says about
-     the type agrees with the origin and file given, and the settled name is a type
-     (not a field or an attribute of one).
+  3. The settled facts themselves are plausible: what THIS section's text — or the
+     user errata, which outranks it — says about the type agrees with the origin and
+     file given, and the settled name is a type (not a field or an attribute of one).
+     An origin the errata states is a stated origin, even where the section text
+     says nothing about it.
 
 How the rules are shown: a reference reads "<file>#<Name>"; "(this document)#<Name>"
 means file "" — the internal target "#/components/schemas/<Name>". A pending $ref was
@@ -56,7 +60,8 @@ AFTER (completed here):
 
 What THIS section says (its text):
 {section_content}
-"""
+
+""" + ERRATA_BLOCK
 
 ref_completion_reflector_prompt = ChatPromptTemplate.from_messages([
     ("system", _TASK + """

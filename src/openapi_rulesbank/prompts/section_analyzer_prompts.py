@@ -30,6 +30,7 @@ any spec flows through the same path.
 """
 
 from langchain_core.prompts import ChatPromptTemplate
+from openapi_rulesbank.prompts.user_context import ERRATA_BLOCK, USER_CONTEXT_BLOCK
 from openapi_rulesbank.prompts.rule_type_definitions import rule_type_definitions_for_template
 
 # The one definition of each rule type, the same in every stage (see
@@ -283,11 +284,20 @@ FIRST THAT ANSWERS:
   spec, and the import does not stop being one for that reason.
   If yes: `references`, with the spec the memory gives.
 
-  CHECK 4 — ORIGIN NOT STATED. Reached only when 1–3 all failed. The section USES
+  CHECK 3b — DOES THE USER ERRATA STATE WHERE IT IS DEFINED? The errata (below)
+  is written by the user for this specification and service, and outranks its
+  text. It may state what the specification never does: that a type the text only
+  uses is imported from another spec (and in which file).
+      "<TypeName>: imported from TS 11.111, file <File>.yaml"   -> import
+  If yes: `references`, with that spec. The file is then found by the filename
+  lookup that runs after you.
+
+  CHECK 4 — ORIGIN NOT STATED. Reached only when 1–3b all failed. The section USES
   a named type — anywhere: a response or body table, a parameter table, an
   attribute table, a sentence — that is not a primitive (string, integer, boolean,
   …), and nothing you were given says where it is defined: no clause of this
-  document beside it, no spec paired with it, nothing in the memory.
+  document beside it, no spec paired with it, nothing in the memory, nothing in
+  the user errata.
       e.g. "| ErrorResponse | 4xx/5xx | Returned in case of an error |"
            "| filter | query | Filter | … |"
   Then its origin is NOT KNOWN. Do not presume either way — it may be defined later
@@ -396,6 +406,9 @@ Reference memory so far (types seen in earlier sections, 'type -> source spec'):
 Design-rule specs of this solution set (from the document's References clause; for
 `design_rule_queries`):
 {design_rule_specs}
+
+""" + ERRATA_BLOCK + """For CHECK 3b: a row or sentence of the errata that pairs a type with a spec (and
+file) states where that type is defined.
 
 Section Title: {section_title}
 
@@ -659,7 +672,9 @@ A. UPDATE THE REFERENCE MEMORY. For each external type this section references,
    SOURCES. Answer them one at a time, in this order:
 
    Q1 — WHICH SPEC DEFINES IT? Answer ONLY from: a row or sentence of THIS
-   SECTION naming the type and the spec together, or the reference memory above.
+   SECTION naming the type and the spec together, the reference memory above, or a
+   row or sentence of the USER ERRATA naming the type and the spec together (Phase
+   1's CHECK 3b; the errata outranks the section text).
    THE FETCHED TEXT NEVER ANSWERS Q1 — a spec number sitting near a type in
    retrieved text does not make it that type's origin, and recording one that way
    puts a false origin in the memory every later section then trusts.
@@ -699,6 +714,13 @@ A. UPDATE THE REFERENCE MEMORY. For each external type this section references,
    make the choice clear, leave the filename empty and say so in the note — a
    reported gap beats guessing the wrong file. Choose ONLY from the listed options;
    never type a file that is not among them, and never derive one from a number.
+
+   A DEFINITION TABLE WRITES ITS OWN DATA TYPES. When THIS section defines a type, the
+   data type its table gives each attribute (a primitive such as string or integer,
+   or a named type) is that attribute's data type. A type name another section wrote
+   for an attribute of the same name (a mapping table of another clause, an entry in
+   the reference memory) never replaces it, and is no type THIS section uses: write
+   no memory entry for it here and do not list it in `pending_ref_types`.
 
    Q3 — IS THIS TYPE'S $ref TARGET PENDING? Every type whose ORIGIN IS NOT
    STATED (Phase 1 CHECK 4, source_spec empty) is pending — add it to
@@ -877,12 +899,9 @@ another:
 Section ID   : {section_id}
 Section Title: {section_title}
 
-Auxiliary context — supporting documents and any instruction the user gave for
-this run. It is the FIRST step of the callback-anchor cascade and outranks every
-other source: where it states how something maps for this service, that is the
-decision:
-{helper_context}
-
+The errata below is the FIRST step of the callback-anchor cascade, and a source for
+Q1 (where a type is defined).
+""" + USER_CONTEXT_BLOCK + """
 Section content:
 {section_content}
 
@@ -1022,6 +1041,13 @@ Section Title: {section_title}
 
 Section content (your PRIMARY evidence — candidates and skips are judged from here):
 {section_content}
+
+""" + ERRATA_BLOCK + """For the candidates: where the errata above corrects this section's text, write the
+candidate in the corrected form; where it adds something to what this section
+covers (a response, a media type, a composition, a member the text leaves out), that
+is a candidate of this section; where it says something the text suggests is not
+there (e.g. a parameter that is really a body), leave it out. Its precedence is
+stated in its block.
 
 Pre-analysis of this section (CONTEXT ONLY — an earlier pass's opinion, not an
 order; you may disagree with it based on the content above):

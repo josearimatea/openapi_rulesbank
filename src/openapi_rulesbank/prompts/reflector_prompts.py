@@ -18,6 +18,7 @@ Constants:
 """
 
 from langchain_core.prompts import ChatPromptTemplate
+from openapi_rulesbank.prompts.user_context import USER_CONTEXT_BLOCK
 from openapi_rulesbank.prompts.rule_type_definitions import rule_type_definitions_for_template
 
 # The one definition of each rule type, the same in every stage (see
@@ -143,8 +144,8 @@ For each rule, reason through the following questions:
      operation); variables of the common URI structure belong to the base URL and
      are not path parameters; an attribute typed by a named type is a $ref to it.
      A rule following one of these is RIGHT, however little the section says about
-     it. It is wrong only where a clause of this document or the auxiliary context
-     above states otherwise — both of which outrank a convention.
+     it. It is wrong only where the user errata or a clause of this document states
+     otherwise — both outrank a convention, and the errata outranks the clause.
      NAMES HAVE THREE FORMS, ONE PER POSITION, and the spec uses all three for the
      same concept. Judge an identifier against the form its position requires:
        - TYPE (a schema): UpperCamelCase, acronyms normalised to an initial
@@ -276,11 +277,9 @@ belong in the final set however well it is written, and neither does one for a
 capability marked "(not in this YAML)":
 {contract_summary}
 
-Auxiliary context — supporting documents and any instruction the user gave for
-this run. It OVERRIDES the modelling conventions below: where it states how
-something maps, that is the answer, and a rule following it is correct:
-{helper_context}
-
+A rule that departs from the section text because the errata below says so is
+judged against the errata, not against the section text, and it is correct.
+""" + USER_CONTEXT_BLOCK + """
 Section content (the source from which this rule was extracted):
 {section_content}
 
@@ -582,11 +581,9 @@ another service's resource, or for a capability marked "(not in this YAML)", is
 not a gap to report:
 {contract_summary}
 
-Auxiliary context — supporting documents and any instruction the user gave for
-this run. It OVERRIDES the modelling conventions: where it states how something
-maps, that is the answer, and neither a query nor a missing rule is needed for it:
-{helper_context}
-
+For missing rules: what the errata below settles needs neither a query nor a missing
+rule; what it ADDS to this section and is absent IS a missing rule.
+""" + USER_CONTEXT_BLOCK + """
 Section content:
 {section_content}
 

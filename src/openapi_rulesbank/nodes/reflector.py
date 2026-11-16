@@ -158,7 +158,8 @@ def _retrieve_missing_context(
     return "\n\n".join(blocks)
 
 
-def _check_ref_completion(rule: dict, chain, sections_index: dict, i: int, n: int) -> dict:
+def _check_ref_completion(rule: dict, chain, sections_index: dict, i: int, n: int,
+                          helper_context: str = "") -> dict:
     """The Reflector's check of a $ref target completed by code in this section.
 
     The rule was judged in its own section; only the change is checked here, with
@@ -179,6 +180,7 @@ def _check_ref_completion(rule: dict, chain, sections_index: dict, i: int, n: in
         "after":             format_rule(rule),
         "section_content":   sections_index.get(c["section_id"], {}).get(
             "content", "Section content not available."),
+        "helper_context":    helper_context or "None provided.",
     })
     logger.debug(
         f"  → completion score={result.reflector_score:.2f}  "
@@ -211,6 +213,7 @@ def reflector_node(state: RuleBankState) -> dict:
     # the modelling conventions the Extractor follows, so both phases need it to
     # judge a rule the same way the Extractor built it.
     helper_context = state.get("helper_context", "") or "None provided."
+    legacy_yaml_context = state.get("legacy_yaml_context", "") or "None provided."
     # Which service the rules are for. Without it a judgement cannot tell an
     # identifier of this service from one recalled from another.
     contract_summary = (
@@ -267,7 +270,7 @@ def reflector_node(state: RuleBankState) -> dict:
     for i, rule in enumerate(raw_rules):
         if rule.get("completes"):
             reflected_rules.append(_check_ref_completion(
-                rule, check_chain, sections_index, i, len(raw_rules)))
+                rule, check_chain, sections_index, i, len(raw_rules), helper_context))
             continue
         mapping = rule.get("openapi_mapping", {})
         section_id = rule.get("section_id", "")
@@ -324,6 +327,7 @@ def reflector_node(state: RuleBankState) -> dict:
             # What the user supplied for this run. It outranks the modelling
             # conventions, so the judgement has to see it.
             "helper_context":  helper_context,
+            "legacy_yaml_context":  legacy_yaml_context,
             "contract_summary": contract_summary,
         })
 
@@ -449,6 +453,7 @@ def reflector_node(state: RuleBankState) -> dict:
             "section_id":            section_id,
             "section_content":       section_content,
             "helper_context":        helper_context,
+            "legacy_yaml_context":        legacy_yaml_context,
             "contract_summary":      contract_summary,
             "current_rules":         "\n".join(current_rule_lines),
             "already_validated_rules": already_validated_str,
