@@ -195,9 +195,23 @@ N.34 [A VERIFICAR] NotifyMoiAttributeValueChanges.additionalText = $ref Addition
   APLICADO (13/nov): a regra nos prompts da Fase 2 (antes da Q3: "A DEFINITION TABLE WRITES ITS
   OWN DATA TYPES" — nome de outra seção não substitui o tipo da tabela; não escrever entrada de
   memória nem pendente para ele) e do Extractor (antes de "A type is never taken as local").
-  PROPOSTO, não aplicado: no código, só virar pendente o tipo sem origem que a Fase 1 referenciou
-  NESTA seção (o tipo que só a Fase 2 escreveu não). Determinístico; hoje o prompt luta contra
-  uma instrução que o código cria.
+  A FASE 2 PODE ESCREVER ENTRADAS EXTRAS NA MEMÓRIA (conferido 13/nov): o schema dela diz "built
+  from the Phase 1 references, the RAG results and this section", e o código prevê "a type
+  Phase 2 added that Phase 1 did not reference". No run de 09/nov, 23 das 48 pré-análises
+  escreveram um tipo fora das referências da Fase 1; quase sempre certo (o tipo que a seção
+  define — Resource, Scope, PatchItem, as enumerações — ou um local que ela usa). Errado só quando
+  a entrada extra é de origem desconhecida e a seção não a usa, porque o código a tornava
+  pendente: 208 AdditionalText (N.34), 189 ErrorResponseGet (4XX/5XX já pendentes com esse tipo na
+  1a tentativa: segunda causa do N.32), 188 ErrorResponseDefault (sem efeito: o Extractor escreveu
+  ErrorResponse). "unknown" é o rótulo da memória (Fase 1, CHECK 4, sem spec); pending_ref_types
+  é a lista da seção para o Extractor; o código acrescenta a ela todo "unknown" de new_refs.
+  APLICADO (13/nov, decisão do usuário): o código só acrescenta à lista de pendentes um tipo
+  "unknown" que a Fase 1 DESTA seção listou (extractor.py, used_here). A lista que a própria Fase
+  2 escreve NÃO é filtrada: ela põe ali, com razão, tipos usados sem arquivo conhecido (Q3), e
+  filtrar faria um tipo que a Fase 1 esqueceu sair com $ref local, sem completar depois. Um tipo
+  usado que a Fase 1 esqueça continua pendente pelo caso 3 do Extractor (memória "ORIGIN NOT
+  STATED"). Três proteções no N.34 agora: o filtro e as duas regras de prompt; medir no run a
+  regra additionalText da 208 (e se a Fase 2 põe sozinha um tipo não usado na lista).
 
 N.36 [A VERIFICAR] MoiChange.value E MoiChange.oldValue = object.
   Seção 205. A tabela 12.1.1.4.1a.4 diz "any type" para os dois; Rel-18: value: {} e

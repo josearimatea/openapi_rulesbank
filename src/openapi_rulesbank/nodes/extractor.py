@@ -411,9 +411,16 @@ def _analyze_section(
             entry.update({"origin": "local", "spec": "", "file": ""})
             new_refs[t] = entry
 
-        # Every type whose origin is still not stated is pending, whatever Phase 2
-        # wrote — the decision is the text's, and here the text said nothing.
-        unknown = [t for t, v in new_refs.items() if (v or {}).get("origin") == "unknown"]
+        # Every type THIS section uses whose origin is still not stated is pending,
+        # whatever Phase 2 wrote — the decision is the text's, and here the text said
+        # nothing. "Uses" is Phase 1's list for this section: Phase 2 may carry into
+        # new_refs a type of unknown origin from an earlier section that this section
+        # never uses (run 09/nov: AdditionalText in 208, whose table says string;
+        # ErrorResponseGet in 189), and making it pending here told the Extractor to
+        # write a $ref the section does not state (Problems N.34, N.32).
+        used_here = {r.type_name for r in imports.references if r.type_name}
+        unknown = [t for t, v in new_refs.items()
+                   if (v or {}).get("origin") == "unknown" and t in used_here]
         if unknown:
             analysis.pending_ref_types = sorted(
                 set(analysis.pending_ref_types or []) | set(unknown)
