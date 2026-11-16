@@ -174,7 +174,7 @@ N.33 [A VERIFICAR] DELETE 4XX/5XX DESCARTADOS.
   NotificationHeader, Resource, notificationTarget, className; contract_builder: ProvMnS, PerfMnS).
   Tratar caso a caso, depois.
 
-N.8 [CAUSA ACHADA] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
+N.8 [A VERIFICAR] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
   Certos no run 09/nov (iguais ao Rel-18): Resource, MoiChange, CorrelatedNotification,
   NotifyMoiAttributeValueChanges, NotifyMoiChanges, NotifyEvent.
   Errados:
@@ -185,7 +185,42 @@ N.8 [CAUSA ACHADA] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
               O scopeType M sem condição: no Rel-18 também fora ("extra útil" no 03).
   CAUSA: a regra do prompt (required = M com nome que a spec não torna condicional) está certa,
   mas a condição está em outra seção, que o Extractor da seção do tipo não vê.
-  A DECIDIR: como a condição escrita em outra seção chega à seção do tipo.
+  INVESTIGADO (13/nov, log 09/nov): PatchItem — a condição está no stage 2 com OUTRO NOME
+  ("nodeValue ... shall be absent for remove", 11.1.1.3 e 11.1.1.4a); Scope — numa seção
+  POSTERIOR (Enumeration ScopeType, 219), que a memória entre seções (só para a frente) não leva.
+  A convenção do required no prompt já dizia "or elsewhere", mas a informação não chegava; na 203
+  o Reflector viu o stage 2 dizendo opcional e o descartou ("excludes those clauses as rule
+  sources"). Opções avaliadas: (A) Fase 1 escreve consultas; (B) busca automática pelo nome
+  (não acharia nodeValue); (C) rever o required depois (retirada, complexidade do N.37); (D) laço
+  lacuna -> consulta (depende do Extractor perceber). Escolhida A.
+  APLICADO (13/nov, commit fe4ed2c + ajuste sem commit em 16/nov):
+    - Fase 1: presence_queries (uma por atributo M) quando a seção DEFINE um tipo;
+    - a pré-análise busca na própria spec (mesma MnS, todos os stages, a seção fora;
+      PRESENCE_RETRIEVE_CHUNKS = 3); SÓ passa adiante trecho com expressão de ausência ("absent",
+      "present only", "ignored if present", "not present"...);
+    - o bloco vai para a Fase 2, o guia do Extractor e o veredito (Reflector/Validator);
+    - regra: o atributo M só sai do required se a frase cita ESSE atributo (ou um nome que o
+      texto liga ao mesmo dado) E diz ausente/presente só em algum caso/ignorado; tabela de M/O
+      não conta; na dúvida, fica. A convenção do required diz que a condição de outra cláusula
+      conta como a do próprio texto, inclusive no stage 2.
+  PROBE (tests/investigation/provmns/test_presence_conditions.py; pré-análise + Extractor, sem
+  Reflector/Validator):
+    - 1a versão, sem o filtro de ausência e com regra frouxa: PIOROU (MoiChange [], PatchItem
+      [value]) — o ruído das buscas virou "condição". MAS esse teste rodou na 28532-i00 por engano
+      (ver abaixo): resultado sem valor como medida; o efeito do ruído é real.
+    - Busca sozinha, sem LLM, na i20: acha o Scope (topo) e o PatchItem ("value shall be absent
+      for remove operations" no topo; até a consulta da Fase 1, na 3a posição); no MoiChange não há
+      condição e a busca devolve só ruído.
+    - Versão final, na i20 (log data/outputs/diagnostic/presence_conditions_i20_20261113.log):
+      Scope sem required (= Rel-18; antes [scopeType, scopeLevel]); MoiChange [notificationId, op,
+      path] (= Rel-18, controle intacto); PatchItem [op, path, value] (igual a antes).
+  RESÍDUO ACEITO (decisão do usuário, 16/nov): PatchItem.value. A evidência chega ("For remove, the
+  nodeValue is absent"), mas a spec não liga nodeValue a PatchItem.value: o único mapeamento
+  explícito de nodeValue é o NETCONF (12.1.3.1.4a, L7976); para REST a ligação vem do JSON Patch
+  (RFC 6902), que a spec só cita. Há um caminho indireto (12.1.1.1.4.2 modificationList ->
+  array(PatchItem); stage 2: item = modifyOperator, path, nodeValue), mas afrouxar a regra para
+  segui-lo traz de volta o risco que estragou o MoiChange. Erro conservador: um campo a mais.
+  A MEDIR no run completo: as três, com Reflector e Validator.
 
 N.34 [A VERIFICAR] NotifyMoiAttributeValueChanges.additionalText = $ref AdditionalText.
   Seção 208. A tabela do tipo (12.1.1.4.1a.7) diz string; o Rel-18 e as notificações 206 e 207
@@ -228,6 +263,8 @@ N.34 [A VERIFICAR] NotifyMoiAttributeValueChanges.additionalText = $ref Addition
   regra additionalText da 208 (e se a Fase 2 põe sozinha um tipo não usado na lista).
 
 N.36 [A VERIFICAR] MoiChange.value E MoiChange.oldValue = object.
+  PROBE 13/nov (i20, só pré-análise + Extractor): MoiChange.value/oldValue e PatchItem.value
+  saíram {} (missing_context: "emitted as the unconstrained schema {}"). Falta o run completo.
   Seção 205. A tabela 12.1.1.4.1a.4 diz "any type" para os dois; Rel-18: value: {} e
   oldValue: {}. "object" rejeita escalares e arrays. Achado na medição de 09/nov (juiz: errado,
   confirmado na revisão). O PatchItem.value (210), também "any type", saiu {} — certo.
@@ -431,6 +468,20 @@ D.10 [DECIDIDO 10/nov] RESPOSTAS DE ERRO: default x 4XX/5XX NA MESMA OPERAÇÃO.
 =============================================================================
 3. SEM PROVA / A MEDIR
 =============================================================================
+
+PROBES NA VERSÃO ERRADA DA SPEC [FEITO 16/nov, decisão do usuário: "tudo para a i20"]: config/paths.py TSPEC_DATA_TEST_FILE
+  aponta para Dataset/.../28532-i00.md; os runs completos usam --doc data/inputs/3gpp/md/
+  28532-i20.md. A i00 não tem, por exemplo, a cláusula 11.1.1.4a changeMOIs (nenhum "nodeValue")
+  e numera as seções de outro jeito (Type Scope = 384 na i00, 203 na i20). Usam o padrão: 15
+  scripts em tests/investigation (provmns e perfmns), test_pipeline_10sections.py e 7 notebooks
+  em tests/unit. Um probe nesses scripts mede outra versão da spec. Só o
+  test_presence_conditions.py foi corrigido (i20 fixa).
+  FEITO: TSPEC_DATA_TEST_FILE = data/inputs/3gpp/md/28532-i20.md. Conferido: todas as cláusulas
+  que os 14 scripts de investigação/integração pedem pelo número existem na i20 (parse_sections).
+  test_pipeline_10sections.py pedia ids da i00 (323-356): trocados pelos da i20 (mesmos títulos:
+  140, 142-145, 163-166, 174). test_gap_retrieval_loop.py dava ao banco o nome "28532-i00"
+  fixo: agora vem do arquivo. Os notebooks citam a i00 só em saídas antigas. O run completo não
+  usa essa variável (recebe --doc).
 
 N.26 [SEM PROVA] origem "asked_not_created" do unresolved_missing: não aconteceu no run de
   09/nov (unresolved_missing vazio, certo). Medir quando uma faltante pedida não for criada.
