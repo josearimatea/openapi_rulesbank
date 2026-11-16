@@ -750,26 +750,40 @@ seção). O pipeline continua sem adivinhar, e a coluna "Estado" diz se a errata
 | `modificationsIn` como **query** | changeMOIs, tabela 12.1.1.1.8-1, L5311 (k00: L5126, igual) | nenhum query param; o mesmo dado (`modificationList`) é o **corpo** na 12.1.1.1.4.2 e na cláusula SS do PATCH | 1 extra no run de 07/nov (N.11); **na errata** (07/nov) |
 | `scope` e `filter` do DELETE | IS 12.1.1.1.5-1 diz `n/a`; SS 12.1.1.3.2.1.3.4-1 diz `O` | não tem | spec x YAML; o `openapi_analysis` conta como melhoria |
 
-### O que a spec não diz
+### O que a spec não diz (e por isso está na errata)
 
-Fatos do YAML oficial que não estão em nenhum texto da spec. Procurei no corpo da 28.532 (L4964-11512, até
-o Anexo A), na `28623-i40.md` e na parte do FaultMnS. Nenhum agente teria como deduzi-los, porque estão só
-no Anexo A, que é o próprio YAML. Ler o Anexo seria copiar a resposta. Se entrarem, é como **entrada a
-mais do usuário**, que registra que vieram de fora da spec. Por isso não contam como defeito do pipeline.
+Fatos do YAML oficial que não estão em nenhum texto da spec. Procurei no corpo da 28.532 (até o Anexo A, L11512),
+na `28623-i40.md` e na parte do FaultMnS. Nenhum agente teria como deduzi-los, porque estão só no Anexo A, que é o
+próprio YAML. Ler o Anexo seria copiar a resposta. Entram como **entrada a mais do usuário** (bloco "Information the
+spec does not give" da errata), que registra que vieram de fora da spec. Por isso não contam como defeito do pipeline.
+Lista conferida em 13/nov contra a errata atual.
 
-| Fato do oficial | O que a spec traz | Efeito no run de 07/nov | Estado |
+| Fato do oficial | O que a spec traz | Efeito sem a errata | Na errata |
 |---|---|---|---|
-| `ErrorResponseDefault` e `ErrorResponsePatch` vêm de `TS28623_ComDefs.yaml` | os nomes, nas tabelas IS; não estão na tabela de importados 12.1.1.4.1-2 nem na 28623-i40.md | 5 regras com `$ref` local e nota (N.7) | **na errata** (07/nov) |
-| `SpecificProblem` vem de `TS28532_FaultMnS.yaml` | só o nome, como tipo de campo (L5544, L7221) | 1 regra com `$ref` local e nota | **na errata** (07/nov) |
-| `ErrorResponseGet` no `default` do GET | a tabela SS diz `ErrorResponse` | o valor difere | **na errata** (07/nov) |
-| media types `vnd.3gpp.object-tree-hierarchical+json` e `-flat+json` do GET 200 | nada | o instrumento não os conta | **na errata** (07/nov) |
-| `anyOf` dos NRMs em `Resource` (§3.10) | "contained in the NRM definitions", sem nomes | 2 faltantes | **na errata** (07/nov), que é o helper_context |
-| 200 (`Resource`) e 204 do PATCH | saída e status sem código; delega à TS 32.158 cl. 6.4.2/6.4.3 | 2 faltantes | **na errata** (07/nov) |
+| `ErrorResponseDefault`, `ErrorResponseGet` e `ErrorResponsePatch` vêm de `TS28623_ComDefs.yaml` | só os nomes, nas tabelas IS→SS; não estão na tabela de importados 12.1.1.4.1-2 nem no texto da 28623-i40.md | `$ref` local (N.7) | sim (07/nov) — mas ainda sem efeito: a Fase 1 não lê a errata (N.7, 04) |
+| `SpecificProblem` vem de `TS28532_FaultMnS.yaml` | só o nome, como tipo de campo (L5544, L7221) | `$ref` local (N.7) | sim (07/nov) — mesmo caso |
+| GET 200 com três media types: `application/json` e `vnd.3gpp.object-tree-hierarchical+json` (`$ref Resource`), `vnd.3gpp.object-tree-flat+json` (array de `Resource`) | nada | 2 faltantes | sim (07/nov) |
+| PATCH: 200 com `Resource` (`application/json`) e 204 sem corpo | saída e status sem código; delega à TS 32.158 cl. 6.4.2/6.4.3 | 2 faltantes | sim (07/nov) |
+| Corpo do callback notifyMOIChanges com `application/json` **e** `application/yang-data+json` | a 12.1.1.2.5 (REST) dá `application/json`; a 12.1.3.2.5 (YANG/NETCONF) reusa o mapeamento com `yang-data+json` "and not application/json". Cada uma fala do produtor do seu solution set; juntar os dois foi escolha do autor (o endpoint do consumidor recebe dos dois) | só um media type | sim (08/nov) |
+| `Resource` = `oneOf` [objeto da 12.1.1.4.1a.1, `anyOf` dos 19 NRMs] | "contained in the NRM definitions", sem nomes; a lista cresce por decisão editorial a cada release | composição faltando (N.31) | sim (07/nov), com o arquivo e o nome de cada NRM |
+| ~~`ErrorResponseGet` no `default` do GET~~ | **entrada errada** (corrigida em 12/nov): a spec escreve `ErrorResponseGet` na tabela IS→SS do GET (L5093); o `ErrorResponse 4xx/5xx` da tabela SS é outra resposta | — | **retirada** (12/nov) |
 
-O `yang-data+json` do callback notifyMOIChanges: a spec o dá na 12.1.3.2.5, mas no solution set YANG/NETCONF
-("and not application/json"). Pôr os DOIS media types no corpo do callback do YAML REST foi escolha do autor do
-YAML, coerente com as duas cláusulas e não escrita em lugar nenhum (corrigido em 08/nov; antes estava como "não é
-lacuna da fonte"). Ver "Errata: as decisões e o motivo de cada entrada", abaixo.
+**Os `$ref` do oficial e a errata** (conferido em 13/nov: os 47 `$ref` distintos do YAML Rel-18 contra o corpo da
+spec sem o anexo). O nome do arquivo `.yaml` **nunca** aparece no texto da spec, para nenhum tipo. Quando a spec diz
+de qual spec o tipo vem, o pipeline acha o arquivo sozinho (anexo ou corpus); a errata só entra quando a spec não dá
+a origem ou nem o nome:
+
+| `$ref` do oficial | Na spec | Na errata |
+|---|---|---|
+| 19 NRMs do `anyOf` do `Resource` (ex.: `TS28541_NrNrm.yaml#/components/schemas/resources-nrNrm`) | nem o nome nem o arquivo | sim: arquivo e nome de cada um |
+| `ErrorResponseDefault/Get/Patch` (`TS28623_ComDefs.yaml`) | só o nome, sem a origem | sim: origem e arquivo |
+| `SpecificProblem` (`TS28532_FaultMnS.yaml`) | só o nome, sem a origem | sim: origem e arquivo |
+| `ErrorResponse` (`TS28623_ComDefs.yaml`) | nome e origem (uma seção da spec); o arquivo veio do anexo na seção 200 | só a grafia (`Error-Response`) |
+| `Dn`, `Filter`, `Uri`, `NotificationHeader`, `NotificationId`, `AttributeNameValuePairSet`, `AttributeValueChangeSet` (`TS28623_ComDefs.yaml`) | nome e spec de origem (TS 28.623) | não precisa |
+| 15 tipos locais (`Resource`, `Scope`, `PatchItem`, `MoiChange`, `Notify*`…) | definidos na própria spec | só a grafia de alguns nomes |
+
+Fora da errata de propósito: `MoiChange.path` como `$ref Uri` (D.7) — o banco segue a spec (`string`) e está certo;
+ver "Escolha do autor em que o banco já está certo", abaixo.
 
 **Decisão do usuário (07/nov): vai para a errata toda informação que falta para produzir o banco**, seja erro
 de redação, seja fato que só o YAML oficial define. Assim a errata também mapeia o que a spec não dá. Todos
@@ -798,7 +812,12 @@ decisão editorial de quem escreveu o YAML (ou fato que só o Anexo A, que é o 
 Anexo seria copiar a resposta. Entradas:
 - `ErrorResponseDefault/Patch/Get` em `TS28623_ComDefs.yaml` e `SpecificProblem` em `TS28532_FaultMnS.yaml`
   (o arquivo de cada tipo; a spec dá o nome, nunca o `.yaml`);
-- o `default` de erro de cada método (PUT/DELETE `ErrorResponseDefault`, PATCH oneOf, GET `ErrorResponseGet`);
+- ~~o `default` de erro de cada método (PUT/DELETE `ErrorResponseDefault`, PATCH oneOf, GET `ErrorResponseGet`)~~
+  — **retirada em 12/nov** (decisão do usuário): a spec já escreve o tipo de cada método nas tabelas IS→SS (i20
+  L5029 PUT, L5093 GET, L5148 DELETE, L5218-5227 PATCH "ErrorResponseDefault, or ErrorResponsePatch", com o media
+  type de cada um), e "erro sem código vai em `default`" é regra geral do OpenAPI, que fica no código/prompt. A
+  linha ainda fazia o pipeline trocar o tipo dos 4XX/5XX do GET (N.32) e descartar os do DELETE (N.33). O banco de
+  15/set, sem errata, já tinha o `default` do GET e do DELETE e os 4XX/5XX certos;
 - os três media types do GET 200 (json, `object-tree-hierarchical+json`, `object-tree-flat+json`);
 - o 200 (`Resource`) e o 204 do PATCH (a spec delega à TS 32.158 6.4.2/6.4.3);
 - o `yang-data+json` no corpo do callback notifyMOIChanges, junto com `application/json`: a 12.1.1.2.5 (REST)
@@ -807,6 +826,12 @@ Anexo seria copiar a resposta. Entradas:
   consumidor recebe de produtores de qualquer um, mas a spec não diz para juntar;
 - o `anyOf` dos 19 NRMs em `Resource` (a spec diz "contained in the NRM definitions", sem nomes; a lista cresce
   por decisão editorial a cada release).
+
+**Regra da errata** (usuário, 12/nov): só entra o que é **específico daquela spec e daquela MnS** — erro de
+redação ou contradição da spec, a consertar ao gerar, e a escolha do autor para o YAML daquela MnS. Regra geral
+nunca: tudo o que é geral fica no código/prompt, e as decisões nossas ficam explicadas no texto (04_Problems,
+RASTREIO). Ex.: a contradição `AdditionalText` × `string` (N.34) e o alcance da linha do `default` (N.32/N.33)
+são consertos do pipeline, não entradas da errata.
 
 **O que NÃO vai para a errata** (decisões do usuário, 08/nov):
 - regra geral de outra spec que se aplica a todas as MnS — ex.: "only the id is required" (TS 32.158 7.6): o
@@ -857,36 +882,51 @@ Pela OpenAPI, um erro 404 casa com o mais específico (`4XX`); `default` só val
 
 O oficial põe **uma** resposta de erro por operação, sempre em `default`. `ErrorResponse` (callbacks) e
 `ErrorResponseDefault/Get/Patch` (operações) estão no mesmo arquivo, mas em operações diferentes: isso não é
-conflito. O defeito do banco é ter as duas formas **na mesma** operação.
+conflito. A questão é ter as duas formas **na mesma** operação (não é defeito do banco; ver abaixo).
 
-**A decisão (D.10, do usuário, 10/nov).** Por operação:
+**Decisão final (usuário, 12/nov): o banco gera as três; a D.10 vale só no `openapi_analysis`.** O banco
+continua gerando `default`, `4XX` e `5XX` na mesma operação, como hoje, sem lógica a mais, para o usuário conhecer
+tudo o que a spec escreve. Gerar as três, quando a spec escreve as três, **não é erro**: usar `default` ou
+`4XX` + `5XX` é preferência do usuário (ou do autor, na errata do `openapi_generator`). Na medição, a forma que
+sobra conta como **extra não útil (decisão do usuário)**, e o relatório diz qual configuração usar. O desenho do
+Validator descrito em "Onde aplicar" abaixo **não será feito**; fica como registro. Continuam defeitos do banco
+só o N.32 (tipo errado nos ranges do GET), o N.33 (ranges do DELETE descartados) e o `$ref` local (N.7).
 
-| No banco, na mesma operação | `default` | `4XX` / `5XX` |
-|---|---|---|
-| só `default` | certo | — |
-| só `4XX` + `5XX` | — | melhoria |
-| `4XX` + `5XX` + `default` genérico | errado (sobra) | melhoria |
-| `4XX` + `5XX` + `default` específico | certo | errados (perdem o tipo específico) |
-| `default` + um só range | certo | o range: errado |
-| um só range, sem `default` | faltando | o range: errado |
+**Por que são três regras — não é erro, é como a spec é (13/nov).** A spec escreve o erro de cada método em duas
+seções que não se citam. No GET:
+
+| Seção | O que a spec escreve | Regra gerada | Por quê |
+|---|---|---|---|
+| 12.1.1.1.3 Operation getMOIAttributes (164), Table 12.1.1.1.3-2, L5093 | `status \| response body \| error \| ErrorResponseGet` (sem código) | `get.responses.default` → `ErrorResponseGet` | convenção geral do prompt (`rule_type_definitions.py` L217-231): corpo de erro sem código vira `default`; nunca um código que a linha não escreve |
+| 12.1.1.3.2.1.3.2 HTTP GET (189), Table 12.1.1.3.2.1.3.2-3, L5786 | `ErrorResponse 4xx/5xx` | `get.responses.4XX` e `5XX` → `ErrorResponse` | a spec escreve o código; "4xx/5xx" vira duas regras |
+
+O schema (`ErrorResponseGet`) é o formato do corpo, não um código; `4XX`/`5XX` são faixas de código. Com `4XX` e
+`5XX` declarados, o `default` nunca é usado para erro, e os schemas diferem (o do método × o genérico). O oficial usa
+só o `default` com o tipo da tabela IS→SS; no PATCH, `oneOf`, porque a spec liga o tipo ao media type do pedido
+(L5225-5228 e L5352-5354). **Decisão do usuário (13/nov): nenhuma lógica nova** — o banco gera as regras `4XX`/`5XX`
+e as `default` como a spec escreve, e o autor decide depois, ao gerar o YAML, quais usar. A convenção do prompt
+também torna desnecessária a linha retirada da errata (o erro do PATCH em `400`, visto em 15/set, não deve voltar; conferir no próximo run).
+
+**A decisão (D.10, do usuário, 10/nov; tabela final de 12/nov).** Por operação, só no `openapi_analysis`:
+
+| Na mesma operação | `default` | `4XX` / `5XX` | Configuração sugerida |
+|---|---|---|---|
+| só `default` | certo | — | — |
+| só `4XX` + `5XX` | — | melhoria | — |
+| `4XX` + `5XX` + `default`, mesmo valor | extra não útil (decisão do usuário) | melhoria | `4XX` + `5XX` |
+| `4XX` + `5XX` + `default`, valores diferentes | certo | extra não útil (decisão do usuário) | `default` |
+| `default` + um só range | certo (o `default` cobre o que falta) | o range: extra errado (faltou o par) | — |
+| um só range, sem `default` | faltando | o range: errado | — |
 
 Em qualquer caso, um `$ref` local para tipo não definido é errado (N.7).
 
-**Genérico × específico é decisão da LLM, pela spec — nunca por nome de tipo.** As regras do pipeline são
-genéricas; uma lista de nomes ("ErrorResponse e ErrorResponseDefault são genéricos") só valeria para a 28.532 e
-foi recusada pelo usuário. A pergunta, com o texto da seção de origem e o RAG: *o tipo do `default` traz algo que
-a spec restringe a esta operação ou a uma condição dela, e que os ranges não carregam?* Específico: a spec usa o
-tipo só nesta operação, ou o liga a uma condição (na 28.532, L5218-5225: "For JSON Patch … ErrorResponsePatch is
-used" — o tipo depende do media type do PATCH, não do código). Genérico: a spec usa o mesmo tipo para os erros de
-várias operações. Sem evidência: indeciso, e no banco nada é descartado.
+**Determinístico, sem LLM e sem nome de tipo.** A tabela só compara os valores. O critério de 10/nov
+("genérico × específico" decidido pela LLM com a spec e o RAG) foi **substituído** em 12/nov: escolher a
+configuração é do usuário, não do banco nem do juiz, então não há o que a LLM decidir. Continua valendo que nenhum
+nome de tipo entra em código ou prompt.
 
-Comparar só os valores não basta: valores diferentes podem ser o mesmo conceito com outro nome (PUT), os ranges
-podem carregar mais que o `default`, ou a diferença pode ser só `$ref` local × externo. Por isso as linhas sem
-comparação e a de valores idênticos são determinísticas, e só "`4XX` + `5XX` + `default` com valores diferentes"
-vai para a LLM.
-
-**Onde aplicar.** No `openapi_analysis` é fácil: o `default` oficial está ao lado, e o juiz julga o grupo da
-operação como uma unidade (isso também acaba com vereditos diferentes para valores iguais, como o GET `4XX`
+**Onde aplicar** (texto de 10/nov; a parte do banco ficou só como registro em 12/nov). No `openapi_analysis` é
+fácil: o `default` oficial está ao lado, e a contagem trata o grupo da operação como uma unidade (isso também acaba com vereditos diferentes para valores iguais, como o GET `4XX`
 "errado" e o `5XX` "melhor" na medição de 09/nov). No banco é difícil: as duas formas nascem em seções distantes
 (163 e 188), e a evidência de "específico" está no texto de uma só delas. Desenho proposto (N.37, nada mudado no
 código): o **Validator decide quando a segunda forma aparece** — o `find_duplicate` (N.24) passa a procurar também
@@ -895,6 +935,51 @@ resposta de erro já validada na mesma operação; o Validator recebe a regra an
 retiradas que o Builder filtra ao escrever o banco). Alternativa avaliada: uma passada global no Builder da última
 seção, depois de completar os `$ref`; exige nó novo ou LLM no Builder. O `openapi_generator` não resolve isto: ele
 escreve o que a regra diz (lá, PROBLEMS.md R3 e "Não são defeitos", cuja tabela está desatualizada).
+
+
+### A errata em todas as camadas (N.7, 12–13/nov/2026)
+
+**O problema.** A errata existe para corrigir a spec e dar o que ela não dá, então a regra certa muitas vezes
+**contraria o texto da seção ou não tem apoio nele**. Mas ela não chegava a todas as camadas, nem com a autoridade
+certa:
+
+| Onde | Antes de 13/nov | Efeito |
+|---|---|---|
+| Reader | errata e YAML legado misturados no `helper_context` | sem como dar à errata uma precedência própria |
+| Prompts | "supporting documents… OVERRIDES the modelling conventions"; precedência "clause > auxiliary context"; o Extractor proibia virar regra o que estava só no "auxiliary context" | a errata ficava abaixo do texto e não podia acrescentar regra; no run de 09/nov o Reflector marcou o 204 do PATCH (vindo da errata) por não estar "verbatim" na seção (log L1736) |
+| Pré-análise, Fase 1 | não recebia a errata | os tipos que só a errata localiza (`ErrorResponse{Default,Get,Patch}`, `SpecificProblem`) ficavam com origem "não dita" e `$ref` local (N.7) |
+| Pré-análise, Fase 2 | recebia, mas a Q1 a proibia como fonte da spec | idem |
+| Pré-análise, Fase 3 | não recebia | candidatas sem o que a errata acrescenta (provável N.31) |
+| Checagem do `$ref` completado | não recebia | uma origem dada pela errata não contava |
+
+Mesmo padrão já visto com o veredito da pré-análise (`section_analysis_by_id`): uma informação que só uma camada
+vê é julgada de novo, pelo texto cru, pelas camadas seguintes.
+
+**Decisões do usuário (13/nov).**
+- `--aux` é a errata (sem flag nova); o YAML legado sai do `helper_context` para um campo próprio.
+- Precedência, em todos os prompts: **errata > texto da spec > YAML legado > convenções**.
+- Sem campo de proveniência na regra ("de qual entrada da errata veio"): não dar mais tarefa ao Extractor; só
+  entra se o run mostrar Reflector/Validator tratando como erro um valor da errata.
+- Sem chamada nova (uma chamada inicial que distribuísse cada entrada para o seu lugar foi avaliada e descartada:
+  decidir seção e etapa de cada entrada é uma decisão nova que pode falhar sem aviso).
+- O ContractBuilder fica de fora (só nomes de operações).
+
+**O que mudou (13/nov).**
+- `graph/state.py`: `helper_context` = só a errata; campo novo `legacy_yaml_context`. `nodes/reader.py` separa.
+- `prompts/user_context.py` (novo): `ERRATA_BLOCK`, `LEGACY_YAML_BLOCK`, `USER_CONTEXT_BLOCK` — um texto só, em
+  todas as chamadas: a precedência; "uma regra que segue a errata está certa e nunca é erro do Extractor; o que
+  ela acrescenta tem que existir; onde ela cala, não decide nada".
+- Planner, Fase 2, Extractor, Reflector (regra, seção), Validator (faltantes iniciais, regra, revisão final): o
+  bloco comum, e os nós passam `legacy_yaml_context`. Nos prompts de faltantes: o que a errata acrescenta e não
+  existe é faltante.
+- Fase 1: recebe a errata; **CHECK 3b** ("a errata liga o tipo a uma spec → importado"). Fase 2, Q1: aceita a
+  errata. O arquivo vem da busca que já existia (o anexo).
+- Fase 3 e checagens do `$ref` completado: recebem a errata.
+- Frases de precedência reescritas no Extractor, no Validator e no Reflector.
+- Testes: `tests/unit/test_user_context.py` (5 novos); 56 testes de unidade passam.
+
+**A medir** (run ProvMnS e PerfMnS com `--aux`): os `$ref` do N.7 e do `SpecificProblem` externos; as candidatas
+da 202 com o `oneOf` (N.31); nenhuma regra que segue a errata corrigida ou marcada pelo Reflector/Validator.
 
 
 ### Títulos sem estilo: o padrão é o qdrant_3gpp_rag
