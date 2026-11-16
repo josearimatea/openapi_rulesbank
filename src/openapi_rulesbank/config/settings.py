@@ -104,6 +104,11 @@ SPEC_RETRIEVE_CHUNKS    = 4            # chunks for the stage 2 canonical-name l
 # and overview sections, so it needs a wider net than the focused stage 2 lookup;
 # 8 was the point where the resource and type sections reliably came in.
 SPEC_SIBLING_RETRIEVE_CHUNKS = 8       # chunks for the stage 3 sibling lookup
+# Presence conditions (Problems N.8): per M attribute of a type a section defines,
+# the chunks of THIS spec searched for a clause that makes it absent/optional. The
+# condition is one sentence in one clause; a few chunks per query is enough, and
+# the queries of one section are deduplicated.
+PRESENCE_RETRIEVE_CHUNKS = 3           # chunks per presence query
 # One document section should stay one chunk so a retrieved type/resource carries
 # its heading (name/casing) and all its rows together, not a nameless table
 # fragment. At 1000 chars, 28% of sections were split; at 3000, only ~10% are —

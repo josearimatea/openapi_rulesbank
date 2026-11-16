@@ -126,6 +126,29 @@ class DesignRuleQuery(BaseModel):
     )
 
 
+class PresenceQuery(BaseModel):
+    """A search of THIS specification for where another clause conditions an M attribute.
+
+    Asked only by a section that defines a data type (Problems N.8). The type's
+    table marks an attribute M, but another clause may say it is absent for some
+    operation, value or mode — a clause the type section never sees, sometimes under
+    another name for the same data. The code runs the query over this specification
+    (same service, every stage, this section left out) and hands the hits to every
+    later stage as conditions stated elsewhere.
+    """
+
+    attribute: str = Field(description="The M attribute of the defined type, as its table names it.")
+    query: str = Field(
+        description=(
+            "The retrieval query: a few words in the specification's own terms that "
+            "would match a sentence making the attribute absent, ignored or optional "
+            "somewhere — the attribute (or the name the abstract part of the "
+            "specification gives the same data) with words like 'absent', 'present "
+            "only', 'ignored'. No clause number."
+        )
+    )
+
+
 class TypeFilenamePresence(BaseModel):
     """Whether THIS section itself writes out an imported type's YAML filename.
 
@@ -188,6 +211,16 @@ class SectionImports(BaseModel):
             "are represented). Empty for every other section — other data types, "
             "enumerations, mapping tables, URI and method clauses — and for a spec "
             "the section cites (that goes in `context_references`)."
+        )
+    )
+    presence_queries: list[PresenceQuery] = Field(
+        default_factory=list,
+        description=(
+            "ONLY when this section DEFINES a data type (a table of its attributes): "
+            "one entry per attribute the table marks M, to find another clause that "
+            "makes it absent or optional somewhere. Empty for every other section — "
+            "mapping tables, URI and method clauses, enumerations — and for a type "
+            "with no M attribute."
         )
     )
     filename_presence: list[TypeFilenamePresence] = Field(
@@ -389,6 +422,23 @@ cannot show them; a consult brings the rule in. Decide by WHAT THE SECTION DEFIN
     - a section whose own text states the rule.
   Unsure whether the defined type is a resource representation? Leave it empty.
 
+`presence_queries` — WHERE ANOTHER CLAUSE CONDITIONS AN M ATTRIBUTE. A type's table
+marks an attribute M, but its "required" list holds only what EVERY message carries,
+and the condition that makes an M attribute absent is often written in another
+clause the type section never sees: the abstract (stage 2) definition of an
+operation that carries the type, an enumeration whose value makes the attribute
+absent, a mode of use. That clause may call the same data by another name (the
+abstract part of a specification names parameters its own way). The code searches
+THIS specification with each query and shows every later stage what it finds.
+
+  FILL IT when this section DEFINES a data type (a table of its attributes): one
+  entry per attribute the table marks M. Each query: the attribute name — and,
+  when you can tell it, the name the abstract part gives the same data — with the
+  words such a condition uses ("absent", "present only", "ignored if present",
+  "optional"). A few words; no clause number, no type name of another service.
+  LEAVE IT EMPTY in every other section: mapping tables, URI and method clauses,
+  enumerations, and a type whose table has no M attribute.
+
 Judge from the section text plus the memory. Do not invent a type or a spec that
 appears in neither. Return empty lists when the section references nothing.
 """
@@ -415,6 +465,8 @@ Section Title: {section_title}
 Section content:
 {section_content}
 
+For a section that defines a data type, also return `presence_queries` (one per M
+attribute).
 Return the external references this section makes, each with a fetch query; the
 design-rule consults it needs (empty unless it defines a resource representation);
 and one explanation of why they are referenced here.

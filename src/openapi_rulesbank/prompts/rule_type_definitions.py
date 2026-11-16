@@ -270,7 +270,12 @@ schema_property
       a name and the spec does not make its presence conditional, in its
       description ("present only for ...", "optional ...", "shall be absent ...")
       or elsewhere (a value or an operation for which the spec says the attribute
-      is absent). O, CM and CO attributes are never listed.
+      is absent). O, CM and CO attributes are never listed. A condition written
+      in ANOTHER clause counts exactly like one in the section's own text — also
+      when it is in the abstract (stage 2) part of the specification, or names the
+      same data another way: the section's pre-analysis lists the ones it found as
+      PRESENCE CONDITIONS. Never dismiss one because its clause is not this section
+      or is not a stage 3 clause.
     - EXCEPT for the representation of a resource / managed object instance (its
       attributes are the object's own: "id", its class, an "attributes" object,
       its name-contained objects): there the support column is a requirement on

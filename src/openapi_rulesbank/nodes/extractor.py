@@ -52,6 +52,7 @@ from openapi_rulesbank.config.settings import (
     SPEC_RETRIEVE_CHUNKS,
     SPEC_SIBLING_RETRIEVE_CHUNKS,
     RULES_EXTRACTOR_RETRIEVE_CHUNKS,
+    PRESENCE_RETRIEVE_CHUNKS,
 )
 from openapi_rulesbank.graph.state import RuleBankState
 from openapi_rulesbank.prompts.extractor_prompts import SectionRules, extractor_prompt
@@ -150,7 +151,9 @@ def _analyze_section(
     target_spec: str = "",
     rule_specs: list[dict] | None = None,
     legacy_yaml_context: str = "",
-) -> tuple[SectionAnalysis | None, dict]:
+    spec_collection: str = "",
+    target_mns: str = "",
+) -> tuple[SectionAnalysis | None, dict, dict, str]:
     """Triage a section before extraction: build reference memory + extractor guidance.
 
     Phase 1 (find & fetch): read the section, with the running reference memory in
@@ -256,6 +259,42 @@ def _analyze_section(
                     f"set, not cited by the section — {q.subject} "
                     f"(no type defined here):\n{fetched}"
                 )
+        # Presence conditions (Problems N.8): where another clause of THIS spec makes
+        # an M attribute of the type this section defines absent, optional or
+        # ignored — the abstract definition of an operation that carries the type,
+        # an enumeration value, a mode. The type section never sees that clause, so
+        # Phase 1 writes one query per M attribute and the code runs it over this
+        # spec (same service, every stage, this section left out). The hits go to
+        # Phase 2 here, and to the Extractor, Reflector and Validator through the
+        # section's verdict.
+        presence_conditions = ""
+        if imports.presence_queries and spec_collection:
+            own_clause = (section_title.strip().split(" ", 1) or [""])[0]
+            filters = {"mns": target_mns} if target_mns else None
+            exclude = [{"clause": own_clause}] if own_clause[:1].isdigit() else None
+            seen_presence: set[str] = set()
+            blocks = []
+            for q in imports.presence_queries:
+                got = search_target_spec(q.query, spec_collection, k=PRESENCE_RETRIEVE_CHUNKS,
+                                         filters=filters, exclude=exclude)
+                chunks = [c for c in (got.split(_CHUNK_SEP) if got else []) if c.strip()]
+                new = [c for c in chunks if c.strip() not in seen_presence]
+                seen_presence.update(c.strip() for c in new)
+                logger.info(f"[analyzer {section_id}] presence '{q.attribute}' "
+                            f"query={q.query[:70]!r}: {len(chunks)} chunk(s), {len(new)} new")
+                if new:
+                    blocks.append(f"#### {q.attribute} — query: {q.query}\n"
+                                  + _CHUNK_SEP.join(new))
+            if blocks:
+                presence_conditions = (
+                    "PRESENCE CONDITIONS — text of OTHER clauses of this specification, "
+                    "found for the M attributes of the type this section defines. Where "
+                    "it makes an attribute absent, optional or ignored for some "
+                    "operation, value or mode, that attribute is NOT in \"required\" "
+                    "(it counts like a condition in the section's own text; the clause "
+                    "may name the same data another way). Text that sets no such "
+                    "condition decides nothing.\n" + "\n\n".join(blocks))
+                rag_blocks.append("### " + presence_conditions)
         rag_results = "\n\n".join(rag_blocks) or "No definitions retrieved."
 
         # Resolve each referenced type's YAML filename BEFORE Phase 2 runs. Phase 2
@@ -448,10 +487,10 @@ def _analyze_section(
             f"{analysis.maps_path!r} "
             f"| memory_updates: { {t: (v or {}).get('fields', []) for t, v in new_refs.items()} }"
         )
-        return analysis, new_refs, new_cross_refs
+        return analysis, new_refs, new_cross_refs, presence_conditions
     except Exception as e:
         logger.warning(f"Section analyzer failed for [{section_id}] ({e}); extracting without it.")
-        return None, {}, {}
+        return None, {}, {}, ""
 
 
 def _scope_section(
@@ -956,7 +995,7 @@ def extractor_node(state: RuleBankState) -> dict:
         section_title, state["parsed_sections"], state.get("section_analysis_by_id", {}),
         exclude_id=section_id,
     )
-    analysis, new_refs, new_cross_refs = _analyze_section(
+    analysis, new_refs, new_cross_refs, presence_conditions = _analyze_section(
         section_id, section_title, section["content"],
         state.get("other_spec_ref_memory", {}),
         sibling_summary,
@@ -966,8 +1005,14 @@ def extractor_node(state: RuleBankState) -> dict:
         state.get("target_spec_number", "") or "",
         state.get("design_rule_specs", []) or [],
         legacy_yaml_context=legacy_yaml_context,
+        spec_collection=spec_collection,
+        target_mns=target_mns,
     )
     section_analysis = _format_analysis_guidance(analysis)
+    # The presence conditions found elsewhere ride with the guidance: the Extractor
+    # writes "required" from them (and Phase 3 scopes the candidates with them).
+    if presence_conditions:
+        section_analysis = f"{section_analysis}\n\n{presence_conditions}"
     # What earlier sections learned about how things relate, plus whatever this
     # section's own triage just added. A section maps its rules from its own text;
     # these are the facts that text depends on and does not contain.
@@ -1207,6 +1252,10 @@ def extractor_node(state: RuleBankState) -> dict:
             # or external with no filename). Read by the Reflector and Validator: such
             # a target waits on purpose and is not an error.
             "pending_ref_types":     list(analysis.pending_ref_types or []),
+            # Conditions on the M attributes found in other clauses (N.8). Shown to
+            # the Reflector and Validator: without them they see only the table's
+            # M and "correct" a right "required" back.
+            "presence_conditions":   presence_conditions,
         }}
     # Filenames built by convention: the Reflector and Validator read them so a
     # rule using one is scored at the acceptance floor and says why.
