@@ -51,11 +51,6 @@ Where types are defined:
   TS28623_ComDefs.yaml.
 - SpecificProblem: imported, file TS28532_FaultMnS.yaml.
 
-Error responses: an error body with no status code goes under "default":
-- PUT and DELETE: ErrorResponseDefault.
-- PATCH: oneOf [ErrorResponseDefault, ErrorResponsePatch].
-- GET: ErrorResponseGet.
-
 GET 200 has three media types: application/json ($ref Resource),
 application/vnd.3gpp.object-tree-hierarchical+json ($ref Resource) and
 application/vnd.3gpp.object-tree-flat+json (array of $ref Resource).
