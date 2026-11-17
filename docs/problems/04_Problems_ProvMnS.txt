@@ -1,5 +1,5 @@
 =============================================================================
-04 — PROBLEMS ProvMnS / PerfMnS (VERSÃO VIVA)  |  criado em 09/nov/2026  |  última atualização em 13/nov/2026
+04 — PROBLEMS ProvMnS / PerfMnS (VERSÃO VIVA)  |  criado em 09/nov/2026  |  última atualização em 17/nov/2026
 =============================================================================
 
 Só o que está EM ABERTO ou A DECIDIR depois do run completo de 09/nov. O que foi conferido
@@ -25,13 +25,30 @@ ESTADOS USADOS
   [SEM PROVA]     mudança feita que o run não exercitou; medir quando acontecer
   [A VERIFICAR]   mudança feita no código/prompt, ainda não conferida em run
   [DECIDIDO]      critério decidido pelo usuário; falta aplicar no código
+  [OK 16/nov]     conferido no run de 16/nov: o conserto funcionou
+  [REGREDIU]      conferido no run de 16/nov: piorou em relação a 09/nov
+
+RUN DE 16/nov (ProvMnS, i20, --aux errata; código até 0bf7e16, 13/nov a 16/nov)
+  banco     rules_bank_28532-i20_full_20261116_205118.json (116 regras; 09/nov: 121)
+  log       data/outputs/diagnostic/run_provmns_20261116.log (DEBUG); ~65 min
+  busca de presença refeita sem LLM: data/outputs/diagnostic/presence_retrieval_check_20261116.log
+  Ainda não medido no openapi_analysis. Comparação regra a regra com o banco de 09/nov:
+    OK         N.7 (os 4 default com TS28623_ComDefs.yaml), N.32, N.33, N.34, N.35, N.36,
+               Scope sem required (N.8)
+    PARCIAL    N.31 (a regra oneOf existe, mas o valor é prosa, sem $ref)
+    REGREDIU   N.8 em 4 tipos (MoiChange, PatchItem, CorrelatedNotification, Resource), SpecificProblem
+               (regra sumiu), N.38 (nomes/endereço dos callbacks), N.39 (path key),
+               N.40 (4 regras certas perdidas: 207, 209, 211)
 
 
 =============================================================================
 1. DEFEITOS ABERTOS
 =============================================================================
 
-N.7 [A VERIFICAR] $ref DOS TIPOS DE ERRO NUNCA SE COMPLETAM, MESMO COM A ERRATA.
+N.7 [OK 16/nov] $ref DOS TIPOS DE ERRO NUNCA SE COMPLETAM, MESMO COM A ERRATA.
+  RUN 16/nov: PUT, DELETE e GET default = TS28623_ComDefs.yaml#/.../ErrorResponse{Default,Get};
+  PATCH default = oneOf [TS28623_ComDefs.yaml ErrorResponseDefault, ErrorResponsePatch]. Igual ao
+  Rel-18. O SpecificProblem, que dependia do mesmo conserto, regrediu por outro motivo (abaixo).
   Run 09/nov: 7 regras com $ref local "#/components/schemas/ErrorResponse..." em
   rules_never_completed ("no section stated whether ... is local or imported"):
     163 PUT default ErrorResponseDefault       164 GET default ErrorResponseGet
@@ -106,10 +123,23 @@ N.7 [A VERIFICAR] $ref DOS TIPOS DE ERRO NUNCA SE COMPLETAM, MESMO COM A ERRATA.
   Menor: 176 e 198 guardam o nome errado (NotifyMOIAttributeValueChanges, NotifyMOIChanges) só no
   metadado references.schema_name; o $ref está certo.
 
-SpecificProblem [A VERIFICAR] mesma causa e mesmo conserto do N.7 (13/nov). 211 NotifyEvent.specificProblem =
+SpecificProblem [REGREDIU 16/nov] mesma causa e mesmo conserto do N.7 (13/nov). 211 NotifyEvent.specificProblem =
   "#/components/schemas/SpecificProblem"; Rel-18 TS28532_FaultMnS.yaml. A errata diz o arquivo.
+  RUN 16/nov: a regra properties.specificProblem E o required [specificProblem] SUMIRAM (09/nov
+  existiam, com o $ref local). A tabela da spec tem specificProblem M (i20 L7222). Log:
+    - Fase 1 da 211 (L12030): refs = Uri, NotificationId, NotificationType, DateTime, SystemDN,
+      AttributeNameValuePairSet. SpecificProblem não foi listado, nem como unknown;
+    - a palavra "SpecificProblem" não aparece em nenhum ponto do log;
+    - Fase 3 (L12160): candidatas só allOf, additionalText, additionalInformation; skip vazio.
+      Nem a propriedade nem o required foram propostos; o Extractor seguiu (3 regras).
+  CAUSA NÃO CONFERIDA: o log não guarda os prompts. Hipótese: a errata ("SpecificProblem:
+  imported, file TS28532_FaultMnS.yaml"), que a Fase 1 e a Fase 3 passaram a ler em 13/nov,
+  liga o tipo a um arquivo da PRÓPRIA spec (28.532) e o LLM o tirou da seção em vez de
+  referenciá-lo. Conferir com um probe só da 211 (pré-análise + Extractor), imprimindo a Fase 1.
 
-N.32 [A VERIFICAR] GET 4XX/5XX COM O TIPO ERRADO.
+N.32 [OK 16/nov] GET 4XX/5XX COM O TIPO ERRADO.
+  RUN 16/nov: GET 4XX e 5XX = TS28623_ComDefs.yaml ErrorResponse, como a tabela SS. Menor: o
+  valor do 5XX traz "application/json; " na frente e o do 4XX não (formato do valor).
   A tabela SS da 12.1.1.3.2.1.3.2 (seção 189, spec L5786) diz ErrorResponse 4xx/5xx; o banco pôs
   $ref ErrorResponseGet. Na PUT (188) e na PATCH (190) ficou ErrorResponse
   (TS28623_ComDefs.yaml), como a spec.
@@ -120,7 +150,9 @@ N.32 [A VERIFICAR] GET 4XX/5XX COM O TIPO ERRADO.
   código.
   Decisão vigente: os 4xx/5xx das tabelas SS ficam como a spec escreve (ver D.10).
 
-N.33 [A VERIFICAR] DELETE 4XX/5XX DESCARTADOS.
+N.33 [OK 16/nov] DELETE 4XX/5XX DESCARTADOS.
+  RUN 16/nov: DELETE com default (ErrorResponseDefault, TS28623_ComDefs.yaml), 4XX e 5XX
+  (ErrorResponse). As três, como decidido (N.37). Os default de PUT/PATCH/GET continuam.
   A tabela SS da 12.1.1.3.2.1.3.4 (191, spec L5902) diz ErrorResponse 4xx/5xx M. Na 191:
     4XX descartado "Duplicate of rule already validated in section 168";
     5XX mandado corrigir para ErrorResponseDefault e, na 2a tentativa, descartado
@@ -155,6 +187,7 @@ N.33 [A VERIFICAR] DELETE 4XX/5XX DESCARTADOS.
   DECISÃO DO USUÁRIO (13/nov): nenhuma lógica nova. O banco gera as regras 4XX/5XX E as default,
   como a spec escreve; o autor decide depois, ao gerar o YAML, quais usar (ver N.37).
 
+  DESFEITO (17/nov, decisão do usuário: voltar as 25 mudanças, sem alteração) — ver abaixo.
   FEITO (13/nov) — NOMES DA 28.532 NAS DEFINIÇÕES DE REGRA: o rule_type_definitions.py tinha 20
   notas "[Verified: ...]" com tipos, tabelas e o conteúdo dos YAMLs da 28.532 (ex. "PatchItem —
   YAML required [op, path]", "Scope has no required", "Resource — YAML required [id]"). Num run da
@@ -166,6 +199,29 @@ N.33 [A VERIFICAR] DELETE 4XX/5XX DESCARTADOS.
   schema"; tipo nomeado sem "Uri"/"Scope"; a regra de projeto do required de um recurso sem citar
   TS 32.158 7.6 / TS 32.160 6.1.10 — a Fase 1 a busca no RAG, N.30). Pode mudar o comportamento
   onde o LLM se apoiava nas notas: medir no run, junto com o resto.
+  RUN 16/nov: duas das notas retiradas eram o exemplo concreto de regras que regrediram — o
+  servidor com {URI-LDN-first-part} e o path /{className}={id} (N.39), e a chave
+  '{request.body#/notificationRecipientAddress}' (N.38). A regra geral continua no prompt, nos
+  dois casos. Suspeita, não conferida (ver N.38 e N.39).
+  REVISÃO (17/nov), as 25 mudanças do eadd5da (20 notas + 5 trocas no texto), conferidas no
+  histórico (03, 02, RASTREIO):
+    - a citação da TS 32.158 7.6 / TS 32.160 6.1.10 NÃO era da 28.532: é a regra de projeto geral
+      (decisão de 08/nov: fica no prompt, não na errata). Sem ela, na 202 o Extractor escreveu
+      [id] e o Reflector o trocou por [id, attributes] pela tabela (0,68, L8246): regrediu;
+    - 11 notas eram o conserto de um defeito ou protegiam outra MnS: servidor/path (02 §1.4;
+      regrediu, N.39), placeholder não é path (legado 01: 13 regras em /{notificationTarget}),
+      path concreto do consumidor e callback só com operação que carrega o endereço (PerfMnS,
+      R.6; não medidas), chave do callback (N.9: o 03 decidiu "os nomes só no [Verified]";
+      voltou o mesmo defeito, N.38);
+    - as outras são exemplos de norma ou da spec (TS 32.158 7.7 no map, os 46 default dos YAMLs,
+      a tabela do GET no style/explode) ou exemplos de forma sem efeito medido.
+  Os valores dessas notas vêm de normas gerais ou do texto da spec: são exemplos, não a escolha
+  do autor. Medir a generalização é tarefa de outra MnS/spec.
+  DESFEITO (17/nov): as 25 voltaram ao rule_type_definitions.py sem alteração (reversão do
+  eadd5da, sem conflito com o N.8 de fe4ed2c/0bf7e16; 65 testes passam). O
+  docs/RULE_CONVENTIONS_EVIDENCE.md foi apagado (era cópia). O PENDENTE acima (nomes da 28.532
+  nos outros prompts) fica: rever com este critério — exemplo de regra geral fica —, não retirar.
+  A MEDIR no próximo run: N.38 (chave), N.39 (path), Resource [id].
   PENDENTE: os outros prompts também têm nomes da 28.532 em exemplos (extractor: className 10x,
   Resource, NotificationHeader, notifyMOICreation, MnSRoot, ProvMnS, /notificationSink,
   /eventListener, TS 32.158, TS 28.532; section_analyzer: NotificationHeader 8x, TS 32.158 4x,
@@ -174,7 +230,34 @@ N.33 [A VERIFICAR] DELETE 4XX/5XX DESCARTADOS.
   NotificationHeader, Resource, notificationTarget, className; contract_builder: ProvMnS, PerfMnS).
   Tratar caso a caso, depois.
 
-N.8 [A VERIFICAR] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
+N.8 [REGREDIU 16/nov] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
+  RUN 16/nov (com Reflector e Validator) — tipo: 09/nov -> 16/nov (Rel-18):
+    Scope                   [scopeType, scopeLevel] -> sem required          (sem)               OK
+    Resource                [id]                    -> [id, attributes]      ([id])      PIOROU (*)
+    NotifyMoiAttrValueCh.   [attributeListValueChanges] igual                                    OK
+    MoiChange               [notificationId,op,path] -> []                   ([notificationId,op,path]) PIOROU
+    PatchItem               [op, path, value]       -> [path, value]         ([op, path])        PIOROU
+    CorrelatedNotification  [source, notificationIds] -> [source]            ([source, notificationIds]) PIOROU
+    NotifyMoiChanges, NotifyEvent: o required sumiu por outros motivos (N.40, SpecificProblem).
+    (*) A tabela 12.1.1.4.1a.1 marca id E attributes M, mas para a representação de um recurso a
+        regra de projeto decide: TS 32.158 7.6 "Only the id is required to be always present" ->
+        [id], como o Rel-18. (Corrige a primeira leitura de 16/nov, que deu [id, attributes] como
+        certo pela tabela.) Na 202 o Extractor escreveu [id]; o Reflector o trocou pela tabela
+        (0,68, L8246), sem a citação da 32.158, retirada em eadd5da e reposta em 17/nov.
+  CAUSA (conferida 16/nov; busca refeita sem LLM com as consultas do log): a busca e o filtro
+  funcionam — os trechos que passam dizem MESMO "absent". Mas falam de OUTRO atributo: os mesmos
+  4 trechos voltam para quase toda consulta ("the value shall be absent" do notifyMOIChanges;
+  "nodeValue is absent" do modifyMOIAttributes; "scope parameter is absent" do getMOIAttributes;
+  "scopeLevel shall be absent" do ScopeType; "systemDN is absent" do notifyEvent). Cada trecho
+  entra no bloco sob o cabeçalho "#### <atributo> — query: ...", que o apresenta como evidência
+  daquele atributo, e o LLM ignorou a regra (1) "names THAT attribute":
+    - MoiChange: notificationId, op, path tirados com o texto sobre value/scope/scopeLevel;
+    - PatchItem: op tirado com o texto sobre nodeValue/scopeLevel (o value, que o texto liga,
+      ficou: ao contrário do esperado);
+    - CorrelatedNotification: notificationIds tirado com "systemDN is absent".
+  O filtro decide pelo chunk inteiro (basta "absent" em qualquer ponto); o probe de 13/nov passou
+  no MoiChange porque o LLM respeitou a regra naquela vez: variância.
+  Ganho real: só o Scope. Saldo 1 certo contra 3 errados.
   Certos no run 09/nov (iguais ao Rel-18): Resource, MoiChange, CorrelatedNotification,
   NotifyMoiAttributeValueChanges, NotifyMoiChanges, NotifyEvent.
   Errados:
@@ -222,7 +305,8 @@ N.8 [A VERIFICAR] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
   segui-lo traz de volta o risco que estragou o MoiChange. Erro conservador: um campo a mais.
   A MEDIR no run completo: as três, com Reflector e Validator.
 
-N.34 [A VERIFICAR] NotifyMoiAttributeValueChanges.additionalText = $ref AdditionalText.
+N.34 [OK 16/nov] NotifyMoiAttributeValueChanges.additionalText = $ref AdditionalText.
+  RUN 16/nov: additionalText = string, como a tabela e o Rel-18.
   Seção 208. A tabela do tipo (12.1.1.4.1a.7) diz string; o Rel-18 e as notificações 206 e 207
   têm string. O $ref nunca se completou (rules_never_completed).
   CAUSA: AdditionalText é o tipo escrito nas tabelas de mapeamento das notificações (12.1.1.2.x,
@@ -262,7 +346,8 @@ N.34 [A VERIFICAR] NotifyMoiAttributeValueChanges.additionalText = $ref Addition
   STATED"). Três proteções no N.34 agora: o filtro e as duas regras de prompt; medir no run a
   regra additionalText da 208 (e se a Fase 2 põe sozinha um tipo não usado na lista).
 
-N.36 [A VERIFICAR] MoiChange.value E MoiChange.oldValue = object.
+N.36 [OK 16/nov] MoiChange.value E MoiChange.oldValue = object.
+  RUN 16/nov: MoiChange.value e oldValue = {}, como o Rel-18.
   PROBE 13/nov (i20, só pré-análise + Extractor): MoiChange.value/oldValue e PatchItem.value
   saíram {} (missing_context: "emitted as the unconstrained schema {}"). Falta o run completo.
   Seção 205. A tabela 12.1.1.4.1a.4 diz "any type" para os dois; Rel-18: value: {} e
@@ -352,7 +437,10 @@ N.37 [DECIDIDO 12/nov: NÃO é defeito do banco] default E 4XX + 5XX NA MESMA OP
   No openapi_generator NÃO: o generator escreve o que a regra diz (PROBLEMS.md R3 e "Não são
   defeitos"); a tabela da D.10 de lá está desatualizada e muda quando esta fechar.
 
-N.35 [A VERIFICAR] PATH PARAMS REPETIDOS NA OPERAÇÃO.
+N.35 [OK 16/nov] PATH PARAMS REPETIDOS NA OPERAÇÃO.
+  RUN 16/nov: nenhum parameters[in=path] em paths./{className}={id}.delete; só no nível do path.
+  (O path da 162 mudou de nome: N.39.) O log novo da Fase 3 já serviu: mostrou a causa do N.40
+  na 207.
   A 168 (deleteMOI) criou parameters[in=path] className e id em paths./{className}={id}.delete,
   na 1a tentativa, sem cobrança. A 162 já os tem em paths./{className}={id}.
   Referência OpenAPI 3.0.1 (Path Item Object): os parameters do path valem para todas as
@@ -384,7 +472,14 @@ N.35 [A VERIFICAR] PATH PARAMS REPETIDOS NA OPERAÇÃO.
       scope");
     - tests/unit/test_path_level_parameter.py (5 testes; 61 passam).
 
-N.31 [ABERTO] RESOURCE SEM O oneOf/anyOf DA ERRATA (§3.10).
+N.31 [ABERTO; parcial 16/nov] RESOURCE SEM O oneOf/anyOf DA ERRATA (§3.10).
+  RUN 16/nov: com a errata, a Fase 3 da 202 propôs "Resource schema uses oneOf combining the
+  generic Resource object definition with an anyOf of the listed NRM resource schema references"
+  (L8482), e a regra entrou: components/schemas/Resource oneOf. Mas o valor é prosa ("The generic
+  Resource object is the local Resource schema; its alternatives are the NRM schemas referenced by
+  the Resource composition rule."), sem nenhum $ref nem references, e passou no Reflector e no
+  Validator. Falta: o formato da regra para um oneOf que envolve as propriedades do próprio objeto
+  e um anyOf de $ref externos (pergunta de antes, continua aberta).
   13/nov: a Fase 3 (candidatas) não recebia a errata; passou a receber (N.7, "errata em todas
   as camadas"). Causa provável, a medir no run; o formato da regra continua não conferido.
   A errata: Resource = oneOf [objeto da 12.1.1.4.1a.1, anyOf dos 19 NRMs]. A 202 gerou só as
@@ -394,6 +489,56 @@ N.31 [ABERTO] RESOURCE SEM O oneOf/anyOf DA ERRATA (§3.10).
   faltantes) não mencionam o oneOf.
   Não conferido: se o formato da regra (um campo por regra em components/schemas/Resource)
   comporta um oneOf que envolve as propriedades do objeto, e como o openapi_analysis conta isso.
+
+N.38 [REGREDIU 16/nov] CALLBACKS: NOME COM A GRAFIA DO TIPO E ENDEREÇO NO PLACEHOLDER.
+  09/nov: os 5 callbacks notifyMOICreation/Deletion/AttributeValueChanges/Changes e notifyEvent,
+  chave '{request.body#/notificationRecipientAddress}' — igual ao Rel-18.
+  16/nov:
+    - chave '{request.body#/notificationTarget}' nos 5 (173). notificationTarget é o placeholder
+      da URI (tabela L5378); a spec o define "see notificationRecipientAddress defined in clause
+      4.3.22.2 in TS 28.622" (L5926-5928). A regra geral do prompt diz para usar o campo que a
+      spec nomeia e "never the name of the URI placeholder itself" — o LLM a violou;
+    - nomes misturados: a 173 escreveu notifyMoiCreation, notifyMoiChanges (e a 198
+      notifyMoiDeletion); a 175-177 e o resto, notifyMOI... Um mesmo callback ficou partido em
+      duas chaves: notifyMOIDeletion (post, requestBody) x notifyMoiDeletion (204, 4XX, 5XX);
+      notifyMOIChanges (requestBody json) x notifyMoiChanges (post, requestBody yang, 4XX).
+      Correto (spec e errata linhas 17, 20, 21): notifyMOI... — é o nome da NOTIFICAÇÃO.
+  CAUSAS PROVÁVEIS (não conferidas; o log não guarda os prompts):
+    1. Grafia: a Fase 3 passou a ler a errata em 13/nov. A errata tem uma tabela de nomes de
+       TIPO (NotifyMOICreation -> NotifyMoiCreation, ...). As candidatas da 173 (L2912, L3156,
+       L3377) já trazem notifyMoi...; numa tentativa até NotifyMoiCreation como chave do callback.
+       O LLM aplicou a correção do nome do tipo ao nome da notificação.
+    2. notificationTarget: o exemplo concreto saiu do rule_type_definitions em eadd5da (nota
+       "[Verified: ... '{request.body#/notificationRecipientAddress}']"); a regra geral ficou.
+       É o mesmo defeito do N.9 (03), consertado em 08/nov com essa nota; 09/nov acertou com ela.
+       A nota voltou em 17/nov: medir.
+  Efeito colateral: as regras com o nome trocado não casam com as certas, e o Validator descarta
+  outras como "Duplicate of rule already validated in section 173" (208 L10734; 209 L11262).
+
+N.39 [REGREDIU 16/nov] PATH KEY COM A VARIÁVEL DO SERVIDOR.
+  09/nov: paths./{className}={id}. 16/nov, só na 162: paths./{URI-LDN-first-part}/{className}={id}
+  (get, put, delete, patch e os parâmetros className e id). As outras seções (163-191, 198)
+  continuam em paths./{className}={id}: o path ficou partido em dois.
+  Rel-18: servers url '{MnSRoot}/ProvMnS/{MnSVersion}/{URI-LDN-first-part}', path
+  '/{className}={id}'. A regra geral (variável que a spec define apontando para uma estrutura
+  comum de URI, TS 32.158, vai em servers) continua no prompt; o exemplo concreto saiu em eadd5da.
+  A Fase 3 da 162 já propôs o path errado (L167). Causa provável: o exemplo retirado em eadd5da
+  (o mesmo defeito do 02 §1.4, consertado com essas notas). As notas voltaram em 17/nov: medir.
+
+N.40 [ABERTO 16/nov] REGRAS CERTAS PERDIDAS (fora o N.8 e o SpecificProblem).
+  a) 207 NotifyMoiDeletion.properties.correlatedNotifications: a Fase 3 a pôs no SKIP porque
+     viu, nas regras já criadas, NotifyMoiCreation.properties.correlatedNotifications (206) —
+     mesma propriedade de OUTRO schema (log L10102, com o log novo do N.35). Defeito da Fase 3:
+     tomou outro objeto como o mesmo.
+  b) 209 NotifyMoiChanges required [moiChanges]: na 1a tentativa saiu com os campos herdados
+     (notificationId, ... , moiChanges) e foi descartado (certo). A 3a tentativa trouxe a regra
+     certa [moiChanges] (Reflector 1,00), mas o Validator pulou: "SKIP (previously discarded):
+     ('209', 'schema_property', 'required', 'required')" (L11437). A chave do "já descartado" é o
+     endereço, não o valor: a correção pedida nunca entra. Defeito de código, conferido.
+  c) 198 respostas de callback: 3 de 15 regras iguais em forma às outras foram descartadas com
+     "owned by another section" (notifyMoiChanges 204 e 5XX, notifyEvent 4XX); as outras 12
+     passaram. Validator incoerente na mesma seção (ligado ao N.38: as chaves misturadas).
+  d) 211 specificProblem e required: ver SpecificProblem.
 
 
 =============================================================================
@@ -526,10 +671,16 @@ request_body do POST /notificationSink da PerfMnS (memória "request_body lost i
          additionalText, GET 4XX/5XX, MoiChange.value/oldValue, required de Scope e PatchItem)
          + o Resource sem composição. (Com a D.10 de 12/nov, a forma que sobra nas operações
          com as três respostas de erro é "extra não útil (decisão do usuário)", não erro.)
-  1. N.7 + SpecificProblem: "errata em todas as camadas" aplicada em 13/nov; medir no run.
-  2. N.32 + N.33: linha da errata retirada (12/nov); conferir no próximo run (e o risco do
-     PATCH/PUT default).
-  3. N.8, N.34 (conserto no código/prompt; sem errata), N.35, N.31, N.36.
+  1. [FEITO 16/nov] Run com os consertos de 13-16/nov: OK N.7, N.32, N.33, N.34, N.35, N.36.
+  2. Regressões de 16/nov, por ordem de certeza da causa:
+     - N.40b (SKIP por endereço; causa no código, conferida);
+     - N.8 (bloco de presença: trecho de outro atributo rotulado com o nome do atributo;
+       causa conferida pela busca refeita);
+     - N.40a (skip da Fase 3 com outro schema; visto no log);
+     - N.39, N.38 (chave) e Resource [id]: notas do eadd5da repostas em 17/nov; medir;
+     - N.38 (grafia notifyMoi), SpecificProblem (causa provável; conferir com probe das seções
+       173 e 211 antes de mexer).
+  3. N.31: formato da regra do oneOf.
      N.37: decidido 12/nov — o banco gera as três; nada a fazer aqui.
   4. D.5-D.7: confirmar.
   5. Run completo PerfMnS com --aux; depois rodar o generator.
