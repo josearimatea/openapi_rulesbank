@@ -937,7 +937,25 @@ seção, depois de completar os `$ref`; exige nó novo ou LLM no Builder. O `ope
 escreve o que a regra diz (lá, PROBLEMS.md R3 e "Não são defeitos", cuja tabela está desatualizada).
 
 
-### Nenhum nome nem resposta da 28.532 nas definições de regra (13/nov/2026)
+### Nenhum nome nem resposta da 28.532 nas definições de regra (13/nov/2026) — DESFEITO em 17/nov
+
+**Desfeito em 17/nov (decisão do usuário: voltar as 25 mudanças, sem alteração).** O run de 16/nov mostrou que
+as notas não eram só registro: eram exemplos resolvidos de regras gerais, e três regressões batem exatamente com o
+que saiu (04, N.38, N.39 e N.8/Resource):
+- a chave do callback voltou a `{request.body#/notificationTarget}` — o mesmo defeito do N.9, consertado em 08/nov
+  com a regra pelo papel do campo e "os nomes só no [Verified]" (03, N.9);
+- o path da 162 saiu `/{URI-LDN-first-part}/{className}={id}` — a variável que a TS 32.158 4.4.2 põe no servidor;
+- o `required` do Resource: o Extractor escreveu `[id]` e o Reflector o trocou por `[id, attributes]` pela tabela,
+  sem a citação da TS 32.158 7.6, que nem era da 28.532: é a regra de projeto geral (decisão de 08/nov).
+O argumento para tirar ("dá ao LLM a resposta") não se sustenta nessas notas: os valores vêm de normas gerais (TS
+32.158, TS 28.622, referência OpenAPI) ou do próprio texto da spec (L5928), e servem de exemplo. Medir a
+generalização é tarefa de um run de outra MnS/spec, não de tirar exemplos que funcionavam. As notas que
+protegem a PerfMnS (path concreto do consumidor, callback só com operação que carrega o endereço) nem tinham sido
+medidas. O `docs/RULE_CONVENTIONS_EVIDENCE.md` foi apagado: era cópia das notas, que voltaram ao prompt.
+Os outros prompts com nomes da 28.532 em exemplos: rever com este critério (exemplo de regra geral fica), não
+retirar.
+
+Registro de 13/nov, como foi decidido então:
 
 O `rule_type_definitions.py` (o bloco que todas as etapas leem) trazia, em cada convenção 3GPP, uma nota
 "[Verified: …]" dizendo onde ela foi observada: tabelas, tipos e o conteúdo dos YAMLs da 28.532 — por exemplo
