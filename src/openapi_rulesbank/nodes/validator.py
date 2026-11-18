@@ -63,7 +63,7 @@ from openapi_rulesbank.utils.parsers import (
     path_level_counterpart, validated_elsewhere,
 )
 from openapi_rulesbank.utils.pending_refs import (
-    format_settled, mark_awaiting, pending_key, register_awaiting,
+    discarded_key, format_settled, mark_awaiting, pending_key, register_awaiting,
 )
 from openapi_rulesbank.utils.rules_check import check_mapping_for_type
 
@@ -573,8 +573,10 @@ def validator_node(state: RuleBankState) -> dict:
 
     # Keys of rules marked for discard — skip re-validation on loop-back. Seeded with
     # the accumulated prior discards so a rule discarded in any earlier iteration of
-    # this section is skipped again, not re-validated and re-added.
-    discard_keys: set[tuple] = {_discard_key(e) for e in prior_discards}
+    # this section is skipped again, not re-validated and re-added. The key carries
+    # the object and the value (discarded_key): only the SAME rule is skipped, never
+    # its correction at the same address (Problems N.40b).
+    discard_keys: set[tuple] = {discarded_key(e) for e in prior_discards}
 
     # -------------------------------------------------------------------------
     # Structural validation — pass 1 (no LLM)
@@ -584,12 +586,7 @@ def validator_node(state: RuleBankState) -> dict:
 
     for rule in reflected_rules:
         section_id = rule.get("section_id", "?")
-        rule_key = (
-            section_id,
-            rule.get("rule_type",   ""),
-            rule.get("source_name", ""),
-            rule.get("openapi_mapping", {}).get("openapi_field", ""),
-        )
+        rule_key = discarded_key({"section_id": section_id, "rule": rule})
 
         if rule_key in discard_keys:
             logger.debug(f"  → SKIP (previously discarded): {rule_key}")
@@ -657,8 +654,8 @@ def validator_node(state: RuleBankState) -> dict:
                         f"{[_discard_key(e) for e in pending]}")
         if is_last_iteration:
             return errors + pending
-        present = {_discard_key(e) for e in errors if e.get("error_type") == "discard"}
-        carried = [e for e in prior_discards if _discard_key(e) not in present]
+        present = {discarded_key(e) for e in errors if e.get("error_type") == "discard"}
+        carried = [e for e in prior_discards if discarded_key(e) not in present]
         return errors + pending + carried
 
     if not structurally_valid:

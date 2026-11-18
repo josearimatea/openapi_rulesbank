@@ -46,6 +46,22 @@ def pending_key(rule: dict) -> list:
     ]
 
 
+def discarded_key(entry: dict) -> tuple:
+    """The identity of a discarded rule, for "skip: previously discarded" (Problems N.40b).
+
+    The whole pending_key — address AND value — with the section taken from the
+    error entry when the rule lacks it. Only the SAME rule is skipped: a rule at the
+    same address with another value is the correction the retry asked for, and must
+    be validated (run 16/nov, 209: required [moiChanges] came back right and was
+    skipped because the discarded [notificationId, ..., moiChanges] had the same
+    section, type, source name and field).
+    """
+    rule = entry.get("rule", {}) or {}
+    key = pending_key(rule)
+    key[0] = entry.get("section_id", "") or key[0]
+    return tuple(key)
+
+
 def _entry(memory: dict, updates: dict, type_name: str) -> dict:
     return copy.deepcopy(updates.get(type_name) or memory.get(type_name)
                          or {"spec": "", "file": "", "origin": "unknown"})
