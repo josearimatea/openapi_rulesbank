@@ -292,6 +292,30 @@ schema_property
     - A type built on a base type is allOf: [$ref to the base, its own
       properties]; the base's fields are not repeated. [Verified: TS 28.532
       PerfMnS YAML — NotifyThresholdCrossing is allOf NotificationHeader.]
+    - A schema that is one of several alternatives (oneOf) or any of them (anyOf)
+      is ONE rule on the ROOT schema, openapi_field "oneOf" or "anyOf", whose
+      value lists every member in order, each written by its form: a named type
+      -> "$ref: '<ref>'" (written as a property's $ref is, with the file when it
+      is external); a primitive -> its type ("string", "integer"); an inline
+      object -> "object"; a composition nested as a member -> "<keyword>: [<its
+      members>]". `references` lists every $ref the value writes, nested ones
+      included. Never prose: the value is the member list.
+    - A composition nested as a member is ALSO a rule of its own on the root
+      schema, with its members: "oneOf: [object, anyOf: [A, B]]" goes with a rule
+      "anyOf: [A, B]".
+    - The properties, required and additionalProperties of an inline object
+      member are rules of the root schema, addressed as any schema's are
+      (properties.<name>, required, additionalProperties): the member "object" is
+      the object those rules describe.
+      [Verified: every root oneOf of the TS 28.532 YAMLs in data/inputs/yamls,
+      as the openapi_analysis extraction reads them — ProvMnS Resource "oneOf:
+      [object, anyOf: [<19 $ref>]]" + "anyOf: [<the 19 $ref>]" +
+      properties.id/objectClass/objectInstance/attributes, required [id],
+      additionalProperties; FaultMnS ProbableCause "oneOf: [anyOf: [string,
+      string], integer]" + "anyOf: [string, string]"; FaultMnS SpecificProblem
+      "oneOf: [string, integer]"; FaultMnS ThresholdLevelInd "oneOf: [object,
+      object]" + properties.up, properties.down; PerfMnS PerfMetricValue "oneOf:
+      [integer, $ref: 'TS28623_ComDefs.yaml#/components/schemas/Float']".]
     - A row with NO attribute name ("n/a" or empty) whose type is map(T) is the
       schema's additionalProperties: openapi_field "additionalProperties",
       openapi_value T written the way a property value is written
