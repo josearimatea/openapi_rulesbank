@@ -4,7 +4,7 @@ Drafting errors of the spec, checked against the official OpenAPI YAML published
 it. Where the spec writes a wrong form below, use the correct form, everywhere: schema
 names, $ref targets, references, enum values, media types and rule text.
 
-## Type and notification names
+## Type names
 
 | Spec writes (wrong) | Correct |
 |---|---|
@@ -14,9 +14,21 @@ names, $ref targets, references, enum values, media types and rule text.
 | NotifyMOIDeletion | NotifyMoiDeletion |
 | NotifyMOIChanges | NotifyMoiChanges |
 | NotifyMoiEvent (heading of clause 12.1.1.4.1a.10) | NotifyEvent |
-| noitifyMOIChanges (enum CmNotificationTypes) | notifyMOIChanges |
 | Error-Response | ErrorResponse |
 | mOIChanges (SS parameter name, table 12.1.1.2.5-1) | moiChanges |
+
+These are TYPE (schema) names only. The "MOI" -> "Moi" change applies to them and to
+nothing else.
+
+## Notification names
+
+The notification names keep "MOI" in capitals: notifyMOICreation, notifyMOIDeletion,
+notifyMOIAttributeValueChanges, notifyMOIChanges, notifyEvent. They name the callbacks
+and are the notificationType values. Only these forms are wrong:
+
+| Spec writes (wrong) | Correct |
+|---|---|
+| noitifyMOIChanges (enum CmNotificationTypes) | notifyMOIChanges |
 | notifyAttributeValueChanges | notifyMOIAttributeValueChanges |
 | notifyMOIAttributeValueChange (without the final "s") | notifyMOIAttributeValueChanges |
 
