@@ -135,14 +135,6 @@ def format_section_verdict(verdict: dict | None) -> str:
             "flagged, and its reasoning says the lookup found nothing and the "
             "convention was used."
         )
-
-    # Conditions on the M attributes of the type this section defines, found in
-    # OTHER clauses of the spec (Problems N.8). The reviewer sees only the type's
-    # table, where the attribute is M; without these it "corrects" a right
-    # "required" back to the bare M list.
-    presence = (verdict.get("presence_conditions") or "").strip()
-    if presence:
-        lines.append(presence)
     return "\n".join(lines)
 
 
