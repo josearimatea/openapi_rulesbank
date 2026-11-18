@@ -518,6 +518,29 @@ class SectionAnalysis(BaseModel):
             "has no such notification."
         )
     )
+    callback_key_field: str = Field(
+        default="",
+        description=(
+            "The request-body field that keys this section's callbacks "
+            "('{request.body#/<field>}'), copied exactly from the DEFINITION OF THE "
+            "URI PLACEHOLDER block of the fetched text when that definition names it "
+            "(step C2). Only the field name, e.g. \"<field>\". Empty when this "
+            "section has no callback, when there is no such block, or when the "
+            "definition names no field."
+        )
+    )
+    callback_key_source: str = Field(
+        default="",
+        description=(
+            "'spec' when callback_key_field was read from that definition; "
+            "'unresolved' when this section has a callback and the definition names "
+            "no field. Empty otherwise."
+        )
+    )
+    callback_key_evidence: str = Field(
+        default="",
+        description="Leave empty: filled by code with the definition the field was read from."
+    )
 
     cross_refs: list[CrossReferenceFact] = Field(
         default_factory=list,
@@ -834,6 +857,25 @@ C. DECIDE THE CALLBACK ANCHOR (callback_anchor, callback_anchor_source).
    is not an invention: the convention is a decision already made, and applying it
    is following an instruction, not supposing a fact.
 
+C2. THE CALLBACK KEY FIELD (callback_key_field, callback_key_source). Only when C
+   decided this section describes a callback; otherwise leave both empty.
+   A callback is keyed '{{request.body#/<field>}}': the field of the request that
+   carries the consumer's address (callback, in RULE TYPE DEFINITIONS). When this
+   section writes that address as a URI placeholder, the code fetched the
+   definition of the placeholder from another clause of this specification: a block
+   "DEFINITION OF THE URI PLACEHOLDER {{X}}" in the fetched text. Read it for ONE
+   thing only — which field carries the address:
+     - the definition names that field ("see <field> defined in ..."):
+       callback_key_field = that field, copied exactly as written;
+       callback_key_source = 'spec';
+     - it names no field (it only says where the address comes from), or there is
+       no such block: leave callback_key_field empty;
+       callback_key_source = 'unresolved'.
+   Never the placeholder's own name — a placeholder is not a field of any body —
+   and never a field the definition does not write: the code checks the field
+   against the definition and drops one that is not there. The block decides
+   nothing else: no path, method, response or schema of this section comes from it.
+
 D. GUIDE THE EXTRACTOR:
    0. RECORD WHAT THIS SECTION MAPS. When it maps ONE operation to HTTP — a
       resource's method clause, an operation-mapping clause — fill maps_operation
@@ -939,6 +981,25 @@ section_analyzer_prompt = ChatPromptTemplate.from_messages([
 # Phase 3 — decide which of this section's rules to SKIP (already owned elsewhere)
 # ---------------------------------------------------------------------------
 
+class SkipItem(BaseModel):
+    """One skipped candidate and the address of the rule that already covers it."""
+
+    candidate: str = Field(description="The candidate skipped, in the same wording.")
+    openapi_object: str = Field(
+        description=(
+            "The openapi_object of the line in 'Rules already created' that covers it, "
+            "copied exactly (e.g. 'components/schemas/<Schema>' or "
+            "'paths.<path>.<method>.responses')."
+        )
+    )
+    openapi_field: str = Field(
+        description=(
+            "The openapi_field of that same line, copied exactly (e.g. "
+            "'properties.<name>', 'required', '4XX')."
+        )
+    )
+
+
 class SectionScope(BaseModel):
     """Phase 3 output: the rules this section's TEXT supports, and which to skip."""
 
@@ -961,7 +1022,7 @@ class SectionScope(BaseModel):
             "one 4XX and one 5XX)."
         )
     )
-    skip: list[str] = Field(
+    skip: list[SkipItem] = Field(
         default_factory=list,
         description=(
             "The subset of candidate_rules that another section PROVABLY already "
@@ -972,8 +1033,12 @@ class SectionScope(BaseModel):
             "when 'Rules already created' is empty — the candidate MUST NOT be "
             "skipped. Never skip on a hunch or because the verdict says 'mapping'; "
             "presence in 'Rules already created' is the only evidence. Same wording "
-            "as the candidate it refers to. A concatenated '4XX/5XX' is never one "
-            "match, check each code. Empty when nothing provably overlaps."
+            "as the candidate it refers to, with the openapi_object and openapi_field "
+            "of the line that covers it, copied from that line. The target is the "
+            "object AND the field: the same property name in ANOTHER schema is another "
+            "target, never a skip. The code keeps a skip only when a rule of another "
+            "section has exactly that object and field. A concatenated '4XX/5XX' is "
+            "never one match, check each code. Empty when nothing provably overlaps."
         )
     )
     reasoning: str = Field(
@@ -1013,6 +1078,12 @@ You scope ONE section about to be extracted, in two steps, from its OWN content.
    when the evidence shows another section already emitted that exact rule
    (same rule_type and same single target: same path+method, or same
    schema+property, or same path+method+one specific status code).
+   For each skip, copy the openapi_object and openapi_field of the line in 'Rules
+   already created' that covers it. The target is that object AND that field: a
+   property of the same name in ANOTHER schema (components/schemas/A
+   properties.x vs components/schemas/B properties.x) is a different rule, and so
+   is the same status code under another operation. The code keeps a skip only
+   when a rule of another section has exactly that object and field.
    THE SINGLE HARD LIMIT — read it literally:
      A response code, path, or property this section's OWN operation table defines
      is OWNED BY THIS SECTION. You may skip it ONLY when a line in 'Rules already

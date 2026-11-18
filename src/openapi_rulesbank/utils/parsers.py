@@ -100,6 +100,28 @@ def format_section_verdict(verdict: dict | None) -> str:
             "as a reported gap, not as a rule to invent an anchor for."
         )
 
+    # The field that keys those callbacks, read off the definition of the
+    # delivery-URI placeholder — a clause this section does not contain — and
+    # checked by code against that definition (Problems N.38a).
+    if verdict.get("callback_key_field"):
+        lines.append(
+            f"callback key (decided in pre-analysis from "
+            f"{verdict.get('callback_key_evidence', '')}): "
+            f"'{{request.body#/{verdict['callback_key_field']}}}'"
+        )
+        lines.append(
+            "  Callback rules of this section are keyed with that field. A key using "
+            "the URI placeholder's own name is wrong: a placeholder is not a field "
+            "of any request body."
+        )
+    elif verdict.get("callback_key_source") == "unresolved":
+        lines.append(
+            f"callback key: UNRESOLVED — the definition of the delivery-URI "
+            f"placeholder ({verdict.get('callback_key_evidence', '')}) names no "
+            f"request-body field. A key using the placeholder's own name is wrong; "
+            f"a missing field is a reported gap."
+        )
+
     # Types whose $ref target this section could not write yet (origin not stated,
     # or external with no filename). Their rules are here and judged like any rule;
     # only that $ref target waits for the section that settles the type.
@@ -117,11 +139,20 @@ def format_section_verdict(verdict: dict | None) -> str:
     # The rules the pre-analysis (Phase 3) found another section already owns. The
     # Extractor skipped them on purpose, so they are never missing here — every stage
     # that lists missing rules reads this, not only the Reflector.
+    # Each entry carries the one object+field another section validated (the code
+    # checks it, confirm_skips). Said outright, because a reviewer widened a skipped
+    # callback to the responses this section owns under it (Problems N.40c: run
+    # 16/nov, 198 discarded notifyMoiChanges 204/5XX as "owned by another section").
     skip = (verdict.get("skip_rules") or "").strip()
     if skip and not skip.startswith("None"):
         lines.append(
             "rules another section already owns (pre-analysis, Phase 3) — skipped here "
-            "on purpose, NEVER missing in this section:\n" + skip
+            "on purpose, NEVER missing in this section. Each entry names, after "
+            "\"already:\", the one object and field that the other section created, "
+            "and only that object and field is owned elsewhere. A rule of this "
+            "section at another object or field — a response, a request body or a "
+            "parameter under the same path, operation or callback — is not covered by "
+            "the entry: judge it as any other rule of this section.\n" + skip
         )
 
     # Filenames built by the naming convention (no source gave them).
@@ -255,6 +286,31 @@ def validated_elsewhere(section_rules: list[dict], validated_rules: list[dict],
     roots = {r for r in (_address_root(x) for x in section_rules) if r}
     return [r for r in validated_rules
             if r.get("section_id") != section_id and _address_root(r) in roots]
+
+
+def _address(obj: str, field: str) -> tuple[str, str]:
+    return (" ".join((obj or "").split()), (field or "").replace(" ", ""))
+
+
+def confirm_skips(items: list, validated_rules: list[dict], section_id: str) -> tuple[list, list]:
+    """Phase 3's skips split into (kept, dropped) by the rules other sections validated.
+
+    A skip says another section already created the candidate. It is kept only when a
+    rule validated in ANOTHER section has exactly the object and field the skip names
+    (Problems N.40a: run 16/nov, 207 skipped NotifyMoiDeletion.correlatedNotifications
+    because 206 had NotifyMoiCreation.correlatedNotifications — the same property of
+    another schema). A skip with no such rule, or with no address, is dropped: a wrong
+    skip deletes a real rule silently, a missed one is caught by the Validator.
+    `items` have .candidate, .openapi_object and .openapi_field.
+    """
+    owned = {_address((r.get("openapi_mapping", {}) or {}).get("openapi_object", ""),
+                      (r.get("openapi_mapping", {}) or {}).get("openapi_field", ""))
+             for r in validated_rules or [] if r.get("section_id") != section_id}
+    kept, dropped = [], []
+    for it in items or []:
+        addr = _address(getattr(it, "openapi_object", ""), getattr(it, "openapi_field", ""))
+        (kept if addr[0] and addr[1] and addr in owned else dropped).append(it)
+    return kept, dropped
 
 
 _OPERATION_OBJECT = re.compile(r"^(paths\./[^.]*)\.(get|put|post|delete|options|head|patch|trace)$")

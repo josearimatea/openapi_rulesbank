@@ -104,6 +104,11 @@ SPEC_RETRIEVE_CHUNKS    = 4            # chunks for the stage 2 canonical-name l
 # and overview sections, so it needs a wider net than the focused stage 2 lookup;
 # 8 was the point where the resource and type sections reliably came in.
 SPEC_SIBLING_RETRIEVE_CHUNKS = 8       # chunks for the stage 3 sibling lookup
+# Definition of a URI placeholder a section writes as a whole URI (Problems N.38a):
+# the search "<name> definition" over this spec. The defining clause came first in
+# the retrieval-only check of 18/nov (28532-i20); a few chunks leave room for the
+# clause heading and the URI-variables table being split in two.
+PLACEHOLDER_RETRIEVE_CHUNKS = 5        # chunks per placeholder lookup
 # One document section should stay one chunk so a retrieved type/resource carries
 # its heading (name/casing) and all its rows together, not a nameless table
 # fragment. At 1000 chars, 28% of sections were split; at 3000, only ~10% are —

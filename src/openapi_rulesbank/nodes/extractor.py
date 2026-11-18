@@ -52,6 +52,7 @@ from openapi_rulesbank.config.settings import (
     SPEC_RETRIEVE_CHUNKS,
     SPEC_SIBLING_RETRIEVE_CHUNKS,
     RULES_EXTRACTOR_RETRIEVE_CHUNKS,
+    PLACEHOLDER_RETRIEVE_CHUNKS,
 )
 from openapi_rulesbank.graph.state import RuleBankState
 from openapi_rulesbank.prompts.extractor_prompts import SectionRules, extractor_prompt
@@ -67,8 +68,10 @@ from openapi_rulesbank.schemas.contract import format_contract_summary
 # The sibling summary is shared: the triage resolves an anchor from it, and the
 # Reflector and Validator need the same clause titles to check a name against its
 # defining heading rather than against its shape.
-from openapi_rulesbank.utils.parsers import build_sibling_summary
+from openapi_rulesbank.utils.parsers import build_sibling_summary, confirm_skips
 from openapi_rulesbank.utils.pending_refs import latest_form
+from openapi_rulesbank.utils.uri_placeholders import (
+    definition_row, settle_callback_key, whole_uri_placeholders)
 from openapi_rulesbank.tools.rag_tools import (
     search_openapi_reference,
     search_target_spec,
@@ -138,6 +141,40 @@ def _format_ref_memory(ref_memory: dict) -> str:
     return "\n".join(lines)
 
 
+def _placeholder_definitions(
+    section_id: str, section_title: str, section_content: str,
+    spec_collection: str, target_mns: str,
+) -> list[dict]:
+    """The definition rows of the URI placeholders this section writes as a whole URI.
+
+    Deterministic (Problems N.38a): the pattern finds "{X}" standing alone as a URI;
+    the search runs "<X> definition" over this spec (same service, this clause left
+    out); only a chunk with a ROW defining the bare name X is used, and only that
+    row is kept. Empty when the section writes no such placeholder or no row is found.
+    """
+    names = whole_uri_placeholders(section_content)
+    if not names or not spec_collection:
+        return []
+    own_clause = (section_title.strip().split(" ", 1) or [""])[0]
+    filters = {"mns": target_mns} if target_mns else None
+    exclude = [{"clause": own_clause}] if own_clause[:1].isdigit() else None
+    found = []
+    for name in names:
+        got = search_target_spec(f"{name} definition", spec_collection,
+                                 k=PLACEHOLDER_RETRIEVE_CHUNKS, filters=filters,
+                                 exclude=exclude)
+        row = None
+        for chunk in (got.split(_CHUNK_SEP) if got else []):
+            row = definition_row(chunk, name)
+            if row:
+                break
+        logger.info(f"[analyzer {section_id}] placeholder {{{name}}}: "
+                    f"{'clause ' + row[0] + ': ' + row[1][:160] if row else 'no definition row found'}")
+        if row:
+            found.append({"name": name, "clause": row[0], "text": row[1]})
+    return found
+
+
 def _analyze_section(
     section_id: str,
     section_title: str,
@@ -150,7 +187,9 @@ def _analyze_section(
     target_spec: str = "",
     rule_specs: list[dict] | None = None,
     legacy_yaml_context: str = "",
-) -> tuple[SectionAnalysis | None, dict]:
+    spec_collection: str = "",
+    target_mns: str = "",
+) -> tuple[SectionAnalysis | None, dict, dict]:
     """Triage a section before extraction: build reference memory + extractor guidance.
 
     Phase 1 (find & fetch): read the section, with the running reference memory in
@@ -256,6 +295,19 @@ def _analyze_section(
                     f"set, not cited by the section — {q.subject} "
                     f"(no type defined here):\n{fetched}"
                 )
+        # Definition of a URI placeholder this section writes as a whole URI
+        # (Problems N.38a): the field that keys its callbacks is named there, in a
+        # clause this section never sees. Found by code; Phase 2 reads the field off
+        # it (step C2) and the code checks it below.
+        placeholder_defs = _placeholder_definitions(
+            section_id, section_title, section_content, spec_collection, target_mns)
+        for d in placeholder_defs:
+            rag_blocks.append(
+                f"### DEFINITION OF THE URI PLACEHOLDER {{{d['name']}}} — clause "
+                f"{d['clause']} of this specification, found by code; it is not part "
+                f"of this section and serves only step C2 (the callback key field):\n"
+                f"{d['name']}: {d['text']}"
+            )
         rag_results = "\n\n".join(rag_blocks) or "No definitions retrieved."
 
         # Resolve each referenced type's YAML filename BEFORE Phase 2 runs. Phase 2
@@ -437,6 +489,14 @@ def _analyze_section(
                 f"[analyzer {section_id}] callback anchor: "
                 f"{analysis.callback_anchor!r} (from {analysis.callback_anchor_source})"
             )
+        proposed_key = analysis.callback_key_field
+        note = settle_callback_key(analysis, placeholder_defs)
+        if placeholder_defs or proposed_key:
+            logger.info(
+                f"[analyzer {section_id}] callback key: phase2 {proposed_key!r} -> "
+                f"{analysis.callback_key_field!r} ({analysis.callback_key_source or '-'}; "
+                f"{note})"
+            )
         logger.info(
             f"[analyzer {section_id}] phase2: kind={analysis.section_kind} "
             f"emits_schema={analysis.emits_schema_properties} "
@@ -463,6 +523,7 @@ def _scope_section(
     sibling_summary: str,
     contract_summary: str = "",
     helper_context: str = "",
+    validated_rules: list[dict] | None = None,
 ) -> tuple[str, str]:
     """Phase 3 — the section's candidate rules (from its text) and the skip list.
 
@@ -492,14 +553,26 @@ def _scope_section(
             # The user's errata: what it adds or removes for this section.
             "helper_context":  helper_context or "None provided.",
         })
-        logger.info(f"[scope {section_id}] candidates: {scope.candidate_rules} | skip: {scope.skip}")
+        # A skip stands only on a rule another section validated at exactly the
+        # object and field it names (Problems N.40a); the rest go back to the
+        # candidates the Extractor emits.
+        kept, dropped = confirm_skips(scope.skip, validated_rules or [], section_id)
+        logger.info(
+            f"[scope {section_id}] candidates: {scope.candidate_rules} | skip kept: "
+            f"{[(k.candidate, k.openapi_object, k.openapi_field) for k in kept]}"
+            + (f" | skip DROPPED (no rule of another section at that object+field): "
+               f"{[(d.candidate, d.openapi_object, d.openapi_field) for d in dropped]}"
+               if dropped else "")
+        )
         if scope.candidate_rules:
             candidates = "\n".join(f"  - {c}" for c in scope.candidate_rules)
         else:
             candidates = ("The prior analysis found no rule anchored in this section's "
                           "text. Extract only if the content clearly supports a rule; "
                           "do NOT pull rules from the retrieved context.")
-        skip = "\n".join(f"  - {s}" for s in scope.skip) or "None — no candidate already exists elsewhere."
+        skip = ("\n".join(f"  - {k.candidate} (already: {k.openapi_object} {k.openapi_field})"
+                           for k in kept)
+                or "None — no candidate already exists elsewhere.")
         return candidates, skip
     except Exception as e:
         logger.warning(f"Section scope failed for [{section_id}] ({e}); extracting without pre-scope.")
@@ -572,6 +645,24 @@ def _format_analysis_guidance(analysis: SectionAnalysis | None) -> str:
             "consumer-supplied address, but the pre-analysis could not resolve the "
             "operation to anchor it on. Emit what the section does support and "
             "report the missing anchor in missing_context — never a placeholder."
+        )
+
+    # The key field, read off the definition of the delivery-URI placeholder (in a
+    # clause this section does not contain) and checked by code against it.
+    if analysis.callback_key_field:
+        lines.append(
+            f"CALLBACK KEY (decided in pre-analysis from {analysis.callback_key_evidence}): "
+            f"key every callback rule of this section as "
+            f"'{{request.body#/{analysis.callback_key_field}}}'. Do NOT key it with the "
+            f"URI placeholder's name, and do NOT resolve a key field of your own."
+        )
+    elif analysis.callback_key_source == "unresolved":
+        lines.append(
+            f"CALLBACK KEY: the definition of this section's delivery-URI placeholder "
+            f"({analysis.callback_key_evidence}) names no request-body field. Find the "
+            f"field as the callback definition says; when no clause you have names it, "
+            f"report it in missing_context — never key the callback with the "
+            f"placeholder's name."
         )
 
     # Types whose $ref target cannot be written yet: origin not stated in the text,
@@ -966,6 +1057,8 @@ def extractor_node(state: RuleBankState) -> dict:
         state.get("target_spec_number", "") or "",
         state.get("design_rule_specs", []) or [],
         legacy_yaml_context=legacy_yaml_context,
+        spec_collection=spec_collection,
+        target_mns=target_mns,
     )
     section_analysis = _format_analysis_guidance(analysis)
     # What earlier sections learned about how things relate, plus whatever this
@@ -994,6 +1087,7 @@ def extractor_node(state: RuleBankState) -> dict:
         section_id, section_title, section["content"],
         section_analysis, existing_rules, sibling_summary,
         contract_summary, helper_context,
+        validated_rules=state.get("validated_rules", []) or [],
     )
 
     # --- Pending $refs settled here, before the extraction call ---
@@ -1196,6 +1290,12 @@ def extractor_node(state: RuleBankState) -> dict:
             # to ".post": not a wrong judgement, a missing premise.
             "callback_anchor":         analysis.callback_anchor,
             "callback_anchor_source":  analysis.callback_anchor_source,
+            # The field that keys those callbacks, read off the definition of the
+            # delivery-URI placeholder and checked against it (N.38a); with the
+            # definition itself, so a reviewer can see where it came from.
+            "callback_key_field":      analysis.callback_key_field,
+            "callback_key_source":     analysis.callback_key_source,
+            "callback_key_evidence":   analysis.callback_key_evidence,
             # Phase-3 positive scope for this section, so the Reflector's
             # completeness check measures "missing" against what the section is
             # actually supposed to emit — not the raw attribute table.
