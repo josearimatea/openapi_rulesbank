@@ -1016,6 +1016,111 @@ vê é julgada de novo, pelo texto cru, pelas camadas seguintes.
 da 202 com o `oneOf` (N.31); nenhuma regra que segue a errata corrigida ou marcada pelo Reflector/Validator.
 
 
+### 17–18/nov/2026: o bloco de presença desfeito, a chave do callback, descartes e skips
+
+Depois do run de 16/nov (04, "RUN DE 16/nov"), **decisão do usuário: consertar tudo e verificar em probe antes de
+qualquer run completo**, perguntando antes de rodar.
+
+**N.8 — desfeito.** O bloco "PRESENCE CONDITIONS" (fe4ed2c, 0bf7e16) consertou o Scope e quebrou MoiChange,
+CorrelatedNotification e PatchItem.op: os mesmos 4-5 trechos com "absent" (de `value`, `nodeValue`, `scope`,
+`scopeLevel`, `systemDN`) passavam em quase toda busca e entravam sob o cabeçalho de cada atributo. Antes de decidir,
+um teste só de busca (Fase 1 real, busca real, sem Extractor) comparou o filtro por trecho com um filtro por frase
+(palavra de ausência + o nome do atributo) em ProvMnS, FileDataReportingMnS, PerfMnS e na 28.622: o por trecho deixa
+passar ~95% dos atributos; o por frase acerta pelo motivo certo só `scopeLevel`, `fileCompression` e
+`anonymizationOfMdtData`, acerta por acaso na ProvMnS e erra na 28.622 ("When hysteresis is absent … thresholdValue").
+Achar o nome na frase não diz de quem a frase fala. O usuário escolheu desfazer e aceitar o erro conhecido (Scope e
+PatchItem), em vez de pôr o LLM a julgar cada frase (ganho medido: só o Scope).
+
+**N.38b — grafia dos callbacks (errata).** A seção "Type and notification names" juntava renomeações de tipo
+(`NotifyMOICreation` → `NotifyMoiCreation`) com nomes de notificação, sob "use the correct form, everywhere"; com a
+errata na Fase 3 (13/nov), a 173 passou a escrever `callbacks.notifyMoiCreation`. A errata agora separa "Type names"
+("the MOI → Moi change applies to them and to nothing else") de "Notification names" (mantêm MOI). Probe: 2/3 → 3/3.
+A mudança que dizia "SpecificProblem: imported from TS 28.532" foi testada e descartada (a Fase 1 deixou de listar o tipo).
+
+**N.38a — a chave do callback.** Não era regressão: o código de 09/nov (worktree em 7b0385d) também errava (1/3). A
+frase que nomeia o campo ("notificationTarget … see notificationRecipientAddress defined in clause 4.3.22.2 in TS
+28.622") está na tabela de variáveis da 12.1.1.3.2.4.2; a 173 nunca a recebe (os contextos stage 2/3 do Extractor
+não a trazem; a busca direta, sim, em 1º). Discutido com o usuário se a informação devia ir direto ao Extractor ou
+pela Fase 2: **pela Fase 2**, porque ela já decide a âncora do callback e entrega um valor decidido; o Extractor não
+recebe texto solto para interpretar. Partes determinísticas no código (`utils/uri_placeholders.py`): o gatilho (um
+`{X}` que é a URI inteira), a busca, o recorte da linha e a conferência do campo (escrito na linha, forma de
+identificador, não o nome do placeholder). A Fase 2 só lê o campo (passo C2); o Extractor recebe "CALLBACK KEY
+(decided in pre-analysis from <definição>)", e o veredito leva o mesmo ao Reflector e ao Validator. Sem LLM: 6 de 437
+seções recebem o bloco; a FileDataReportingMnS fica `unresolved` (sua definição não nomeia o campo).
+
+**N.40b — "já descartado".** O pulo comparava seção, tipo, nome e campo: a correção pedida no mesmo endereço (209,
+`required [moiChanges]`) era pulada. Agora `discarded_key` = o `pending_key` inteiro (com objeto e valor).
+
+**N.40a — o skip da Fase 3.** Voltava em prosa e nada o conferia; a 207 pulou `correlatedNotifications` porque a 206
+o tinha em outro schema. Agora cada skip traz objeto e campo, e o código o mantém só se uma regra validada em outra
+seção tem exatamente esse endereço (`confirm_skips`); o resto volta às candidatas.
+
+**N.40c — respostas descartadas na 198.** O Reflector estendeu o skip de um callback (da 173) às respostas que a
+198 define sob ele. O veredito agora diz que cada entrada do skip cobre só o objeto e o campo que nomeia.
+
+**N.39 e Resource — causas confirmadas, sem código novo.** Ambos vinham do eadd5da (desfeito em 17/nov): a Fase 3 e
+o Reflector só lêem as definições de regra, e nelas faltavam o exemplo servidor × path e a citação da TS 32.158 7.6.
+Fica a fragilidade da mesma família do N.38a: a informação que decide está em outra cláusula (a tabela de variáveis
+da URI) ou em outra spec (a TS 32.158, que só a Fase 2 recebe), e quem decide são os exemplos das definições.
+
+Testes de unidade: 86 (61 + 25 novos: `test_uri_placeholders`, `test_discarded_key`, `test_confirm_skips`).
+A verificar: probe com Reflector e Validator.
+
+
+### `oneOf`/`anyOf` como regra: convenção do banco (N.31, 18/nov/2026)
+
+**O problema.** No run de 16/nov a regra `components/schemas/Resource · oneOf` saiu com o valor em prosa ("The
+generic Resource object is the local Resource schema; its alternatives are the NRM schemas…"), sem nenhum `$ref`, e
+a regra do `anyOf` com os 19 NRMs não existiu. A errata diz **o quê** (Resource é `oneOf` [o objeto da 12.1.1.4.1a.1,
+`anyOf` dos NRMs], com os 19 `$ref`), mas nenhuma definição de regra dizia **como** escrever isso.
+
+**Onde está escrito.** Em nenhum lugar que decida a forma da regra:
+- a referência OpenAPI 3.0.1 só diz que cada membro de `oneOf`/`anyOf` é um Schema Object, "inline or referenced"
+  (`openapi_spec_3.0.1.md` L2269-2270): a forma do YAML é válida, mas a norma não fala de regras;
+- a 28.532 não diz que o Resource é `oneOf`: só o YAML oficial (anexo) — por isso está na errata, em "Information
+  the spec does not give";
+- o formato do banco é nosso, e o instrumento que o mede (openapi_analysis) também.
+
+**Decisão do usuário (18/nov): convencionar, igual ao que as outras specs e MnS têm.** Conferido nos 8 YAMLs de
+`data/inputs/yamls`: 7 schemas têm `oneOf` no raiz, com quatro formas de membro — objeto inline, composição
+aninhada, primitivo, `$ref`:
+
+| YAML | Schema | Membros do `oneOf` |
+|---|---|---|
+| ProvMnS (Rel-17, 17.5, Rel-18) | Resource | objeto inline, `anyOf` aninhado |
+| FaultMnS | ProbableCause | `anyOf` aninhado, integer |
+| FaultMnS | SpecificProblem | string, integer |
+| FaultMnS | ThresholdLevelInd | objeto inline, objeto inline |
+| PerfMnS | PerfMetricValue | integer, `$ref` |
+
+A convenção é a forma em que o openapi_analysis já extrai esses schemas (`rulesbank/extraction.py`: desce pelas
+composições e endereça tudo pelo schema raiz; o valor de uma composição é a lista de membros; a comparação exige o
+mesmo conjunto de `$ref`). Rodado o extrator dele nos 7 (código, sem LLM), por exemplo o Resource dá 8 regras:
+`oneOf` = `[object, anyOf: [<19 $ref>]]`, `anyOf` = `[<19 $ref>]`, as 4 propriedades, `required [id]`,
+`additionalProperties`.
+
+**O que mudou (18/nov), `rule_type_definitions.py`, convenção de `schema_property`** — genérica, sem nome da 28.532
+fora do [Verified]:
+- `oneOf`/`anyOf` é UMA regra no schema raiz, valor = a lista dos membros em ordem, cada um pela sua forma: tipo
+  nomeado → `$ref: '<ref>'` (com o arquivo, se externo); primitivo → o tipo; objeto inline → `object`; composição
+  aninhada → `<palavra-chave>: [<membros>]`. `references` com todos os `$ref`, os aninhados inclusive. Nunca prosa.
+- Uma composição aninhada como membro é TAMBÉM uma regra própria no raiz (`oneOf: [object, anyOf: [A, B]]` vem com
+  `anyOf: [A, B]`).
+- As propriedades, o `required` e o `additionalProperties` de um membro objeto inline são regras do raiz; o membro
+  `object` é o objeto que essas regras descrevem (como no `allOf`, em que o 2º membro são as propriedades próprias).
+- [Verified] com os 7 schemas acima, como o openapi_analysis os lê.
+
+**Limite conhecido (do generator, não da medição).** Endereçando pelo raiz, as regras não dizem a qual membro
+inline cada propriedade pertence. Com um objeto inline só (Resource) não há dúvida; com dois (FaultMnS
+ThresholdLevelInd: `up` num, `down` no outro) o openapi_generator não consegue remontar os membros. E hoje o
+generator (`patcher_prompts.py`, "SCHEMA COMPOSITION") só sabe pôr as propriedades próprias no 2º membro de um
+`allOf`: falta ensiná-lo a pôr no membro `object` de um `oneOf` as propriedades/`required`/`additionalProperties`
+do raiz, e a tratar a regra `anyOf` do raiz como o membro aninhado, não como palavra-chave solta. Pendência do
+openapi_generator.
+
+**A verificar:** probe da 202 (as duas regras com os 19 `$ref`; o resto do Resource sem mudança).
+
+
 ### Títulos sem estilo: o padrão é o qdrant_3gpp_rag
 
 O conserto do Reader de 07/nov (`_promote_plain_clause_headings`) foi feito sem olhar o `qdrant_3gpp_rag`,
