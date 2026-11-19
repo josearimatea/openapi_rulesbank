@@ -1064,7 +1064,33 @@ Fica a fragilidade da mesma família do N.38a: a informação que decide está e
 da URI) ou em outra spec (a TS 32.158, que só a Fase 2 recebe), e quem decide são os exemplos das definições.
 
 Testes de unidade: 86 (61 + 25 novos: `test_uri_placeholders`, `test_discarded_key`, `test_confirm_skips`).
-A verificar: probe com Reflector e Validator.
+
+**Run completo ProvMnS de 18/nov** (decisão do usuário, com tudo consertado; 126 regras, US$ 2,30, 53 min; 04,
+"RUN DE 18/nov"). Certos: os 5 callbacks (chave e grafia), o path, as 15 respostas da 198, Resource `[id]`, o
+`oneOf`/`anyOf` com os 19 `$ref`, o SpecificProblem com o arquivo da FaultMnS, a 207 e a 209; N.7, N.32-N.36
+continuam certos. Em relação a 09/nov: 9 itens antes errados agora certos, 2 piores — o `required` do MoiChange
+ganhou `value` (a condição está em outra cláusula, a família do N.8: **aceito pelo usuário**, como o PatchItem) e
+o GET 200 saiu duplicado (164 e 189).
+
+**O skip refeito (N.40a, depois do run).** A duplicata vinha do `confirm_skips`: o LLM separa mal objeto e campo
+(14 skips legítimos removidos) e, pior, o prompt mandava copiar o endereço da linha existente — a conferência só
+provava que a linha existia, e o próprio caso do N.40a (copiar o endereço da NotifyMoiCreation) passaria. Um
+remendo de prefixo resolveria só a primeira parte; o usuário pediu para investigar melhor. **Decisão: o código
+decide o que já existe.** A Fase 3 escreve cada candidata com tipo, objeto, campo e media types (`CandidateRule`)
+e não decide mais skip; `skip_by_address` marca uma candidata como já existente quando uma regra validada em outra
+seção tem o mesmo tipo, objeto e campo e, se houver, os mesmos media types (request body sem media type, nunca).
+Só o formato do banco e a forma `tipo/subtipo` de media type. Um endereço mal escrito não é reconhecido e cai nas
+barreiras que já existiam (o Validator julga cópia com as 5 regras mais parecidas; o Builder tira cópia exata):
+no pior caso uma duplicata, nunca uma regra perdida.
+- Sem LLM, sobre os bancos finais de 09, 16 e 18/nov: só os 3 GET 200 da 189 seriam pulados; nenhuma regra certa.
+- Probe (pré-análise + Extractor nas 39 seções, regras finais de 18/nov como "já validadas"): 193 candidatas, 91%
+  com endereço igual a uma regra real, 63 marcadas como já existentes — todas certas, inclusive o GET 200 da 189;
+  207 e 209 não marcadas. As 18 que não batem (campo de callback com a expressão ou o nome da notificação em vez de
+  `post`) caem nas barreiras de antes. Uma descrição do campo copiada do Extractor reduziria isso: deixada de lado,
+  para não mexer mais sem necessidade.
+- Comparação das três versões do skip: o LLM decide (perdeu a 207 em 16/nov); `confirm_skips` (1 duplicata, não
+  protege o N.40a); `skip_by_address` (0 perdidas, 0 duplicatas no probe). Falta um run completo com ela.
+Testes de unidade: 90 (`test_confirm_skips` trocado por `test_skip_by_address`, 11 testes).
 
 
 ### `oneOf`/`anyOf` como regra: convenção do banco (N.31, 18/nov/2026)

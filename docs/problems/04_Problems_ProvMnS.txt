@@ -28,6 +28,7 @@ ESTADOS USADOS
   [OK 16/nov]     conferido no run de 16/nov: o conserto funcionou
   [REGREDIU]      conferido no run de 16/nov: piorou em relação a 09/nov
   [DESFEITO]      mudança revertida por decisão do usuário
+  [OK 18/nov]     conferido no run de 18/nov: o conserto funcionou
 
 RUN DE 16/nov (ProvMnS, i20, --aux errata; código até 0bf7e16, 13/nov a 16/nov)
   banco     rules_bank_28532-i20_full_20261116_205118.json (116 regras; 09/nov: 121)
@@ -41,6 +42,24 @@ RUN DE 16/nov (ProvMnS, i20, --aux errata; código até 0bf7e16, 13/nov a 16/nov
                (regra sumiu), N.38 (nomes/endereço dos callbacks), N.39 (path key),
                N.40 (4 regras certas perdidas: 207, 209, 211)
 
+RUN DE 18/nov (ProvMnS, i20, --aux errata; código até a018e3c)
+  banco     rules_bank_28532-i20_full_20261118_201117.json (126 regras; 09/nov: 121; 16/nov: 116)
+  log       data/outputs/diagnostic/run_provmns_20261118.log (DEBUG); 53 min; US$ 2,30; 658 chamadas
+  Ainda não medido no openapi_analysis. Comparação regra a regra com 09/nov e 16/nov:
+    OK         N.38a (5 callbacks {request.body#/notificationRecipientAddress}; a Fase 2 deu o campo
+               e o código aceitou na 173 e na 182), N.38b (notifyMOI... nos 5), N.39
+               (/{className}={id}), N.40c (15/15 respostas da 198), Resource [id], N.31 (oneOf e
+               anyOf com os 19 $ref), SpecificProblem (TS28532_FaultMnS.yaml + required), 207
+               correlatedNotifications, 209 required [moiChanges]; continuam OK N.7, N.32, N.33, N.34,
+               N.35, N.36.
+    ACEITO     N.8: PatchItem [op, path, value] e MoiChange [notificationId, op, path, value]
+               (variação; decisão do usuário 18/nov); Scope required [] (regra extra, sem efeito).
+    ERRO       GET 200 duplicado (164: uma regra com os 3 media types; 189: três regras). Causa: o
+               conserto do N.40a deste run (confirm_skips) — ver N.40 a). Refeito depois do run.
+  Em relação a 09/nov: 9 itens que estavam errados agora certos (N.7 x4 default, N.32, N.33, N.34,
+  N.35, N.36, SpecificProblem, Scope, N.31); 2 piores (MoiChange required, aceito; GET 200
+  duplicado, consertado depois do run).
+
 MUDANÇAS DE 17-18/nov (sem run completo; decisão do usuário: consertar tudo e verificar em probe
 antes de qualquer run). Detalhe no RASTREIO, "17-18/nov/2026".
   N.8        DESFEITO (fe4ed2c e 0bf7e16 revertidos); resíduo aceito: Scope e PatchItem.
@@ -48,7 +67,9 @@ antes de qualquer run). Detalhe no RASTREIO, "17-18/nov/2026".
   N.38a      chave do callback: a definição do placeholder é buscada por código, a Fase 2 lê o
              campo (C2), o código confere.
   N.40b      "já descartado" com objeto e valor (discarded_key).
-  N.40a      skip da Fase 3 com objeto+campo, conferido por código (confirm_skips).
+  N.40a      o que já existe é decidido pelo código, pelo endereço (skip_by_address); a Fase 3
+             só escreve o endereço de cada candidata. (A 1a versão, confirm_skips, foi trocada
+             depois do run de 18/nov: ver N.40 a).)
   N.40c      frase no veredito: o skip cobre só o objeto e o campo que nomeia.
   N.39       causa confirmada: o exemplo tirado em eadd5da (reposto 17/nov).
   Resource   causa confirmada: a citação da TS 32.158 tirada em eadd5da (reposta 17/nov) + o N.8.
@@ -139,7 +160,7 @@ N.7 [OK 16/nov] $ref DOS TIPOS DE ERRO NUNCA SE COMPLETAM, MESMO COM A ERRATA.
   Menor: 176 e 198 guardam o nome errado (NotifyMOIAttributeValueChanges, NotifyMOIChanges) só no
   metadado references.schema_name; o $ref está certo.
 
-SpecificProblem [A VERIFICAR — voltou no probe de 18/nov] mesma causa e mesmo conserto do N.7 (13/nov).
+SpecificProblem [OK 18/nov] mesma causa e mesmo conserto do N.7 (13/nov).
   PROBE 18/nov (data/outputs/diagnostic/probe_errata_173_211_{atual,corrigida}_20261118.log;
   pré-análise + Extractor da 211, 3 repetições por errata, código com o N.8 desfeito):
   properties.specificProblem em 3/3 com a errata atual (1 com TS28532_FaultMnS.yaml, 2 com $ref
@@ -254,7 +275,13 @@ N.33 [OK 16/nov] DELETE 4XX/5XX DESCARTADOS.
   NotificationHeader, Resource, notificationTarget, className; contract_builder: ProvMnS, PerfMnS).
   Tratar caso a caso, depois.
 
-N.8 [DESFEITO 18/nov — resíduo aceito: Scope e PatchItem] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
+N.8 [DESFEITO 18/nov — resíduo aceito: Scope, PatchItem e MoiChange] REQUIRED: 2 DE 8 TIPOS AINDA ERRADOS.
+  RUN 18/nov (rules_bank_28532-i20_full_20261118_201117.json): Scope required [] (Rel-18: sem
+  required; a regra vazia conta como extra, sem efeito), PatchItem [op, path, value] (resíduo),
+  MoiChange [notificationId, op, path, value] — Rel-18 [notificationId, op, path]; em 09/nov tinha
+  acertado. A tabela 12.1.1.4.1a.4 marca value M; a condição ("the value shall be absent" no
+  remove) está no stage 2, em outra cláusula: a mesma família do PatchItem. Variação do LLM sobre
+  uma informação que a seção não tem. DECISÃO DO USUÁRIO (18/nov): erro aceitável, deixar como está.
   DECISÃO DO USUÁRIO (18/nov): desfazer o bloco de presença e ficar com o erro conhecido (Scope
   [scopeType, scopeLevel], PatchItem [op, path, value]). fe4ed2c e 0bf7e16 revertidos: saem as
   presence_queries da Fase 1, a busca, o bloco PRESENCE CONDITIONS, o repasse ao
@@ -515,7 +542,7 @@ N.35 [OK 16/nov] PATH PARAMS REPETIDOS NA OPERAÇÃO.
       scope");
     - tests/unit/test_path_level_parameter.py (5 testes; 61 passam).
 
-N.31 [A VERIFICAR — convenção definida 18/nov] RESOURCE SEM O oneOf/anyOf DA ERRATA (§3.10).
+N.31 [OK 18/nov no banco; falta o generator] RESOURCE SEM O oneOf/anyOf DA ERRATA (§3.10).
   CAUSA (18/nov): nenhuma definição de regra dizia COMO escrever um oneOf. A errata diz o quê;
   a referência OpenAPI 3.0.1 só diz que cada membro é um Schema Object, inline ou $ref
   (L2269-2270); a 28.532 nem diz que o Resource é oneOf (só o YAML oficial). O formato da regra
@@ -532,7 +559,8 @@ N.31 [A VERIFICAR — convenção definida 18/nov] RESOURCE SEM O oneOf/anyOf DA
   um pela forma ($ref / tipo / "object" / "<kw>: [...]"), references com todos os $ref; a
   composição aninhada é também regra própria no raiz; propriedades/required/additionalProperties
   de um membro inline são regras do raiz. 86 testes passam; os prompts montam.
-  A VERIFICAR: probe da 202 (as duas regras com os 19 $ref da errata).
+  RUN 18/nov: oneOf = [object, anyOf: [<19 $ref>]] e anyOf = [<19 $ref>], cada um com 19 em
+  references; as 4 propriedades, required [id] e additionalProperties como antes.
   PENDÊNCIA NO openapi_generator: montar o membro "object" de um oneOf com as propriedades do raiz
   e tratar a regra anyOf do raiz como o membro aninhado (hoje só sabe o allOf). Com dois membros
   inline (FaultMnS ThresholdLevelInd), as regras endereçadas pelo raiz não dizem de qual membro é
@@ -555,7 +583,7 @@ N.31 [A VERIFICAR — convenção definida 18/nov] RESOURCE SEM O oneOf/anyOf DA
   Não conferido: se o formato da regra (um campo por regra em components/schemas/Resource)
   comporta um oneOf que envolve as propriedades do objeto, e como o openapi_analysis conta isso.
 
-N.38 [A VERIFICAR — a) chave: conserto 18/nov; b) grafia: errata 18/nov] CALLBACKS: NOME COM A
+N.38 [OK 18/nov — a) chave e b) grafia] CALLBACKS: NOME COM A
      GRAFIA DO TIPO E ENDEREÇO NO PLACEHOLDER.
   b) GRAFIA — CAUSA CONFIRMADA (18/nov): a Fase 3 da 173 de 16/nov escreveu "The IS notification
      notifyMOICreation ... | callbacks.notifyMoiCreation" (em 09/nov, sem a errata na Fase 3,
@@ -611,7 +639,7 @@ N.38 [A VERIFICAR — a) chave: conserto 18/nov; b) grafia: errata 18/nov] CALLB
   Efeito colateral: as regras com o nome trocado não casam com as certas, e o Validator descarta
   outras como "Duplicate of rule already validated in section 173" (208 L10734; 209 L11262).
 
-N.39 [A VERIFICAR — causa confirmada 18/nov] PATH KEY COM A VARIÁVEL DO SERVIDOR.
+N.39 [OK 18/nov — causa confirmada] PATH KEY COM A VARIÁVEL DO SERVIDOR.
   CAUSA CONFIRMADA (18/nov): a regra servidor x path está em dois lugares — o prompt do Extractor
   (exemplo Right/Wrong) e o [Verified] das definições de regra. Contagem de "URI-LDN": 09/nov
   (7b0385d) Extractor 3, definições 3; 16/nov (0bf7e16) 3 e 0; hoje 3 e 3. A Fase 3 e o Reflector
@@ -628,14 +656,39 @@ N.39 [A VERIFICAR — causa confirmada 18/nov] PATH KEY COM A VARIÁVEL DO SERVI
   A Fase 3 da 162 já propôs o path errado (L167). Causa provável: o exemplo retirado em eadd5da
   (o mesmo defeito do 02 §1.4, consertado com essas notas). As notas voltaram em 17/nov: medir.
 
-N.40 [A VERIFICAR — a, b, c consertados 18/nov] REGRAS CERTAS PERDIDAS (fora o N.8 e o SpecificProblem).
+N.40 [OK 18/nov a, c; b sem prova — a refeito depois do run] REGRAS CERTAS PERDIDAS (fora o N.8 e o SpecificProblem).
   CONSERTOS (18/nov):
-  a) As "regras já criadas" chegavam à Fase 3 com endereço, mas o skip voltava em prosa e o código
-     não conferia. Agora cada skip traz openapi_object e openapi_field (SkipItem) e o código o
-     mantém só se uma regra validada em OUTRA seção tem exatamente esse objeto e campo
-     (utils/parsers.py confirm_skips, contra state["validated_rules"]); o resto volta às
-     candidatas, com log "skip DROPPED". Prompt da Fase 3: "o alvo é o objeto E o campo; a mesma
-     propriedade em outro schema é outro alvo". 7 testes de unidade.
+  a) 1a VERSÃO (18/nov, no run de 18/nov): cada skip trazia objeto e campo (SkipItem) e o código
+     o mantinha só se uma regra de outra seção tivesse esse endereço (confirm_skips). DEFEITOS
+     achados no run: (1) o LLM separa mal objeto e campo ("paths./{className}={id} put" + "PUT";
+     "...get.responses" + "200 application/json"): 14 skips legítimos removidos, e uma duplicata
+     escapou do Validator (GET 200, 164 e 189); (2) o principal: o prompt mandava COPIAR o endereço
+     da linha existente, então a conferência só provava que a linha existia — no caso do N.40a
+     (copiar o endereço da NotifyMoiCreation) o skip seria aceito. Um remendo de prefixo
+     resolveria (1), não (2): descartado.
+     2a VERSÃO (18/nov, depois do run; decisão do usuário): o código decide o que já existe.
+       - Fase 3: cada candidata vem com rule_type, openapi_object, openapi_field e media_types
+         (CandidateRule); o passo de skip saiu do prompt; "Rules already created" fica só para
+         escrever o mesmo alvo do mesmo jeito.
+       - utils/parsers.py skip_by_address: a candidata já existe quando uma regra validada em
+         OUTRA seção tem o mesmo tipo, objeto e campo e, se a candidata tem media types, todos
+         eles (vários corpos dividem objeto e campo); request_body sem media type nunca. Só o
+         formato do banco e a forma tipo/subtipo de media type (RFC 6838): nada da 28.532.
+       - Endereço mal escrito -> não reconhecido -> o Extractor pode emitir -> o Validator
+         (cópia) e o Builder (cópia exata) barram, como antes; nunca uma regra perdida.
+     TESTE SEM LLM (skip_by_address_20261118.log): o critério sobre os bancos finais de 09, 16 e
+     18/nov pula só os 3 GET 200 da 189 (a duplicata); nenhuma regra certa; 207 e os 4 media
+     types do PATCH ficam.
+     PROBE (probe_skip_by_address_20261118.log e _analysis_; pré-análise + Extractor nas 39
+     seções, regras finais de 18/nov como "já validadas"): 193 candidatas, 175 (91%) com endereço
+     igual a uma regra real; 63 marcadas como já existentes, todas certas (inclui o GET 200 da
+     189 e os corpos dos callbacks na 198; as respostas da 198 não); 207 e 209 não marcadas. 18
+     com endereço que não bate (campo de callback com a expressão ou o nome da notificação em
+     vez de "post"; parâmetro de path no nível da operação): caem nas barreiras de antes.
+     Ainda não exercitado num run completo. 11 testes de unidade (test_skip_by_address).
+     COMPARAÇÃO das versões do skip: LLM decide (até 16/nov) — perdeu a 207 em 16/nov;
+     confirm_skips (run 18/nov) — 1 duplicata, não protege o N.40a; skip_by_address (probe) — 0
+     perdidas, 0 duplicatas.
   b) utils/pending_refs.py discarded_key: o "já descartado" compara o pending_key inteiro (seção,
      tipo, nome, objeto, campo, valor). A correção no mesmo endereço é validada; a mesma regra
      errada continua pulada. O _discard_key (sem valor) continua só para casar correções. 4 testes.
@@ -793,11 +846,10 @@ request_body do POST /notificationSink da PerfMnS (memória "request_body lost i
          + o Resource sem composição. (Com a D.10 de 12/nov, a forma que sobra nas operações
          com as três respostas de erro é "extra não útil (decisão do usuário)", não erro.)
   1. [FEITO 16/nov] Run com os consertos de 13-16/nov: OK N.7, N.32, N.33, N.34, N.35, N.36.
-  2. Regressões de 16/nov — consertadas ou com causa confirmada em 17-18/nov (bloco "MUDANÇAS DE
-     17-18/nov" acima): N.8 desfeito; N.38a/b, N.40a/b/c consertados; N.39 e Resource com o
-     exemplo e a citação repostos; SpecificProblem voltou. FALTA: o probe com Reflector e
-     Validator das seções afetadas e das que as alimentam (sem run completo até lá).
-  3. N.31: convenção do oneOf definida e aplicada em 18/nov; falta o probe da 202.
+  2. [FEITO 18/nov] Regressões de 16/nov: run de 18/nov OK (bloco "RUN DE 18/nov"); resíduos
+     aceitos do N.8 (PatchItem, MoiChange). O skip foi refeito depois do run (N.40 a): a
+     confirmar no próximo run completo.
+  3. N.31: OK no banco (run 18/nov); pendência no openapi_generator (montar o oneOf).
      N.37: decidido 12/nov — o banco gera as três; nada a fazer aqui.
   4. D.5-D.7: confirmar.
   5. Run completo PerfMnS com --aux; depois rodar o generator.
