@@ -981,123 +981,109 @@ section_analyzer_prompt = ChatPromptTemplate.from_messages([
 # Phase 3 — decide which of this section's rules to SKIP (already owned elsewhere)
 # ---------------------------------------------------------------------------
 
-class SkipItem(BaseModel):
-    """One skipped candidate and the address of the rule that already covers it."""
+class CandidateRule(BaseModel):
+    """One rule this section's text supports, with the address it will have."""
 
-    candidate: str = Field(description="The candidate skipped, in the same wording.")
+    text: str = Field(
+        description=(
+            "The rule in one short line, anchored in the section text (a row, a "
+            "table, a stated code or media type)."
+        )
+    )
+    rule_type: str = Field(
+        description="Its rule type, by RULE TYPE DEFINITIONS (one of them, exactly)."
+    )
     openapi_object: str = Field(
         description=(
-            "The openapi_object of the line in 'Rules already created' that covers it, "
-            "copied exactly (e.g. 'components/schemas/<Schema>' or "
-            "'paths.<path>.<method>.responses')."
+            "Its openapi_object as the Extractor will write it — the path or schema "
+            "address only, never with the field or the value in it (e.g. "
+            "'paths./<path>', 'paths./<path>.<method>.responses', "
+            "'components/schemas/<Schema>')."
         )
     )
     openapi_field: str = Field(
         description=(
-            "The openapi_field of that same line, copied exactly (e.g. "
-            "'properties.<name>', 'required', '4XX')."
+            "Its openapi_field — the field only, never with the value (e.g. 'get', "
+            "'properties.<name>', 'required', '200', '4XX', 'content', "
+            "'parameters[in=path,name=<name>]')."
+        )
+    )
+    media_types: list[str] = Field(
+        default_factory=list,
+        description=(
+            "The media types this rule carries ('application/json', ...): for a "
+            "request_body, the ones of this rule; for a response, the ones its body "
+            "is given in. Empty for every other rule."
         )
     )
 
 
 class SectionScope(BaseModel):
-    """Phase 3 output: the rules this section's TEXT supports, and which to skip."""
+    """Phase 3 output: the rules this section's TEXT supports, each with its address."""
 
-    candidate_rules: list[str] = Field(
+    candidate_rules: list[CandidateRule] = Field(
         default_factory=list,
         description=(
-            "The rules this section's OWN CONTENT supports — one short line each, "
-            "anchored strictly in the section text (a row, a table, a stated code or "
-            "media type). This is the positive scope: the Extractor should emit these "
-            "and nothing beyond them. Do NOT list a rule the text does not state, "
-            "even if a related section or the retrieved context has it — a mapping "
-            "table that lists no response codes yields NO response candidates. "
-            "EXCLUDE INHERITED FIELDS: when the pre-analysis verdict lists inherited "
-            "fields (this type is an allOf of a base), those fields come from the base "
-            "via the single allOf $ref and are NOT this section's to emit — never make "
-            "one of them a candidate, even though the 3GPP attribute table lists them "
-            "alongside the own attributes. Candidate the allOf base itself and the "
-            "type's OWN (non-inherited) attributes only. List each item separately; "
-            "never merge concatenated items (e.g. a '4xx/5xx' cell is TWO candidates, "
-            "one 4XX and one 5XX)."
-        )
-    )
-    skip: list[SkipItem] = Field(
-        default_factory=list,
-        description=(
-            "The subset of candidate_rules that another section PROVABLY already "
-            "owns. A candidate belongs here ONLY IF a line LITERALLY PRESENT in "
-            "'Rules already created' covers the same rule_type and same single "
-            "target (same path+method, same schema+property, or same "
-            "path+method+one specific status code). If no such line exists — including "
-            "when 'Rules already created' is empty — the candidate MUST NOT be "
-            "skipped. Never skip on a hunch or because the verdict says 'mapping'; "
-            "presence in 'Rules already created' is the only evidence. Same wording "
-            "as the candidate it refers to, with the openapi_object and openapi_field "
-            "of the line that covers it, copied from that line. The target is the "
-            "object AND the field: the same property name in ANOTHER schema is another "
-            "target, never a skip. The code keeps a skip only when a rule of another "
-            "section has exactly that object and field. A concatenated '4XX/5XX' is "
-            "never one match, check each code. Empty when nothing provably overlaps."
+            "The rules this section's OWN CONTENT supports, one entry each, with its "
+            "rule type and address. This is the positive scope: the Extractor should "
+            "emit these and nothing beyond them. Do NOT list a rule the text does not "
+            "state, even if a related section or the retrieved context has it — a "
+            "mapping table that lists no response codes yields NO response "
+            "candidates. EXCLUDE INHERITED FIELDS: when the pre-analysis verdict "
+            "lists inherited fields (this type is an allOf of a base), those fields "
+            "come from the base via the single allOf $ref and are NOT this section's "
+            "to emit — never make one of them a candidate, even though the 3GPP "
+            "attribute table lists them alongside the own attributes. Candidate the "
+            "allOf base itself and the type's OWN (non-inherited) attributes only. "
+            "List each item separately; never merge concatenated items (e.g. a "
+            "'4xx/5xx' cell is TWO candidates, one 4XX and one 5XX). List a candidate "
+            "even when another section already has it: the code decides what is "
+            "already owned."
         )
     )
     reasoning: str = Field(
         default="",
-        description="One line on what the section's text supports and what overlaps."
+        description="One line on what the section's text supports."
     )
 
 
 _STEP3_SYSTEM = """\
-You scope ONE section about to be extracted, in two steps, from its OWN content.
+You scope ONE section about to be extracted, from its OWN content.
 
-1. CANDIDATE RULES — list the rules this section's TEXT actually supports, each
-   anchored in a specific line, row, table cell, stated status code or media type
-   of the section content. This is the positive scope handed to the Extractor: it
-   should emit these and nothing beyond them. Anchor strictly in the text — if the
-   section does not state something, it is NOT a candidate, no matter what a related
-   section or the retrieved context contains (a notification-parameter mapping
-   table that lists no response codes produces NO response candidates).
-   INHERITED FIELDS ARE NOT CANDIDATES: if the pre-analysis verdict lists inherited
-   fields (this type is an allOf of a base), never candidate any of them — they come
-   from the base via the single allOf $ref, not from this section, even though the
-   attribute table lists them next to the own attributes. Candidate the allOf base
-   and the OWN (non-inherited) attributes only. Listing an inherited field here would
-   send the Extractor to emit a rule the Validator only discards again.
-   List each item on its own; NEVER merge concatenated items — a "4xx/5xx" cell is
-   two candidates (4XX and 5XX), a "PUT/PATCH" is two, etc.
-   EACH CANDIDATE IS OF ONE RULE TYPE, AND MEETS ITS DEFINITION in RULE TYPE
-   DEFINITIONS. One statement of the text is one candidate of one type: the same
-   mapping is never listed twice as two types (e.g. a notification delivered by a
-   method to a URI is a path_operation OR a callback, decided by those
-   definitions — never both).
+CANDIDATE RULES — list the rules this section's TEXT actually supports, each
+anchored in a specific line, row, table cell, stated status code or media type of
+the section content, each with its rule type and its address (openapi_object,
+openapi_field, and its media types when it has them). This is the positive scope
+handed to the Extractor: it should emit these and nothing beyond them. Anchor
+strictly in the text — if the section does not state something, it is NOT a
+candidate, no matter what a related section or the retrieved context contains (a
+notification-parameter mapping table that lists no response codes produces NO
+response candidates).
+INHERITED FIELDS ARE NOT CANDIDATES: if the pre-analysis verdict lists inherited
+fields (this type is an allOf of a base), never candidate any of them — they come
+from the base via the single allOf $ref, not from this section, even though the
+attribute table lists them next to the own attributes. Candidate the allOf base and
+the OWN (non-inherited) attributes only. Listing an inherited field here would send
+the Extractor to emit a rule the Validator only discards again.
+List each item on its own; NEVER merge concatenated items — a "4xx/5xx" cell is two
+candidates (4XX and 5XX), a "PUT/PATCH" is two, etc.
+EACH CANDIDATE IS OF ONE RULE TYPE, AND MEETS ITS DEFINITION in RULE TYPE
+DEFINITIONS. One statement of the text is one candidate of one type: the same
+mapping is never listed twice as two types (e.g. a notification delivered by a
+method to a URI is a path_operation OR a callback, decided by those definitions —
+never both).
 
-2. SKIP — decide, on your own judgement, which candidates another section has
-   ALREADY created, so this section does not duplicate them. This is YOUR call from
-   the evidence, not an instruction to copy: weigh the section content, the sibling
-   sections listed below, and the rules already created. A candidate goes in skip
-   when the evidence shows another section already emitted that exact rule
-   (same rule_type and same single target: same path+method, or same
-   schema+property, or same path+method+one specific status code).
-   For each skip, copy the openapi_object and openapi_field of the line in 'Rules
-   already created' that covers it. The target is that object AND that field: a
-   property of the same name in ANOTHER schema (components/schemas/A
-   properties.x vs components/schemas/B properties.x) is a different rule, and so
-   is the same status code under another operation. The code keeps a skip only
-   when a rule of another section has exactly that object and field.
-   THE SINGLE HARD LIMIT — read it literally:
-     A response code, path, or property this section's OWN operation table defines
-     is OWNED BY THIS SECTION. You may skip it ONLY when a line in 'Rules already
-     created' literally shows another section already emitted that same target.
-     If 'Rules already created' does not contain that target — or is empty — the
-     candidate is NOT a duplicate: it STAYS, you MUST NOT skip it.
-   Do NOT infer a skip from the pre-analysis kind. A section labelled 'mapping'
-   still owns every response code and parameter its own table lists; the label is
-   context, never a reason to skip. A "4XX/5XX" is two separate targets — decide
-   4XX and 5XX independently. When the evidence is not clear, leave the candidate
-   OUT of skip: a wrong skip silently deletes a real rule, while a missed skip is
-   caught later by the Validator.
+THE ADDRESS is the openapi_object and openapi_field the Extractor will write for
+the rule, each on its own: the object never carries the field or the value, the
+field never carries the value. When the same target is among the rules already
+created by other sections, write its address the way they write it.
 
-Never invent a candidate the text does not support; never skip a whole section.
+WHAT IS ALREADY OWNED is not your decision. List every candidate the text supports,
+also one another section already created: the code compares each address with the
+rules other sections validated and tells the Extractor which ones not to emit
+again. A candidate you leave out is lost; one listed twice is caught.
+
+Never invent a candidate the text does not support.
 """
 
 _STEP3_USER = """\
@@ -1110,7 +1096,7 @@ belong in the list however clearly the text states it:
 Section ID   : {section_id}
 Section Title: {section_title}
 
-Section content (your PRIMARY evidence — candidates and skips are judged from here):
+Section content (your PRIMARY evidence — candidates are judged from here):
 {section_content}
 
 """ + ERRATA_BLOCK + """For the candidates: where the errata above corrects this section's text, write the
@@ -1124,16 +1110,15 @@ Pre-analysis of this section (CONTEXT ONLY — an earlier pass's opinion, not an
 order; you may disagree with it based on the content above):
 {section_verdict}
 
-Sibling sections in this same service (id, title, and their decided kind) — use
-this to tell whether ANOTHER section is the real owner of a candidate:
+Sibling sections in this same service (id, title, and their decided kind):
 {sibling_summary}
 
-Rules already created in other sections of this service (the ONLY evidence that a
-candidate is already owned; if a target is absent here it is NOT owned):
+Rules already created in other sections of this service — for the form of an
+address only (write the same target the same way); they are not a reason to leave
+a candidate out:
 {existing_rules}
 
-List the candidate rules, then the skip subset your own judgement supports (empty
-if nothing is provably owned elsewhere).
+List the candidate rules, each with its rule type and address.
 """
 
 section_scope_prompt = ChatPromptTemplate.from_messages([

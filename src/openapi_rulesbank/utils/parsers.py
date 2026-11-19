@@ -139,8 +139,8 @@ def format_section_verdict(verdict: dict | None) -> str:
     # The rules the pre-analysis (Phase 3) found another section already owns. The
     # Extractor skipped them on purpose, so they are never missing here — every stage
     # that lists missing rules reads this, not only the Reflector.
-    # Each entry carries the one object+field another section validated (the code
-    # checks it, confirm_skips). Said outright, because a reviewer widened a skipped
+    # Each entry carries the object+field another section validated (the code decides
+    # it by address, skip_by_address). Said outright, because a reviewer widened a skipped
     # callback to the responses this section owns under it (Problems N.40c: run
     # 16/nov, 198 discarded notifyMoiChanges 204/5XX as "owned by another section").
     skip = (verdict.get("skip_rules") or "").strip()
@@ -288,29 +288,57 @@ def validated_elsewhere(section_rules: list[dict], validated_rules: list[dict],
             if r.get("section_id") != section_id and _address_root(r) in roots]
 
 
-def _address(obj: str, field: str) -> tuple[str, str]:
-    return (" ".join((obj or "").split()), (field or "").replace(" ", ""))
+# A media type as RFC 6838 writes it (type/subtype), read out of a rule's value.
+_MEDIA_TYPE = re.compile(r"\b(?:application|text|multipart|image|audio|video|message|model|font)/[A-Za-z0-9][\w.+-]*", re.I)
 
 
-def confirm_skips(items: list, validated_rules: list[dict], section_id: str) -> tuple[list, list]:
-    """Phase 3's skips split into (kept, dropped) by the rules other sections validated.
+def _address(rule_type: str, obj: str, field: str) -> tuple[str, str, str]:
+    return ((rule_type or "").strip(), " ".join((obj or "").split()),
+            (field or "").replace(" ", ""))
 
-    A skip says another section already created the candidate. It is kept only when a
-    rule validated in ANOTHER section has exactly the object and field the skip names
-    (Problems N.40a: run 16/nov, 207 skipped NotifyMoiDeletion.correlatedNotifications
-    because 206 had NotifyMoiCreation.correlatedNotifications — the same property of
-    another schema). A skip with no such rule, or with no address, is dropped: a wrong
-    skip deletes a real rule silently, a missed one is caught by the Validator.
-    `items` have .candidate, .openapi_object and .openapi_field.
+
+def media_types_of(value) -> set[str]:
+    """The media types a rule's value writes ('application/json; $ref ...' -> {...})."""
+    return {m.lower() for m in _MEDIA_TYPE.findall(str(value or ""))}
+
+
+def skip_by_address(candidates: list, validated_rules: list[dict],
+                    section_id: str) -> tuple[list, list]:
+    """Phase 3's candidates split into (to emit, already owned) — by address, not by the LLM.
+
+    A candidate is already owned when a rule validated in ANOTHER section has the same
+    rule type, object and field, and — when the candidate carries media types — every
+    one of them (several request bodies or response bodies share one object and
+    field; only the media type tells them apart). A request_body candidate with no
+    media type is never taken as owned: it cannot be told from the others.
+    (Problems N.40a: run 16/nov, 207 lost NotifyMoiDeletion.correlatedNotifications to
+    a skip the LLM judged from NotifyMoiCreation's; 18/nov, an exact check of what the
+    LLM copied from the existing lines only proved those lines existed.)
+    `candidates` have rule_type, openapi_object, openapi_field, media_types.
+    Returns (emit, owned) where owned is [(candidate, the rule that owns it)].
     """
-    owned = {_address((r.get("openapi_mapping", {}) or {}).get("openapi_object", ""),
-                      (r.get("openapi_mapping", {}) or {}).get("openapi_field", ""))
-             for r in validated_rules or [] if r.get("section_id") != section_id}
-    kept, dropped = [], []
-    for it in items or []:
-        addr = _address(getattr(it, "openapi_object", ""), getattr(it, "openapi_field", ""))
-        (kept if addr[0] and addr[1] and addr in owned else dropped).append(it)
-    return kept, dropped
+    others: dict[tuple, list[dict]] = {}
+    for r in validated_rules or []:
+        if r.get("section_id") == section_id:
+            continue
+        m = r.get("openapi_mapping", {}) or {}
+        key = _address(r.get("rule_type", ""), m.get("openapi_object", ""),
+                       m.get("openapi_field", ""))
+        others.setdefault(key, []).append(r)
+    emit, owned = [], []
+    for c in candidates or []:
+        key = _address(getattr(c, "rule_type", ""), getattr(c, "openapi_object", ""),
+                       getattr(c, "openapi_field", ""))
+        media = {x.strip().lower() for x in (getattr(c, "media_types", None) or []) if x.strip()}
+        owner = None
+        if all(key) and not (key[0] == "request_body" and not media):
+            for r in others.get(key, []):
+                if not media or media <= media_types_of(
+                        (r.get("openapi_mapping", {}) or {}).get("openapi_value", "")):
+                    owner = r
+                    break
+        (owned.append((c, owner)) if owner else emit.append(c))
+    return emit, owned
 
 
 _OPERATION_OBJECT = re.compile(r"^(paths\./[^.]*)\.(get|put|post|delete|options|head|patch|trace)$")

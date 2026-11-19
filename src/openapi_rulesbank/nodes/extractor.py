@@ -68,7 +68,7 @@ from openapi_rulesbank.schemas.contract import format_contract_summary
 # The sibling summary is shared: the triage resolves an anchor from it, and the
 # Reflector and Validator need the same clause titles to check a name against its
 # defining heading rather than against its shape.
-from openapi_rulesbank.utils.parsers import build_sibling_summary, confirm_skips
+from openapi_rulesbank.utils.parsers import build_sibling_summary, skip_by_address
 from openapi_rulesbank.utils.pending_refs import latest_form
 from openapi_rulesbank.utils.uri_placeholders import (
     definition_row, settle_callback_key, whole_uri_placeholders)
@@ -536,9 +536,8 @@ def _scope_section(
     Extractor prompt; on failure, neutral text so extraction still proceeds.
     """
     try:
-        # What the skip is judged from (Problems N.35): the rules of other sections the
-        # rules RAG brought. Logged whole, so a skip that misses an owned rule can be
-        # traced to whether that rule was retrieved at all.
+        # The rules of other sections the rules RAG brought (Problems N.35): shown to
+        # the scope so it writes a shared target's address the same way. Logged whole.
         logger.info(f"[scope {section_id}] existing rules shown to the scope:\n"
                     f"{existing_rules or 'None yet.'}")
         chain = section_scope_prompt | llm.with_structured_output(SectionScope)
@@ -553,26 +552,31 @@ def _scope_section(
             # The user's errata: what it adds or removes for this section.
             "helper_context":  helper_context or "None provided.",
         })
-        # A skip stands only on a rule another section validated at exactly the
-        # object and field it names (Problems N.40a); the rest go back to the
-        # candidates the Extractor emits.
-        kept, dropped = confirm_skips(scope.skip, validated_rules or [], section_id)
+        # What is already owned is decided here, by address (Problems N.40a): a
+        # candidate whose rule type, object and field — and media types — a rule of
+        # another section already has is not emitted again. The LLM only writes the
+        # addresses.
+        _, owned = skip_by_address(scope.candidate_rules, validated_rules or [], section_id)
+
+        def _line(c) -> str:
+            media = f" [{', '.join(c.media_types)}]" if c.media_types else ""
+            return f"[{c.rule_type}] {c.text} | {c.openapi_object} {c.openapi_field}{media}"
+
         logger.info(
-            f"[scope {section_id}] candidates: {scope.candidate_rules} | skip kept: "
-            f"{[(k.candidate, k.openapi_object, k.openapi_field) for k in kept]}"
-            + (f" | skip DROPPED (no rule of another section at that object+field): "
-               f"{[(d.candidate, d.openapi_object, d.openapi_field) for d in dropped]}"
-               if dropped else "")
+            f"[scope {section_id}] candidates: {[_line(c) for c in scope.candidate_rules]}"
+            f" | owned elsewhere: {[(_line(c), o.get('section_id')) for c, o in owned]}"
         )
         if scope.candidate_rules:
-            candidates = "\n".join(f"  - {c}" for c in scope.candidate_rules)
+            candidates = "\n".join(f"  - {_line(c)}" for c in scope.candidate_rules)
         else:
             candidates = ("The prior analysis found no rule anchored in this section's "
                           "text. Extract only if the content clearly supports a rule; "
                           "do NOT pull rules from the retrieved context.")
-        skip = ("\n".join(f"  - {k.candidate} (already: {k.openapi_object} {k.openapi_field})"
-                           for k in kept)
-                or "None — no candidate already exists elsewhere.")
+        skip = ("\n".join(
+            f"  - {_line(c)} (already: {(o.get('openapi_mapping') or {}).get('openapi_object', '')} "
+            f"{(o.get('openapi_mapping') or {}).get('openapi_field', '')}, section "
+            f"{o.get('section_id', '?')})" for c, o in owned)
+            or "None — no candidate already exists elsewhere.")
         return candidates, skip
     except Exception as e:
         logger.warning(f"Section scope failed for [{section_id}] ({e}); extracting without pre-scope.")
