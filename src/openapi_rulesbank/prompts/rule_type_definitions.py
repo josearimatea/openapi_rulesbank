@@ -83,8 +83,8 @@ path_operation
       it. A concrete path, even on the consumer side, stays a path (above).
       [Verified: TS 28.532 notification-mapping tables 12.1.1.2.1-1 and
       12.6.1.2.1-1 map notifications to POST {notificationTarget}; none of the
-      eight TS 28.532 YAMLs in data/inputs/yamls has a path made of a placeholder
-      alone, and none has '{notificationTarget}'.]""",
+      published TS 28.532 YAMLs has a path made of a placeholder alone, and none
+      has '{notificationTarget}'.]""",
 
 "path_parameter": """\
 path_parameter
@@ -115,7 +115,7 @@ path_parameter
       parameters.]
     - The variable of a URI that is only the consumer's runtime address (see
       path_operation) is not a path parameter: there is no path to hold it.
-      [Verified: no TS 28.532 YAML in data/inputs/yamls declares a path parameter
+      [Verified: no published TS 28.532 YAML declares a path parameter
       notificationTarget.]""",
 
 "query_parameter": """\
@@ -138,8 +138,7 @@ query_parameter
       true."
   3GPP CONVENTION (observed, not in the reference):
     - The published YAMLs declare query parameters on the operation that accepts
-      them, not on the path item. [Verified: the six TS 28.532 YAMLs in
-      data/inputs/yamls.]
+      them, not on the path item. [Verified: the published TS 28.532 YAMLs.]
     - When the spec writes the parameter's serialization (style, explode — e.g.
       under the data type in the method's query-parameter table), openapi_value
       carries it after the schema, exactly as written: "<schema>; style: <style>;
@@ -230,8 +229,8 @@ response
           4xx/5xx responses the HTTP method clause gives (those stay as that
           clause writes them).
       `default` holds what the codes leave uncovered: in these specs, the error
-      body. [Verified: the 46 `default` responses of the eight TS 28.532 YAMLs in
-      data/inputs/yamls are all error schemas; TS 28.532 table 12.1.1.1.2-2 gives
+      body. [Verified: every `default` response of the published TS 28.532 YAMLs
+      is an error schema; TS 28.532 table 12.1.1.1.2-2 gives
       "attributeListOut | response body | Resource" with no code, and the ProvMnS
       YAML carries that body in the PUT's 200 and 201, which 12.1.1.3.2.1.3.1
       HTTP PUT gives; the same table gives "status | response body | error |
@@ -307,9 +306,8 @@ schema_property
       member are rules of the root schema, addressed as any schema's are
       (properties.<name>, required, additionalProperties): the member "object" is
       the object those rules describe.
-      [Verified: every root oneOf of the TS 28.532 YAMLs in data/inputs/yamls,
-      as the openapi_analysis extraction reads them — ProvMnS Resource "oneOf:
-      [object, anyOf: [<19 $ref>]]" + "anyOf: [<the 19 $ref>]" +
+      [Verified: every root oneOf of the published TS 28.532 YAMLs — ProvMnS
+      Resource "oneOf: [object, anyOf: [<19 $ref>]]" + "anyOf: [<the 19 $ref>]" +
       properties.id/objectClass/objectInstance/attributes, required [id],
       additionalProperties; FaultMnS ProbableCause "oneOf: [anyOf: [string,
       string], integer]" + "anyOf: [string, string]"; FaultMnS SpecificProblem
@@ -403,7 +401,7 @@ callback
       (/notificationSink -> no callbacks in the PerfMnS and HeartbeatNtf YAMLs).]
     - The published YAMLs write the key as '{request.body#/<field>}', without the
       '$' of the reference's examples ('{$request.body#/id}'). [Verified: no
-      '$request' in data/inputs/yamls.]
+      published TS 28.532 YAML writes '$request'.]
     - The <field> of the key is a property of the request body (the reference's
       body-reference is a JSON Pointer into the body): the field of the
       subscription request that carries the consumer's address. It is the field

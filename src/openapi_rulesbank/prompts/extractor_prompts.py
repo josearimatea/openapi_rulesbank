@@ -398,9 +398,8 @@ RULE TYPES — for each rule, assign exactly one rule_type and fill openapi_mapp
                     the element type. No nesting is allowed in the address:
                     "properties.<name>.items", ".description", ".type" are WRONG —
                     that detail is the value of the property's schema.
-                    [Verified: the 25 array properties of the TS 28.532 YAMLs in
-                    data/inputs/yamls all write type and items together in the
-                    property.]
+                    [Verified: the array properties of the published TS 28.532
+                    YAMLs all write type and items together in the property.]
    openapi_value  : depends on openapi_field:
                     - for "properties.<name>": the JSON Schema type ("string" |
                       "integer" | "boolean" | "object"), or, for a named type, a
