@@ -5,7 +5,7 @@ Constructs and compiles the LangGraph StateGraph for the Rule Bank pipeline.
 
 INPUT PRE-PROCESSING (outside the graph, run once):
 
-  data/inputs/3gpp/*.docx ──[scripts/convert_docx_inputs.py]──▶ data/inputs/3gpp/md/*.md
+  data/inputs/specs/*.docx ──[scripts/convert_docx_inputs.py]──▶ data/inputs/specs/md/*.md
 
   The 3GPP sources ship as .docx. A separate pre-processing step converts them
   to Markdown with pandoc (via the bundled pypandoc-binary), mirroring the

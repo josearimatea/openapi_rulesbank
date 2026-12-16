@@ -19,8 +19,9 @@ from openapi_rulesbank.graph import rule_bank_flow
 from openapi_rulesbank.graph.rule_bank_flow import build_initial_state
 from openapi_rulesbank.nodes.contract_builder import contract_builder_node
 from openapi_rulesbank.nodes.reader import reader_node
+from openapi_rulesbank.config.paths import TSPEC_DATA_TEST_FILE
 
-DOC = "data/inputs/3gpp/md/28532-i20.md"
+DOC = TSPEC_DATA_TEST_FILE
 TARGET = "PerfMnS"
 PREFIX = "12.3.1.2.2.1 Introduction"
 # The focus the Planner wrote for this section in the 23:15 run.

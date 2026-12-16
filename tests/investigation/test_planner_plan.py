@@ -18,8 +18,9 @@ from openapi_rulesbank.nodes.contract_builder import contract_builder_node
 from openapi_rulesbank.nodes.planner import planner_node
 from openapi_rulesbank.nodes.reader import reader_node
 from openapi_rulesbank.tools.rag_tools import drop_rules_collection, drop_target_spec_collection
+from openapi_rulesbank.config.paths import TSPEC_DATA_TEST_FILE
 
-DOC = "data/inputs/3gpp/md/28532-i20.md"
+DOC = TSPEC_DATA_TEST_FILE
 
 
 def main():

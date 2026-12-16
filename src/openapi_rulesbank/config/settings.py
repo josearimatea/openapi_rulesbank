@@ -79,7 +79,7 @@ LLM_REQUEST_TIMEOUT = 60
 LLM_MAX_RETRIES = 2
 
 # OpenAPI reference version to fetch.
-# The 3GPP ProvMnS specs under data/inputs/3gpp declare `openapi: 3.0.1`, so the
+# The 3GPP ProvMnS specs under data/inputs/specs declare `openapi: 3.0.1`, so the
 # reference used to generate rules must match that legacy version rather than the
 # latest published spec (e.g. 3.2.0).
 OPENAPI_REFERENCE_VERSION = "3.0.1"

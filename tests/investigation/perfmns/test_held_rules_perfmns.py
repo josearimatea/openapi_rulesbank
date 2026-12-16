@@ -28,8 +28,9 @@ from openapi_rulesbank.config.llm_config import usage_tracker
 from openapi_rulesbank.graph.rule_bank_flow import _build_graph, build_initial_state
 from openapi_rulesbank.nodes.contract_builder import contract_builder_node
 from openapi_rulesbank.nodes.reader import reader_node
+from openapi_rulesbank.config.paths import TSPEC_DATA_TEST_FILE
 
-DOC = "data/inputs/3gpp/md/28532-i20.md"
+DOC = TSPEC_DATA_TEST_FILE
 TARGET = "PerfMnS"
 # The user's auxiliary input since 07/nov/2026: the spec's drafting errors, corrected.
 AUX = ["data/inputs/auxiliary/user_errata_28532.md"]

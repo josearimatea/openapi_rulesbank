@@ -83,7 +83,7 @@ def discover_docx(directory: str) -> List[str]:
     """
     Returns the sorted list of .docx file paths directly under `directory`.
 
-    Non-recursive: matches the flat layout of data/inputs/3gpp/. Mirrors the
+    Non-recursive: matches the flat layout of data/inputs/specs/. Mirrors the
     discovery style of document_tools.discover_specs().
     """
     if not os.path.isdir(directory):

@@ -20,11 +20,11 @@ DATA_DIRECTORY = f"{PARENT_REPO}/Dataset"
 
 # Specific dataset paths
 # The spec the probes and tests read by default: the same release the full runs
-# use (main.py --doc data/inputs/3gpp/md/28532-i20.md). It pointed at the corpus
+# use (main.py --doc data/inputs/specs/md/28532-i20.md). It pointed at the corpus
 # copy of 28532-i00 until 16/nov/2026, which lacks clauses (e.g. 11.1.1.4a
 # changeMOIs) and numbers the sections differently, so probes measured another
 # version of the spec without saying so.
-TSPEC_DATA_TEST_FILE = f"{ROOT}/data/inputs/3gpp/md/28532-i20.md"
+TSPEC_DATA_TEST_FILE = f"{ROOT}/data/inputs/specs/md/28532-i20.md"
 TSPEC_DATA_TEST = f"{DATA_DIRECTORY}/TSpec-LLM/3GPP-clean/Rel-18/28_series/"
 TSPEC_DATA_PROD = f"{DATA_DIRECTORY}/TSpec-LLM/3GPP-clean"
 
@@ -49,10 +49,12 @@ SCRIPTS_DIR     = f"{ROOT}/scripts"
 #--------------------------------------------------------
 # Project data paths
 DATA_DIR = f"{ROOT}/data"
-INPUTS_3GPP_DIR      = f"{DATA_DIR}/inputs/3gpp"
+# The 3GPP specifications: the .docx sources (named data/inputs/3gpp until
+# 15/dez/2026; a folder is named after what its files are).
+INPUTS_SPECS_DIR     = f"{DATA_DIR}/inputs/specs"
 # Markdown files converted from the .docx sources are written here, separating
-# derived artifacts from the original .docx inputs in INPUTS_3GPP_DIR.
-INPUTS_3GPP_MD_DIR   = f"{INPUTS_3GPP_DIR}/md"
+# derived artifacts from the original .docx inputs in INPUTS_SPECS_DIR.
+INPUTS_SPECS_MD_DIR  = f"{INPUTS_SPECS_DIR}/md"
 INPUTS_AUXILIARY_DIR = f"{DATA_DIR}/inputs/auxiliary"
 OUTPUTS_DIR             = f"{DATA_DIR}/outputs"
 OUTPUTS_RULES_DIR       = f"{OUTPUTS_DIR}/rules_bank"

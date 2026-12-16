@@ -14,7 +14,7 @@ Usage (from src/):
 
 The pipeline consumes Markdown (.md) only. Convert the 3GPP .docx sources to
 Markdown first with scripts/convert_docx_inputs.py (run once); the pipeline then
-reads the generated .md from data/inputs/3gpp/md/.
+reads the generated .md from data/inputs/specs/md/.
 
 Arguments:
     --doc          PATH   Path to the main 3GPP specification file (.md). Required.

@@ -25,8 +25,9 @@ from openapi_rulesbank.nodes.contract_builder import contract_builder_node
 from openapi_rulesbank.nodes.reader import reader_node
 from openapi_rulesbank.utils.diagnostic import _diagnostic
 from openapi_rulesbank.utils.pending_refs import apply_to_bank
+from openapi_rulesbank.config.paths import TSPEC_DATA_TEST_FILE
 
-DOC = "data/inputs/3gpp/md/28532-i20.md"
+DOC = TSPEC_DATA_TEST_FILE
 TARGET = "ProvMnS"
 # The user's auxiliary input since 07/nov/2026: the spec's drafting errors, corrected.
 AUX = ["data/inputs/auxiliary/user_errata_28532.md"]
