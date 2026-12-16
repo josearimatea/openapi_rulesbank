@@ -80,7 +80,10 @@ class RulesBankMetadata(BaseModel):
     """
 
     source_document:  str = Field(description="Absolute path to the main 3GPP document.")
-    generated_at:     str = Field(description="ISO-8601 UTC timestamp of generation.")
+    generated_at:     str = Field(description="ISO-8601 timestamp (local UTC offset) of the last write of this file; in a finished run, the end of generation.")
+    started_at:       str = Field(default="", description="ISO-8601 timestamp (local UTC offset) of when the run started. Empty when the caller did not set it.")
+    duration_seconds: float | None = Field(default=None, description="Seconds from started_at to generated_at: how long the bank took to generate. None when started_at is unknown.")
+    duration:         str = Field(default="", description="duration_seconds written as H:MM:SS, for reading.")
     model:            str = Field(description="LLM model identifier used for extraction.")
     total_rules:      int = Field(description="Number of validated rules in this file.")
 

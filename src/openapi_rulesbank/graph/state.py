@@ -64,6 +64,11 @@ class RuleBankState(TypedDict):
     # Empty string if not provided.
     legacy_yaml_path: str
 
+    # When the run started (ISO-8601 with the local UTC offset), set by
+    # build_initial_state() just before the graph runs. The Builder subtracts it
+    # from its own clock to report how long the bank took to generate.
+    run_started_at: str
+
     # -------------------------------------------------------------------------
     # READER OUTPUT — produced by the Reader Node
     # -------------------------------------------------------------------------

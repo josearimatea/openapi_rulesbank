@@ -194,6 +194,8 @@ NODE DESCRIPTIONS
   └─────────────────────────────────────────────────────────────────────────────┘
 """
 
+from datetime import datetime
+
 from langgraph.graph import StateGraph, END
 from openapi_rulesbank.config import get_logger
 from openapi_rulesbank.graph.state import RuleBankState
@@ -297,6 +299,7 @@ def build_initial_state(
         "auxiliary_doc_paths":          auxiliary_doc_paths or [],
         "target_yaml":                  target_yaml,
         "legacy_yaml_path":             legacy_yaml_path,
+        "run_started_at":               datetime.now().astimezone().isoformat(),  # Builder reports the duration from it
         "service_contract":             {},  # populated by ContractBuilder before Planner runs
         "validated_rules":              [],  # accumulated via operator.add across sections
         "validation_errors":            [],  # cleared by Builder after each section

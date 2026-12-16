@@ -25,7 +25,8 @@ HOW IT WORKS:
     and overwrites the file with the updated content.
 
 OUTPUT JSON STRUCTURE:
-    metadata — source_document, generated_at, model, total_rules,
+    metadata — source_document, generated_at, started_at, duration_seconds,
+               duration, model, total_rules,
                sections_total, sections_for_planner, sections_planned,
                sections_with_rules, excluded_by_reader (list), excluded_by_planner (list)
     summary  — rules_validated_count, rules_error_count,
@@ -301,6 +302,16 @@ def builder_node(state: RuleBankState) -> dict:
 
     now = datetime.now().astimezone()
 
+    # How long the run has taken so far. The Builder rewrites the file after every
+    # section, so in the finished file this is the whole generation time.
+    started_at = state.get("run_started_at", "") or ""
+    duration_seconds: float | None = None
+    duration = ""
+    if started_at:
+        duration_seconds = round((now - datetime.fromisoformat(started_at)).total_seconds(), 1)
+        hours, rest = divmod(int(duration_seconds), 3600)
+        duration = f"{hours}:{rest // 60:02d}:{rest % 60:02d}"
+
     # The $ref completions accepted so far are applied here: validated_rules only
     # accumulates, so the rule there keeps the form it was validated with. A pending
     # target refused, or never settled by the end of the run, leaves a note.
@@ -315,6 +326,9 @@ def builder_node(state: RuleBankState) -> dict:
         metadata=RulesBankMetadata(
             source_document=           main_doc_path,
             generated_at=              now.isoformat(),
+            started_at=                started_at,
+            duration_seconds=          duration_seconds,
+            duration=                  duration,
             model=                     MODEL,
             total_rules=               len(rule_outputs),
             # Tokens and money spent so far. The Builder runs once per section and
