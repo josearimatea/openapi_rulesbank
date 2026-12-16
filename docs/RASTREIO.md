@@ -1147,6 +1147,44 @@ openapi_generator.
 **A verificar:** probe da 202 (as duas regras com os 19 `$ref`; o resto do Resource sem mudança).
 
 
+### Pastas de insumo e referências internas no prompt (15/dez/2026)
+
+**O que motivou.** Ao padronizar as pastas de insumo do workspace (plano em `docs/PLANO.md`, item 1),
+apareceu que o prompt citava a pasta dos YAMLs oficiais: 7 notas `[Verified: …]` diziam "in
+data/inputs/yamls", contavam os nossos arquivos ("the eight TS 28.532 YAMLs", "the six") e o que
+há neles ("the 46 `default` responses", "the 25 array properties"), e uma citava outro repo ("as
+the openapi_analysis extraction reads them"). **Decisão do usuário:** o texto que vai ao modelo
+não carrega o que só faz sentido para nós.
+
+**O que foi feito, nesta ordem (um commit cada):**
+1. `1ea2fcb` — as 7 notas dizem "the published TS 28.532 YAMLs"; sai o caminho, as contagens e o
+   nome do repo. Fica o que verificam, os números de tabela e cláusula da spec e os valores dos
+   exemplos. Levantado montando todos os prompts e as descrições dos schemas de saída (só o que vai
+   ao LLM): fora essas notas, nenhum caminho, N.x, data de run, linha de log ou nome de `.py` no
+   texto enviado (estão só em comentários e docstrings).
+2. `2807d5b` — `data/inputs/3gpp/` → `data/inputs/specs/`, a markdown continuando em `md/`. Esta
+   pasta é lida por código: `INPUTS_3GPP_DIR`/`INPUTS_3GPP_MD_DIR` viraram
+   `INPUTS_SPECS_DIR`/`INPUTS_SPECS_MD_DIR`, `TSPEC_DATA_TEST_FILE` foi para o caminho novo, os 5
+   scripts de `tests/investigation/` que escreviam o caminho à mão passaram a usar a constante, e
+   o README e as docstrings acompanharam. Conferido sem LLM: o reader lê a i20 do caminho novo (437
+   seções para o Planner, como antes) e o conversor acha os dois `.docx`.
+3. `aa0a739` — `data/inputs/yamls/` → `data/inputs/official/<MnS>/` (uma subpasta por MnS, nomes de
+   arquivo como estavam). Nenhum código lia a pasta; como `data/inputs/` não é versionada, a
+   mudança está só no disco. O exemplo `--legacy-yaml` do README, que citava um arquivo que nunca
+   existiu, agora aponta para `official/ProvMnS/rel17_TS28532_ProvMnS.yaml`.
+
+**Fora daqui, a saber:** o `scripts/sync_data.py` do openapi_analysis copia os YAMLs oficiais de
+`openapi_rulesbank/data/inputs/yamls` — o sync dele deixa de achá-los até ser ajustado (fora do
+escopo: o usuário pediu só este repo).
+
+**Ponto para o futuro:** renomear os 8 arquivos para `TS28532_<MnS>_v<versão>.yaml` (o padrão do
+analysis), lendo a versão de `info.version`, não do nome.
+
+**Caminhos antigos nos documentos.** O RASTREIO, o 03, o 01/02 e os logs de `docs/run_provmns_*`
+citam `data/inputs/yamls` e `data/inputs/3gpp`: são registro do que foi feito na época e não foram
+reescritos. No 04 (versão viva) só o ponteiro do cabeçalho para o YAML de referência foi atualizado.
+
+
 ### Títulos sem estilo: o padrão é o qdrant_3gpp_rag
 
 O conserto do Reader de 07/nov (`_promote_plain_clause_headings`) foi feito sem olhar o `qdrant_3gpp_rag`,

@@ -12,7 +12,8 @@ BASE: run completo ProvMnS de 09/nov, COM a errata (commit 2c6a675)
   banco     rules_bank_28532-i20_full_20261109_102214.json (121 regras, 31 seções com regra)
   material  docs/run_provmns_20261109/ (run_completo.log em DEBUG, banco.json, diagnostico.json)
   custo     US$ 1,94, 574 chamadas, ~62 min
-  referência YAML Rel-18: data/inputs/yamls/rel18_TS28532_ProvMnS.yaml (18.2.0), o da i20.
+  referência YAML Rel-18: data/inputs/official/ProvMnS/rel18_TS28532_ProvMnS.yaml (18.2.0), o da
+            i20 (até 15/dez em data/inputs/yamls/).
             O TS28532_ProvMnS.yaml sem prefixo é o 17.5.0: não usar para a i20.
   instrumento openapi_analysis f128a04 + 698cbf8 (additionalProperties da raiz = uma regra;
             ProvMnS 106 regras oficiais; 214 testes passam). Medição do banco de 09/nov: feita
