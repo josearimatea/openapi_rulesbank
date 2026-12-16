@@ -344,7 +344,7 @@ uv run openapi-rulesbank --doc data/inputs/specs/md/28532-i20.md --target ProvMn
 
 # Pick any OpenAPI document from the spec's Annex A, and/or pass a legacy YAML
 uv run openapi-rulesbank --doc data/inputs/specs/md/28532-i20.md --target PerfMnS
-uv run openapi-rulesbank --doc data/inputs/specs/md/28532-i20.md --target ProvMnS --legacy-yaml rel17_ProvMnS.yaml
+uv run openapi-rulesbank --doc data/inputs/specs/md/28532-i20.md --target ProvMnS --legacy-yaml data/inputs/official/ProvMnS/rel17_TS28532_ProvMnS.yaml
 ```
 
 ### Running tests
